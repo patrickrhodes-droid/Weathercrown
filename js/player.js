@@ -105,7 +105,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
  // --- the action button ---
  act(){const f=this.front(11);let best=null,bd=99;for(const e of G.ents){if(e.dead||!e.interact||e.hidden)continue;const w=(e.iw||12),h=(e.ih||12);const dx=Math.abs(e.x-f.x),dy=Math.abs(e.y-6-f.y);if(dx<w&&dy<h&&dx+dy<bd){best=e;bd=dx+dy}}
   if(best){best.interact();return}
-  const k=tAt(f.x,f.y+1),o=k>=0?G.map.obj[k]:0;if(o===OB.ROCK||o===OB.POT||o===OB.BUSH){G.map.obj[k]=0;const kind=o===OB.ROCK?'rock':o===OB.POT?'pot':'bush';this.carry={spr:kind==='rock'?sm('rock',G.map.pal==='desert'?'sand':G.map.pal==='volcano'?'ash':''):kind==='pot'?sm('pot',G.map.hearts&&G.map.hearts.has(k)?'heart':G.map.theme==='ice'?'ice':G.map.theme==='tide'?'tide':''):sm('bush',G.map.pal==='autumn'?'autumn':G.map.pal==='swamp'?'willow':G.map.pal==='forest'?'forest':''),kind,heart:kind==='pot'&&!!(G.map.hearts&&G.map.hearts.has(k))};Snd.fx('lift');this.st='toss';this.tm=0;return}
+  const k=tAt(f.x,f.y+1),o=k>=0?G.map.obj[k]:0;if(o===OB.ROCK||o===OB.POT||o===OB.BUSH){G.map.obj[k]=0;const kind=o===OB.ROCK?'rock':o===OB.POT?'pot':'bush';this.carry={spr:kind==='rock'?sm('rock',G.map.pal==='desert'?'sand':G.map.pal==='volcano'?'ash':''):kind==='pot'?sm('pot',potKind(G.map,k)||(G.map.theme==='ice'?'ice':G.map.theme==='tide'?'tide':'')):sm('bush',G.map.pal==='autumn'?'autumn':G.map.pal==='swamp'?'willow':G.map.pal==='forest'?'forest':''),kind,holds:kind==='pot'?potKind(G.map,k):''};Snd.fx('lift');this.st='toss';this.tm=0;return}
   if(this.moving)this.rollGo()},
  // --- tools and powers ---
  use(id){if(!id){return}const I=ITEMS[id];if(!I)return;const v=DIR[this.dir];if(this.z>0&&!I.air)return;I.use.call(this,v)},

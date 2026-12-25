@@ -50,8 +50,8 @@ function compileMap(id){
  for(const p of m.props)if(p.door){const x=fl(p.x/T),y=fl((p.y-1)/T),k=y*m.w+x;m.face[k]=0;m.hgt[k]=m.hgt[k+m.w]||0;
   // a doorstep is never blocked: anything set down on it is taken away again
   m.obj[k]=0;for(let j=1;j<3;j++){const q=k+j*m.w;if(q>=m.obj.length)break;if(m.obj[q]>=OB.BUSH)m.obj[q]=0;if(m.sol[q])for(let n=m.props.length-1;n>=0;n--){const o=m.props[n];if(!o.door&&fl(o.x/T)===x&&fl((o.y-1)/T)===y+j&&!o._){m.props.splice(n,1);m.sol[q]=0}}}}
- // pots by the great door: always a heart in each, and full again every time you come back
- if(d.hearts){m.hearts=new Set();for(const[x,y]of d.hearts){const k=y*m.w+x;m.obj[k]=OB.POT;m.hearts.add(k)}}
+ // pots by the great door and the mini-boss doors: always a heart in each (or poppers), and full again every time you come back
+ for(const n of['hearts','bombs'])if(d[n]){m[n]=new Set();for(const[x,y]of d[n]){const k=y*m.w+x;m.obj[k]=OB.POT;m[n].add(k)}}
  // things that stay broken
  if(S)for(let k=0;k<m.obj.length;k++)if(m.obj[k]>=OB.WEB&&m.obj[k]<OB.HEDGE&&F('o:'+id+':'+k)){if(m.obj[k]===OB.CRACK)m.ter[k]=TR.FLOOR;m.obj[k]=0}
  return m}
@@ -99,11 +99,14 @@ const sig1=(s,r)=>s[0]==='f'&&s[1]===':'?F(s.slice(2)):!!G.sig[roomKey(s,r)];
 const sigOn=(s,r)=>Array.isArray(s)?s.every(q=>sig1(q,r)):sig1(s,r);
 const shake=n=>{if(Save.opts.shake)G.shake=Math.max(G.shake,n)};
 // ---------- breaking tiles ----------
-function dropAt(x,y,tbl){const r=Math.random()*(worn('clover')?.62:1);if(tbl==='none')return;const low=S.hp<=4;if(r<.13+(low?.15:0))add(new Pickup(x,y,'heart'));else if(r<.36)add(new Pickup(x,y,'coin',1));else if(r<.4)add(new Pickup(x,y,'coin',5));else if(r<.5&&S.maxmp&&(S.items.gust||S.items.ember))add(new Pickup(x,y,'mp'));else if(r<.55&&S.items.bomb)add(new Pickup(x,y,'bomb'))}
+// what a pot is painted with is what it holds. Bomb pots are plain ones until you own poppers
+const potKind=(m,k)=>m.hearts&&m.hearts.has(k)?'heart':m.bombs&&m.bombs.has(k)&&S&&S.items.bomb?'bomb':'';
+// poppers turn up once you own them and have room for more: often in pots, now and then elsewhere, twice as often when you are nearly out
+function dropAt(x,y,tbl,pot){const r=Math.random()*(worn('clover')?.62:1);if(tbl==='none')return;const low=S.hp<=4;if(r<.13+(low?.15:0))add(new Pickup(x,y,'heart'));else if(S.items.bomb&&S.bombs<S.maxbombs&&chance((pot?.4:.18)*(S.bombs<3?2:1)))add(new Pickup(x,y,'bomb'));else if(r<.36)add(new Pickup(x,y,'coin',1));else if(r<.4)add(new Pickup(x,y,'coin',5));else if(r<.5&&S.maxmp&&(S.items.gust||S.items.ember))add(new Pickup(x,y,'mp'))}
 function breakTile(k,how){const m=G.map,o=m.obj[k];if(!o)return;const tx=k%m.w,ty=fl(k/m.w),x=tx*T+8,y=ty*T+14;m.obj[k]=0;
  if(o===OB.TALL){Snd.fx('cut');burst(x,y-4,5,GP[m.pal]?GP[m.pal].g:GP.meadow.g,{up:1.2,life:26,leaf:1});if(chance(.16))dropAt(x,y)}
  else if(o===OB.BUSH){Snd.fx('cut');burst(x,y-5,9,TREEC.oak,{up:1.6,life:30,leaf:1});if(chance(.4))dropAt(x,y)}
- else if(o===OB.ROCK||o===OB.POT){Snd.fx('smash');burst(x,y-5,9,o===OB.POT?PAL.orange:PAL.slate,{up:1.8,life:28});if(o===OB.POT&&m.hearts&&m.hearts.has(k))add(new Pickup(x,y,'heart'));else if(chance(.55))dropAt(x,y)}
+ else if(o===OB.ROCK||o===OB.POT){Snd.fx('smash');burst(x,y-5,9,o===OB.POT?PAL.orange:PAL.slate,{up:1.8,life:28});const pk=o===OB.POT?potKind(m,k):'';if(pk)add(new Pickup(x,y,pk));else if(chance(.55))dropAt(x,y,null,1)}
  else{setF('o:'+m.id+':'+k);burst(x,y-5,8,o===OB.ICEW?PAL.ice:o===OB.WEB?PAL.leaf:PAL.slate,{up:1.8,life:30});if(o===OB.CRACK){m.ter[k]=TR.FLOOR;repaint(tx,ty)}}
  const near4=[k+1,k-1,k+m.w,k-m.w];if(o===OB.CRACK||o===OB.BOULD||o===OB.ICEW)for(const q of near4)if(m.obj[q]===o)G.later.push([4,()=>breakTile(q,how)]);
  if((o===OB.CRACK||o===OB.BOULD)&&!G.secT){G.secT=60;Snd.jingle('secret')}}
@@ -225,7 +228,7 @@ function drawWorld(g){
    if(o===OB.TALL)list.push([by-3,()=>{const st=P.z<2&&Math.abs(P.x-tx*T-8)<12&&Math.abs(P.y-by)<9;g.drawImage(sm('tall',(tx*3+ty)%4,gp.g),X+(st&&P.moving?(fl(G.t/4)%2):0),Y-2)}]);
    else if(o===OB.BUSH)list.push([by,()=>spr(g,sm('bush',m.pal==='autumn'?'autumn':m.pal==='swamp'?'willow':m.pal==='forest'?'forest':''),X+8,Y+17)]);
    else if(o===OB.ROCK)list.push([by,()=>spr(g,sm('rock',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+17)]);
-   else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',m.hearts&&m.hearts.has(k)?'heart':m.theme==='ice'?'ice':m.theme==='tide'?'tide':''),X+8,Y+16)]);
+   else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',potKind(m,k)||(m.theme==='ice'?'ice':m.theme==='tide'?'tide':'')),X+8,Y+16)]);
    else if(o===OB.WEB)list.push([by,()=>g.drawImage(sm('web'),X,Y)]);else if(o===OB.ICEW)list.push([by,()=>g.drawImage(sm('icewall'),X,Y-8)]);
    else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge'),X,Y-6)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
    else if(o===OB.BOULD){const lx=tx%2===0&&ty%2===0;if(lx)list.push([by+16,()=>spr(g,sm('boulder',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+16,Y+33)])}}}
