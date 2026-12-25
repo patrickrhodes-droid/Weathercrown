@@ -141,8 +141,51 @@ class Raider extends Foe{constructor(s,k='raider',o={}){super(s,Object.assign({h
   if(--this.cd<0&&d<46&&G.ents.filter(q=>q!==this&&q instanceof Raider&&(q.m==='wind'||q.m==='swing')).length<(shards()>1?2:1)){this.m='wind';this.c=0;this.wt=this.big?20:17;this.a=Math.atan2(P.y-this.y,P.x-this.x);this.mv=0}}
  img(){const p=this.m==='wind'?'hold':this.m==='swing'?'atk':this.mv?['idle','w1','idle','w2'][fl(this.t/7)%4]:'idle';this.sh2=1;return this.L.get(this.dir,p)}
  extra(g,X,Y){const b=ANG[this.dir];const S0=this.k==='captain'||this.k==='guard'?2:0;if(this.m==='wind'){const a=this.a-2.1;g.drawImage(this.c%4<2&&this.c>8?tinted(swordSprite(S0,a),'#fff',.8):swordSprite(S0,a),Math.round(X-24),Math.round(Y-40))}else if(this.m==='swing'){const a=this.a-2.1+Math.min(1,this.c/8)*3.2;const r=17;for(let i=0;i<5&&this.c<10;i++){const q=a-i*.2;g.fillStyle=i<2?'#fff':'#d8b8c8';for(let z=12;z<21;z++)g.fillRect(Math.round(X+Math.cos(q)*z),Math.round(Y-12+Math.sin(q)*z),1,1)}g.drawImage(swordSprite(S0,a),Math.round(X-24),Math.round(Y-36))}else{g.drawImage(swordSprite(S0,b+(this.dir==='left'?-.5:.5)),Math.round(X-24+(this.dir==='up'?6:this.dir==='down'?-7:0)),Math.round(Y-32));if(!this.noGuard){const d=DIR[this.dir];const sx=Math.round(X+d[0]*7+(d[1]?5*-d[1]*-1:0)),sy=Math.round(Y-12);if(this.dir!=='up'){g.fillStyle='#1d1428';g.fillRect(sx-4,sy-1,8,10);g.fillStyle=this.k==='frost'?'#5c9cd8':this.k==='guard'?'#8854b4':'#a86c1c';g.fillRect(sx-3,sy,6,8);g.fillStyle='#fce088';g.fillRect(sx-1,sy+2,2,4)}}}}}
-class Captain extends Raider{constructor(s){super(s,'captain',{hp:16,xp:26,dmg:2,big:1,hw:7,bh:30,reach:22,kbm:0});this.name=s.name||'Raider Captain';this.mini=1}
- roomIn(){if(!this.dead){Snd.play('mini');G.boss=this}}after(){miniWon(this)}}
+// the foreman and the bosun: big men with one good trick each time, and tired afterwards.
+// Hit them while they get their breath back, or make them run into a wall. Stand there swinging and they swing back
+class Captain extends Raider{constructor(s){super(s,'captain',{hp:15,xp:26,dmg:1,big:1,hw:7,bh:30,reach:22,kbm:0});this.name=s.name||'Raider Captain';this.mini=1;this.sea=/Harrow/.test(this.name);this.hp=this.maxhp=this.maxhp*Math.pow(Math.max(1,P.swordDmg()),1.15)*(this.sea?1.35:1);this.cd=40;this.took=this.tookT=this.brace=this.more=this.far=0}
+ roomIn(){if(!this.dead){Snd.play('mini');G.boss=this}}after(){miniWon(this)}
+ get low(){return this.hp<this.maxhp*.5}get open(){return this.m==='rest'||this.m==='crash'}
+ to(m){this.m=m;this.c=0;this.mv=0;this.lull=m?0:24}
+ // only walking into him hurts, and not in the moment he straightens up: his attacks do their own damage
+ touch(){if(this.lull>0){this.lull--;return}if(!this.m)super.touch()}
+ // mid-attack the armour takes most of it. Out of breath, or sat against a wall, he feels everything
+ hit(d,o,k){const set_=this.m&&!this.open&&this.m!=='slam'&&!(this.m==='swing'&&this.c>10);if(set_){d*=.3;Snd.fx('clink');burst(this.x,this.y-14,5,PAL.brass,{life:10})}else if(this.m==='crash')d*=1.25;super.hit(d,o,k)}
+ // a heavy blow knocks his guard aside once. After that he is ready for it for a while
+ guard(k,o){if(this.m)return false;return super.guard(k,this.brace>0&&o.heavy?Object.assign({},o,{heavy:0}):o)}
+ on(k,o){const s0=this.stun,r=super.on(k,o);if(this.stun>s0){if(this.m||this.brace>0)this.stun=s0;else{this.stun=Math.min(this.stun,by3(45,32,24));this.brace=this.stun+by3(90,150,190)}}return r}
+ onHit(){if(this.m!=='crash')this.took++;this.tookT=100}
+ update(){if(this.brace>0)this.brace--;if(this.tookT>0&&--this.tookT===0)this.took=0;super.update()}
+ aim(){this.a=Math.atan2(P.y-this.y,P.x-this.x);this.dir=dirOf(P.x-this.x,P.y-this.y)}
+ // had enough: a flash, a ring on the floor, then round he goes
+ fed(){if(this.took<by3(5,3,3)||hyp(P.x-this.x,P.y-this.y)>70)return false;this.took=0;this.to('fed');this.fl=7;Snd.fx('charge');return true}
+ ai(){const d=hyp(P.x-this.x,P.y-this.y),m=this.m;this.c++;const c=this.c;
+  if(m==='wind'){if(c<this.wt-by3(14,11,8))this.aim();if(c>this.wt){this.to('swing');Snd.fx('swing3');this.vx=Math.cos(this.a);this.vy=Math.sin(this.a)}return}
+  if(m==='swing'){if(c<8)this.step(this.vx*3.4,this.vy*3.4);if(c<11){const hx=this.x+Math.cos(this.a)*this.reach,hy=this.y-4+Math.sin(this.a)*this.reach;if(Math.abs(P.x-hx)<14&&Math.abs(P.y-4-hy)<14&&P.z<13)P.hurt(2,this.x,this.y)}if(c>by3(22,16,13)){if(this.more-->0){this.to('wind');this.wt=by3(26,20,16);this.aim()}else this.to('rest')}return}
+  if(m==='rest'){if(c%14===6)part({x:this.x+(this.dir==='left'?-7:7),y:this.y-20,vx:this.dir==='left'?-.4:.4,vy:-.2,life:16,c:'#fdf3dc',s:2});if(c>by3(72,this.low?44:50,this.low?32:38)||this.took>=by3(7,4,4)&&c>16){this.to('');this.cd=rint(8,26);this.fed()}return}
+  if(m==='crash'){if(c>by3(120,88,70)){this.to('');this.cd=20}return}
+  if(m==='fed'){if(c>by3(40,30,24)){this.to('sweep');Snd.fx('spin');shake(4)}return}
+  if(m==='sweep'){if(c<12&&hyp(P.x-this.x,(P.y-this.y)*1.2)<38&&P.z<13)P.hurt(2,this.x,this.y);if(c>22){this.to('');this.cd=rint(4,16)}return}
+  if(m==='aim'){if(c<this.wt-by3(16,12,9))this.aim();else if(!this.lk){this.lk=1;lockOn(this)}if(c%6===0)puff(this.x-Math.cos(this.a)*9,this.y-Math.sin(this.a)*4,2);if(c>this.wt){this.to('rush');Snd.fx('swing3')}return}
+  if(m==='rush'){const v=by3(3.6,4.4,5),x0=this.x,y0=this.y;this.step(Math.cos(this.a)*v,Math.sin(this.a)*v);if(c%3===0)puff(this.x,this.y,1);if(Math.abs(P.x-this.x)<16&&Math.abs(P.y-this.y)<14&&P.z<13&&P.hurt(2,this.x,this.y)!==false)this.hitP=1;if(c>2&&hyp(this.x-x0,this.y-y0)<v*.45){Snd.fx('slam');shake(12);puff(this.x+Math.cos(this.a)*8,this.y-6,10);this.took=0;this.to('crash')}else if(c>70||this.hitP&&c>16)this.to('rest');return}
+  if(m==='lift'){this.z=c>this.wt-14?Math.sin(clamp((c-this.wt+14)/14,0,1)*PI)*15:0;if(c>this.wt){this.z=0;this.to('slam');Snd.fx('slam');shake(12);puff(this.x,this.y,12);const w=new Wave(this.x,this.y,Infinity,1,1.7);w.rid=this.rid;add(w);if(this.low&&this.sea)later(26,()=>{if(!this.dead&&this.m){const q=new Wave(this.x,this.y,Infinity,1,1.7);q.rid=this.rid;add(q);Snd.fx('slam');shake(6)}})}return}
+  if(m==='slam'){if(c>by3(50,34,24))this.to('rest');return}
+  if(m==='roar'){if(c===2){Snd.fx('roar');shake(16)}if(c>46){this.to('lift');this.wt=by3(46,36,28)}return}
+  if(!this.see(220)){this.roam(.45);return}
+  if(this.low&&!this.mad){this.mad=1;this.to('roar');return}if(this.fed())return;
+  this.mv=1;const f=dirOf(P.x-this.x,P.y-this.y);if(d>34)this.toward(by3(.9,1.05,1.2));else if(d<22)this.toward(-.6);else this.toward(.55,PI/2*this.sd);this.dir=f;if(chance(.01))this.sd*=-1;
+  this.far=d>66?this.far+1:Math.max(0,this.far-.5);this.cd--;
+  if(this.far>by3(80,44,30)||this.cd<0&&d>60&&d<120&&this.last!=='aim'){this.far=0;this.last='aim';this.lk=this.hitP=0;this.to('aim');this.wt=by3(54,40,32);this.aim();Snd.fx('alert');return}
+  if(this.cd<0&&d<46){if((this.low||this.sea)&&this.last!=='lift'&&chance(.5)){this.last='lift';this.to('lift');this.wt=by3(48,38,30);Snd.fx('charge');return}this.last='wind';this.to('wind');this.wt=by3(28,22,18);this.more=foeLv()?this.low&&chance(.5)?2:1:0;this.aim()}}
+ img(){const m=this.m,p=['wind','fed','aim','lift','roar'].includes(m)?'hold':['swing','sweep','rush','slam'].includes(m)?'atk':m==='crash'?'crouch':this.mv?['idle','w1','idle','w2'][fl(this.t/7)%4]:'idle';return this.L.get(this.dir,p)}
+ extra(g,X,Y){const m=this.m,c=this.c,b=this.a||0,z=this.z||0,S0=2,sw=(a,dx,dy,w)=>g.drawImage(w?tinted(swordSprite(S0,a),'#fff',.8):swordSprite(S0,a),Math.round(X-24+dx),Math.round(Y-36+dy-z));
+  if(!m||m==='wind'||m==='swing'){if(m==='wind'&&this.wt<20&&c<=8)sw(b-2.1,0,-4,c%4<2);else super.extra(g,X,Y);return}
+  if(m==='fed'){const r=38,k=c%6<3;for(let i=0;i<40;i++){const a=i/40*TAU+c*.03;g.fillStyle=k?'#fff':'#dc4038';g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r/1.2),2,1)}sw(c*.12-2.4,0,-2,k)}
+  else if(m==='sweep'){const a=Math.min(c,12)/12*TAU*1.25;if(c<13)for(let i=0;i<9;i++){const q=a-i*.17;g.fillStyle=i<3?'#fff':'#d8b8c8';for(let r=14;r<34;r+=2)g.fillRect(Math.round(X+Math.cos(q)*r),Math.round(Y-8+Math.sin(q)*r/1.2),2,2)}sw(a,0,4)}
+  else if(m==='aim'){for(let i=0;i<5;i++){const r=16+i*11+(c*1.2%11);g.fillStyle=this.lk?(c%4<2?'#fff':'#dc4038'):'#fce060';g.fillRect(Math.round(X+Math.cos(b)*r)-1,Math.round(Y-2+Math.sin(b)*r)-1,3,2)}sw(b,Math.cos(b)*-3,2,this.lk&&c%4<2)}
+  else if(m==='rush')sw(b,Math.cos(b)*5,3);else if(m==='lift')sw(-PI/2,0,-8,c%6<3&&c>this.wt-20);else if(m==='slam')sw(PI/2,0,6);else if(m==='roar')sw(-PI/2+Math.sin(c*.8)*.15,8,-4);
+  else if(m==='rest')sw(this.dir==='left'?PI-.9:.9,this.dir==='left'?-4:4,8);
+  else if(m==='crash'){sw(.4,6,12);for(let i=0;i<4;i++){const a=this.t*.15+i*1.57;g.fillStyle='#fce060';g.fillRect(Math.round(X+Math.cos(a)*10),Math.round(Y-30+Math.sin(a)*3),2,2)}}}}
 class Guard extends Raider{constructor(s){super(s,'guard',{hp:8,xp:14,dmg:2,reach:20,kbm:.7,mass:3})}}
 class Rattler extends Raider{constructor(s){super(s,'rattler',{hp:3,xp:7,noGuard:1,ink:PAL.bone})}
  hit(d,o,k){if(k==='bomb'||k==='ember'||k==='anchor'||k==='storm'||this.up2){super.hit(d,o,k);return}super.hit(Math.min(d,this.hp-.01),o,k);if(this.hp<.5&&!this.down){this.down=200;Snd.fx('smash');this.stun=0}}
