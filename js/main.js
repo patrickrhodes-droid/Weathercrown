@@ -47,7 +47,7 @@ function tick(){
  if(G.shake>0)G.shake--;if(G.stop>0){G.stop--;return}if(G.slow>0&&G.slow--%3)return;
  if(G.lvPending&&!G.lock&&!G.scroll&&P.st!=='dead'&&!G.fade){levelUp();return}
  if(!G.lock&&!G.scroll&&!G.fade&&P.st!=='dead'){if(In.hit('menu')){openMenu(0);return}if(In.hit('map')){openMenu(1);return}}
- stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
+ stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
 const frame=mkCanvas(W,H);
 function render(){const g=frame.g;HOT=[];
  if(G.cine)drawCine(g);else if(G.scene==='title')drawTitle(g);else if(G.scene==='files')drawFiles(g);else if(G.scene==='reh')drawReh(g);
