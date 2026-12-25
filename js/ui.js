@@ -149,7 +149,7 @@ function floorPlan(g,M){const m=G.map,v=(S.vis&&S.vis[m.id])||{},cols=[],rows=[]
  const dot=(x,y,c,z=1)=>{x=fl(x);y=fl(y);g.fillStyle=UI.ink;g.fillRect(x-z-1,y-z-1,z*2+3,z*2+3);g.fillStyle=c;g.fillRect(x-z,y-z,z*2+1,z*2+1)};
  for(const e of G.ents){if(e.dead||e.sunk||e.rid===undefined||!v[e.rid])continue;const[x,y]=at(e.x,e.y-6);if(e instanceof Chest&&!e.opened&&!e.hidden)dot(x,y,'#e48c50');else if(e instanceof Door&&!e.open&&(e.k==='lock'||e.k==='boss'))dot(x,y,e.k==='boss'?'#dc4038':'#78aeea');else if(e instanceof Stairs)dot(x,y,'#ffffff',0)}
  if(M.t%30<20){const[x,y]=at(P.x,P.y-4);dot(x,y,'#ffffff');dot(x,y,'#dc4038',0)}
- let y=28;for(const l of Font.wrap(m.name,74)){Font.draw(g,l,14,y,UI.hi);y+=11}y+=3;const K=S.keys[m.id]||0;g.drawImage(icon('key'),12,y-3);Font.draw(g,'x '+K,30,y+1,K?UI.cream:UI.dim);y+=15;if(S.bkeys[m.id]){g.drawImage(icon('bkey'),12,y-3);Font.draw(g,'Great key',30,y+1,UI.cream)}
+ let y=28;for(const l of Font.wrap(m.name,74)){Font.draw(g,l,14,y,UI.hi);y+=11}y+=3;const K=S.keys[m.id]||0;g.drawImage(icon('key'),12,y-3);Font.draw(g,'x '+K,30,y+1,K?UI.cream:UI.dim);y+=15;if(S.bkeys[m.id]){g.drawImage(icon('bosskey'),12,y-3);Font.draw(g,'Great key',30,y+1,UI.cream)}
  const n=m.rooms.filter(r=>v[r.id]).length;y=91;for(const[c,t]of[['#dc4038','You'],['#e48c50','Chest'],['#78aeea','Locked'],['#ffffff','Stairs']]){dot(17,y+3,c);Font.draw(g,t,25,y,UI.dim);y+=11}Font.draw(g,n+' of '+m.rooms.length+' rooms',14,y+3,UI.cream)}
 const FPC={};
 function dMap(g,M){if(G.map.def.dungeon){floorPlan(g,M);return}
