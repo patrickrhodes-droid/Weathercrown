@@ -17,7 +17,7 @@ Open it once with internet and it keeps a full copy, so it works with no signal 
 
 ## Saves
 
-Saves stay in the browser you play in. To move to another device, pick **Save code** on your save slot, copy the text, and paste it in with **Load code** on the other one.
+Saves stay in the browser you play in. To keep a copy or move to another device, pick **Back up** on your save slot to save the game as a file, then use **Load save** on the other one. If a file will not work, the same screens offer a code to copy and paste instead.
 
 ## How it is made
 
