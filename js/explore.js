@@ -12,7 +12,9 @@ const GATED={'highmarket>whisperwood':'bomb','whisperwood>highmarket':'bomb','la
 // which border leads towards a place, walking region to region
 function nextHop(from,to){if(from===to||!to)return null;const q=[[from,null]],seen={[from]:1};while(q.length){const[m,first]=q.shift();for(const l of MAPS[m].links||[]){const nd=GATED[m+'>'+l.to];if(seen[l.to]||nd&&!S.items[nd])continue;const f=first||l;if(l.to===to)return f;seen[l.to]=1;q.push([l.to,f])}}return null}
 const linkPoint=(id,l)=>{const s=mapSize(MAPS[id]),m=(l.a+l.b)/2*T+8;return l.s==='n'?[m,8]:l.s==='s'?[m,s.h*T-8]:l.s==='w'?[8,m]:[s.w*T-8,m]};
-function questTarget(){const o=OBJ(),here=REG[G.map.id]?G.map.id:null;if(!here||!o.at)return null;if(o.at===here){const s=o.door&&o.door[0]==='@'?entSpot(here,o.door.slice(1)):o.door?doorSpot(here,o.door):o.npc?npcSpot(here,o.npc):null;return s?[s[0]*T+8,s[1]*T]:null}if(here==='cloudtops'){const u=entSpot(here,'updraft');return[u[0]*T+8,u[1]*T]}const l=nextHop(here,o.at);return l?linkPoint(here,l):null}
+// the exact spot of a job, in whichever area it is
+function questSpot(o){const m=o.at,s=o.door&&o.door[0]==='@'?entSpot(m,o.door.slice(1)):o.door?doorSpot(m,o.door):o.npc?npcSpot(m,o.npc):null;return s?[s[0]*T+8,s[1]*T]:null}
+function questTarget(){const o=OBJ(),here=REG[G.map.id]?G.map.id:null;if(!here||!o.at)return null;if(o.at===here)return questSpot(o);if(here==='cloudtops'){const u=entSpot(here,'updraft');return[u[0]*T+8,u[1]*T]}const l=nextHop(here,o.at);return l?linkPoint(here,l):null}
 function entSpot(map,t){let s=null;eachMark(map,(e,x,y)=>{if(e.t===t&&!s)s=[x,y]});return s}
 function npcSpot(map,id){let s=null;eachMark(map,(e,x,y)=>{if(e.t==='npc'&&e.id===id&&!s)s=[x,y]});return s}
 // On Gentle, Vane does what weathercocks do: he points. On Keen and Fierce he only tells you, and finding it is your job

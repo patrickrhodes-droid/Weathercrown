@@ -113,7 +113,7 @@ IC.cog=()=>pix(16,16,p=>{for(let i=0;i<8;i++){const a=i*PI/4;p.ell(8+Math.cos(a)
 function openMenu(tab=0){G.menu={tab,t:0,i:0,j:0};Snd.fx('open');In.eat()}
 const passive=()=>['boots','whistle','brolly'].filter(i=>S.items[i]);
 function stepMenu(){const M=G.menu;M.t++;if((In.hit('menu')||(In.hit('map')&&M.tab===1))&&M.t>3){G.menu=null;Snd.fx('sel');In.eat();return}
- if(In.hit('map')&&M.tab!==1){M.tab=1;Snd.fx('sel')}if(M.tab!==0&&In.hit('i1')){G.menu=null;Snd.fx('sel');In.eat();return}
+ if(In.hit('map')&&M.tab!==1){M.tab=1;Snd.fx('sel')}if(M.tab!==1)M.zoom=0;else if(M.zoom&&!G.map.def.dungeon&&In.hit('i1')){M.zoom=0;Snd.fx('sel');In.eat();return}if(M.tab!==0&&In.hit('i1')){G.menu=null;Snd.fx('sel');In.eat();return}
  const kb=In.lastDevice!=='pad';if(In.hit('tabL')||(kb&&In.hit('jump'))){M.tab=(M.tab+TABS.length-1)%TABS.length;M.i=0;Snd.fx('sel');return}if(In.hit('tabR')||(kb&&In.hit('hint'))){M.tab=(M.tab+1)%TABS.length;M.i=0;Snd.fx('sel');return}
  const mv=(n,c=1)=>{if(In.menuDir('right')){M.i=Math.min(n-1,M.i+1);Snd.fx('sel');return 1}if(In.menuDir('left')){M.i=Math.max(0,M.i-1);Snd.fx('sel')}if(In.menuDir('down')){if(M.i+c<n)M.i+=c;Snd.fx('sel')}if(In.menuDir('up')){if(M.i-c>=0)M.i-=c;Snd.fx('sel')}};
  if(M.tab===0){const own=menuItems();const at0=M.i;if(M.i===-1){if(In.menuDir('down')){M.i=0;Snd.fx('sel')}if(In.menuDir('left')&&M.tab>0||false){}if(In.hit('act')||In.hit('atk')){}return}
@@ -123,7 +123,7 @@ function stepMenu(){const M=G.menu;M.t++;if((In.hit('menu')||(In.hit('map')&&M.t
  else if(M.tab===7){const list=optList(),n=list.length;M.i=Math.min(M.i,n-1);if(In.menuDir('down')){M.i=(M.i+1)%n;Snd.fx('sel')}if(In.menuDir('up')){M.i=(M.i+n-1)%n;Snd.fx('sel')}const o=list[M.i],d=(In.menuDir('right')?1:0)-(In.menuDir('left')?1:0),ok=In.hit('act')||In.hit('atk');if(o.go){if(ok)o.go()}else if(d||ok&&!o.bar){o.set(Save.opts,d||1);Snd.setVol();Save.saveOpts();Snd.fx('sel')}}
  else if(M.i!==0)M.i=0;
  // tabs also move with left/right on pages that have no grid
- if(M.tab===1&&(In.hit('act')||In.hit('atk'))&&!G.map.def.dungeon){M.zoom=M.zoom?0:1;Snd.fx('ok')}
+ if(M.tab===1&&!G.map.def.dungeon){const id=mapSel(M);if(In.hit('act')||In.hit('atk')){if(M.zoom||S.visited[id]){M.zoom=M.zoom?0:1;Snd.fx('ok')}else Snd.fx('no')}const dx=(In.menuDir('right')?1:0)-(In.menuDir('left')?1:0),dy=dx?0:(In.menuDir('down')?1:0)-(In.menuDir('up')?1:0);if(dx||dy){if(mapHop(M,dx,dy))Snd.fx('sel');else if(dx&&!M.zoom){M.tab+=dx;M.i=0;Snd.fx('sel')}}return}
  if([1,2,6].includes(M.tab)){if(In.menuDir('right')){M.tab++;M.i=0;Snd.fx('sel')}else if(In.menuDir('left')){M.tab--;M.i=0;Snd.fx('sel')}}}
 function menuItems(){const o=S.swords.map(s=>({sw:s}));for(const i of ITEM_ORDER)if(itemOwned(i))o.push({id:i});for(const i of passive())o.push({id:i});return o}
 function drawMenu(g){const M=G.menu;g.fillStyle='rgba(12,6,32,.74)';g.fillRect(0,0,W,H);
@@ -152,15 +152,19 @@ function floorPlan(g,M){const m=G.map,v=(S.vis&&S.vis[m.id])||{},cols=[],rows=[]
  let y=28;for(const l of Font.wrap(m.name,74)){Font.draw(g,l,14,y,UI.hi);y+=11}y+=3;const K=S.keys[m.id]||0;g.drawImage(icon('key'),12,y-3);Font.draw(g,'x '+K,30,y+1,K?UI.cream:UI.dim);y+=15;if(S.bkeys[m.id]){g.drawImage(icon('bosskey'),12,y-3);Font.draw(g,'Great key',30,y+1,UI.cream)}
  const n=m.rooms.filter(r=>v[r.id]).length;y=91;for(const[c,t]of[['#dc4038','You'],['#e48c50','Chest'],['#78aeea','Locked'],['#ffffff','Stairs']]){dot(17,y+3,c);Font.draw(g,t,25,y,UI.dim);y+=11}Font.draw(g,n+' of '+m.rooms.length+' rooms',14,y+3,UI.cream)}
 const FPC={};
+// the area picked out on the valley map: where you are, until you point at another
+const mapCur=()=>REG[G.map.id]?G.map.id:S.ret&&REG[S.ret.map]?S.ret.map:null;
+function mapSel(M){if(!REG[M.sel])M.sel=mapCur()||Object.keys(REG).find(i=>S.visited[i])||'larkhill';return M.sel}
+function mapHop(M,dx,dy){const[a,b,w,h]=REG[mapSel(M)],cx=M.cx??a+w/2,cy=b+h/2;let to=null,bs=1e9;for(const id in REG){if(id===M.sel||!S.visited[id]&&(M.zoom||id==='cloudtops'))continue;const[x,y,p,q]=REG[id],gap=dx>0?x-a-w:dx<0?a-x-p:dy>0?y-b-h:b-y-q;if(gap<-2)continue;const s=gap+2*(dx?Math.abs(y+q/2-cy):Math.max(0,x-cx,cx-x-p));if(s<bs){bs=s;to=id}}if(!to)return false;const t=REG[to];M.cx=t[2]>100?(dy?cx:undefined):t[0]+t[2]/2;M.sel=to;return true}
 function dMap(g,M){if(G.map.def.dungeon){floorPlan(g,M);return}
- const cur=REG[G.map.id]?G.map.id:S.ret&&REG[S.ret.map]?S.ret.map:null,ob=OBJ();if(M.zoom===undefined)M.zoom=0;if(!cur)M.zoom=0;tapz(8,24,224,128,()=>{In.latch.act=true});const zk=touching()?'Tap for':kn('act');
- if(M.zoom){const m=miniMap(cur),k=Math.min(214/m.width,112/m.height),w=Math.round(m.width*k),h=Math.round(m.height*k),x=Math.round(120-w/2),y=Math.round(82-h/2);g.fillStyle=UI.ink;g.fillRect(x-1,y-1,w+2,h+2);g.drawImage(m,x,y,w,h);const px=G.map.id===cur?P.x:S.ret.x,py=G.map.id===cur?P.y:S.ret.y;const at=(a,b)=>[x+a/(m.width*T)*w,y+b/(m.height*T)*h];
-  for(const n in(cur==='longacre'?S.pins||{}:{})){const[a,b]=at(S.pins[n][0]*T,S.pins[n][1]*T);g.fillStyle=UI.ink;g.fillRect(a-3,b-3,6,6);g.fillStyle='#74d0e8';g.fillRect(a-2,b-2,4,4)}
-  for(const id in POSTS)if(S.posts[id]&&POSTS[id][1]===cur){const q=postSpot(cur,id),[a,b]=at(q[0]*T,q[1]*T);g.fillStyle=UI.ink;g.fillRect(a-3,b-4,6,7);g.fillStyle='#fce060';g.fillRect(a-2,b-3,4,5)}
-  for(const id in PARCELS)if(PARCELS[id][0]===cur&&parcelOpen(id)){const[a,b]=at(PARCELS[id][1]*T,PARCELS[id][2]*T);g.fillStyle=UI.ink;g.fillRect(a-4,b-4,8,8);g.fillStyle='#d49c60';g.fillRect(a-3,b-3,6,6);g.fillStyle='#dc4038';g.fillRect(a-1,b-3,2,6)}
-  for(const q of crosses())if(q[0]===cur){const[a,b]=at(q[1]*T+8,q[2]*T+8);cross(g,a,b,3)}
-  if(M.t%40<28){const q=G.map.id===cur?questTarget():null;if(q){const[a,b]=at(q[0],q[1]);mark(g,a,clamp(b,y+6,y+h-8))}}
-  const[a,b]=at(px,py);g.fillStyle=UI.ink;g.fillRect(a-3,b-3,7,7);g.fillStyle=M.t%30<18?'#fff':'#dc4038';g.fillRect(a-2,b-2,5,5);Font.draw(g,MAPS[cur].name,14,142,UI.hi);Font.draw(g,zk+' whole valley',226,142,UI.dim,{align:'r'});return}
+ const cur=mapCur(),sel=mapSel(M),ob=OBJ();if(M.zoom===undefined||!S.visited[sel])M.zoom=0;const zk=touching()?'Tap for':kn('act');
+ if(M.zoom){tapz(8,24,224,128,()=>{In.latch.act=true});const m=miniMap(sel),k=Math.min(214/m.width,112/m.height),w=Math.round(m.width*k),h=Math.round(m.height*k),x=Math.round(120-w/2),y=Math.round(82-h/2);g.fillStyle=UI.ink;g.fillRect(x-1,y-1,w+2,h+2);g.drawImage(m,x,y,w,h);const at=(a,b)=>[x+a/(m.width*T)*w,y+b/(m.height*T)*h];
+  for(const n in(sel==='longacre'?S.pins||{}:{})){const[a,b]=at(S.pins[n][0]*T,S.pins[n][1]*T);g.fillStyle=UI.ink;g.fillRect(a-3,b-3,6,6);g.fillStyle='#74d0e8';g.fillRect(a-2,b-2,4,4)}
+  for(const id in POSTS)if(S.posts[id]&&POSTS[id][1]===sel){const q=postSpot(sel,id),[a,b]=at(q[0]*T,q[1]*T);g.fillStyle=UI.ink;g.fillRect(a-3,b-4,6,7);g.fillStyle='#fce060';g.fillRect(a-2,b-3,4,5)}
+  for(const id in PARCELS)if(PARCELS[id][0]===sel&&parcelOpen(id)){const[a,b]=at(PARCELS[id][1]*T,PARCELS[id][2]*T);g.fillStyle=UI.ink;g.fillRect(a-4,b-4,8,8);g.fillStyle='#d49c60';g.fillRect(a-3,b-3,6,6);g.fillStyle='#dc4038';g.fillRect(a-1,b-3,2,6)}
+  for(const q of crosses())if(q[0]===sel){const[a,b]=at(q[1]*T+8,q[2]*T+8);cross(g,a,b,3)}
+  if(M.t%40<28){const q=G.map.id===sel?questTarget():ob.at===sel?questSpot(ob):null;if(q){const[a,b]=at(q[0],q[1]);mark(g,a,clamp(b,y+6,y+h-8))}}
+  if(sel===cur){const out=G.map.id===cur,[a,b]=at(out?P.x:S.ret.x,out?P.y:S.ret.y);g.fillStyle=UI.ink;g.fillRect(a-3,b-3,7,7);g.fillStyle=M.t%30<18?'#fff':'#dc4038';g.fillRect(a-2,b-2,5,5)}Font.draw(g,MAPS[sel].name,14,142,UI.hi);Font.draw(g,zk+' whole valley',226,142,UI.dim,{align:'r'});return}
  const ox=20,oy=24;g.fillStyle='#241838';g.fillRect(ox-6,oy-1,212,117);for(let i=0;i<150;i++){const x=ox-4+hash2(i,3)*206,y=oy+hash2(i,9)*113;g.fillStyle=i%3?'#32244c':'#3e2e5c';g.fillRect(x|0,y|0,3,1);g.fillRect((x|0)+1,(y|0)-1,1,1)}
  const mid=id=>[ox+REG[id][0]+REG[id][2]/2,oy+REG[id][1]+REG[id][3]/2];for(const[a,b]of LINKS_)if(S.visited[a]||S.visited[b]){const[x0,y0]=mid(a),[x1,y1]=mid(b),n=fl(hyp(x1-x0,y1-y0)/3);for(let i=0;i<n;i+=2){g.fillStyle='#a07c50';g.fillRect(lerp(x0,x1,i/n)|0,lerp(y0,y1,i/n)|0,2,1)}}
  for(const l of MAPS.longacre.links){const r=REG[l.to],x=ox+(l.a+l.b)/2/440*200;g.fillStyle=S.visited[l.to]?'#a07c50':'#544078';const y0=l.s==='n'?oy+r[1]+r[3]:oy+76,y1=l.s==='n'?oy+43:oy+r[1];g.fillRect(x|0,y0,2,Math.max(1,y1-y0))}
@@ -170,7 +174,10 @@ function dMap(g,M){if(G.map.def.dungeon){floorPlan(g,M);return}
  for(const id in PARCELS)if(parcelOpen(id)&&S.visited[PARCELS[id][0]]){const q=PARCELS[id],[a,b,w,h]=REG[q[0]],z=mapSize(MAPS[q[0]]),x=ox+a+q[1]/z.w*w,y=oy+b+q[2]/z.h*h;g.fillStyle=UI.ink;g.fillRect(x-2,y-2,5,5);g.fillStyle='#f0a050';g.fillRect(x-1,y-1,3,3)}
  for(const q of crosses()){const[a,b,w,h]=REG[q[0]],z=mapSize(MAPS[q[0]]);cross(g,ox+a+q[1]/z.w*w,oy+b+q[2]/z.h*h,2)}
  if(ob.at&&REG[ob.at]&&M.t%40<28){const[a,b]=mid(ob.at);mark(g,a,b)}
- Font.draw(g,cur?MAPS[cur].name:'',12,142,UI.hi,{ol:UI.ink});Font.draw(g,zk+' a closer look',228,142,UI.cream,{align:'r',ol:UI.ink})}
+ // a finger lands on the nearest area, so the small ones are easy to hit
+ tapz(8,24,224,128,(tx,ty)=>{let to=null,bd=9;for(const id in REG){if(id==='cloudtops'&&!S.visited[id])continue;const[a,b,w,h]=REG[id],d=Math.max(ox+a-tx,tx-ox-a-w,oy+b-ty,ty-oy-b-h,0);if(d<bd){bd=d;to=id}}if(!to)return;M.sel=to;M.cx=undefined;if(S.visited[to]){M.zoom=1;Snd.fx('ok')}else Snd.fx('no')});
+ if(sel!==cur||!touching()){const[a,b,w,h]=REG[sel],q=M.t%40<20?3:4,x0=ox+a-q,y0=Math.max(23,oy+b-q),x1=ox+a+w+q,y1=oy+b+h+q;for(const[c,e]of[[UI.ink,1],['#fff',0]]){g.fillStyle=c;for(const[x,y,sx,sy]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){g.fillRect((sx>0?x:x-6)-e,(sy>0?y:y-1)-e,6+e*2,1+e*2);g.fillRect((sx>0?x:x-1)-e,(sy>0?y:y-5)-e,1+e*2,5+e*2)}}}
+ const known=S.visited[sel];Font.draw(g,known?MAPS[sel].name:'Not explored yet',12,142,known?UI.hi:UI.dim,{ol:UI.ink});if(touching())Font.draw(g,'Tap a place to zoom in',228,142,UI.cream,{align:'r',ol:UI.ink});else if(known)Font.draw(g,zk+' a closer look',228,142,UI.cream,{align:'r',ol:UI.ink})}
 function mark(g,x,y){x|=0;y|=0;g.fillStyle=UI.ink;g.fillRect(x-3,y-6,7,13);g.fillStyle='#fce060';g.fillRect(x-1,y-5,3,6);g.fillRect(x-1,y+3,3,2)}
 function dMoves(g){const L=[{n:'Combo',d:'{atk}, {atk}, {atk}',on:S.sword>=0},{n:'Whirl',d:'Hold {atk}, then let go.',on:S.sword>=0},...TECH.map(t=>({n:t.n,d:t.how,on:S.tech[t.id]}))];L.forEach((m,i)=>{const y=27+i*15;Font.draw(g,m.on?m.n:'?????',14,y,m.on?UI.hi:'#6a5490');if(m.on)richText(g,subKeys(m.d),112,y,UI.cream,1e9,'#78aeea');g.fillStyle='#35264e';g.fillRect(12,y+10,216,1)})}
 function dCharms(g,M){const own=Object.keys(CHARMS);own.forEach((id,i)=>{const x=13+(i%10)*21.6|0,y=30+fl(i/10)*25,on=i===M.i,has=S.charms[id],w=worn(id);tapz(x,y,22,24,()=>{M.i=i;Snd.fx('sel')});panel(g,x,y,21,22,{studs:0,bg:on?'#5e2658':UI.bg2,edge:w?UI.gold:on?UI.hi:'#544078'});if(has)g.drawImage(icon('charm',id),x+3,y+3);else Font.draw(g,'?',x+9,y+7,'#544078');if(w){g.fillStyle='#fce060';g.fillRect(x+16,y+2,3,3)}});
