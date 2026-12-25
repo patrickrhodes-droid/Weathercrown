@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weathercrown</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="A little adventure about a big storm. Sword fights, a horse, six dungeons and far too many mini-games.">
+<meta name="theme-color" content="#120a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weathercrown">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:title" content="Weathercrown">
+<meta property="og:description" content="A little adventure about a big storm. Sword fights, a horse, six dungeons and far too many mini-games.">
+<meta property="og:image" content="https://patrickrhodes-droid.github.io/Weathercrown/icons/preview.png">
+<meta property="og:url" content="https://patrickrhodes-droid.github.io/Weathercrown/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#120a1c;--plum:#2a1c44;--gold:#dca438;--hi:#fce088;--cream:#fdf3dc;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center;font:600 14px/1 "Trebuchet MS",system-ui,sans-serif;color:var(--cream);background:radial-gradient(120% 90% at 50% 40%,#33205a 0,#1c1032 55%,#120a1c 100%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#screen{display:block;background:#120a1c;box-shadow:0 0 0 2px #1d1428,0 0 0 4px #6a4a2c,0 0 0 5px #1d1428,0 14px 50px #0008}
+.touch #screen,.snug #screen{box-shadow:none}
+#pad{display:none}
+.touch #pad{display:block}
+#pad button{position:fixed;border:0;padding:0;border-radius:50%;width:var(--s);height:var(--s);color:var(--cream);font:inherit;background:#4a3270;box-shadow:inset 0 0 0 2px #7e5aa8,0 4px 0 #1d1230;display:grid;place-items:center;touch-action:none}
+#pad button.on{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--hi),0 1px 0 #1d1230;background:#6e3f88}
+#pad .dim{opacity:.35}
+#pad canvas{width:62%;image-rendering:pixelated;pointer-events:none}
+#stick{position:fixed;border-radius:50%;background:#2a1c4499;box-shadow:inset 0 0 0 2px #6a5490;display:grid;place-items:center;touch-action:none}
+#nub{width:44%;height:44%;border-radius:50%;background:#7e5aa8;box-shadow:inset 0 0 0 3px #b884d8,0 3px 0 #1d1230;pointer-events:none}
+[data-k=act]{background:#b8761e!important;box-shadow:inset 0 0 0 2px var(--hi),0 4px 0 #1d1230!important;color:#1d1428!important;font-size:22px!important}
+[data-k=atk]{background:#a8242e!important;box-shadow:inset 0 0 0 2px #f47a56,0 4px 0 #1d1230!important}
+#pad .small{border-radius:12px!important;width:auto!important;height:34px!important;padding:0 14px!important;font-size:13px!important}
+/* landscape phone: thumbs either side of the picture */
+body.touch:not(.port){--s:clamp(50px,15.5vh,74px)}
+body.touch:not(.port) #stick{width:clamp(116px,38vh,170px);height:clamp(116px,38vh,170px);left:max(10px,env(safe-area-inset-left));bottom:8vh}
+body.touch:not(.port) [data-k=act]{right:calc(max(10px,env(safe-area-inset-right)) + var(--s)*.95);bottom:7vh}
+body.touch:not(.port) [data-k=atk]{right:max(8px,env(safe-area-inset-right));bottom:calc(7vh + var(--s)*.95)}
+body.touch:not(.port) [data-k=jump]{right:calc(max(10px,env(safe-area-inset-right)) + var(--s)*1.1);bottom:calc(7vh + var(--s)*1.25)}
+body.touch:not(.port) [data-k=i1]{right:max(8px,env(safe-area-inset-right));bottom:calc(7vh + var(--s)*2.15)}
+body.touch:not(.port) [data-k=i2]{right:calc(max(10px,env(safe-area-inset-right)) + var(--s)*1.1);bottom:calc(7vh + var(--s)*2.45)}
+body.touch:not(.port) [data-k=menu]{left:max(10px,env(safe-area-inset-left));top:10px}
+body.touch:not(.port) [data-k=map]{left:max(10px,env(safe-area-inset-left));top:52px}
+body.touch:not(.port) [data-k=hint]{left:max(10px,env(safe-area-inset-left));top:94px}
+/* portrait phone: picture on top, controls below, like the real thing */
+body.port.touch{--s:clamp(54px,16.5vw,82px);align-items:flex-start;padding-top:max(52px,env(safe-area-inset-top))}
+body.port.touch #stick{width:min(42vw,190px);height:min(42vw,190px);left:4vw;bottom:15vh}
+body.port.touch [data-k=act]{right:calc(4vw + var(--s)*1.05);bottom:12vh}
+body.port.touch [data-k=atk]{right:3vw;bottom:calc(12vh + var(--s)*.75)}
+body.port.touch [data-k=jump]{right:calc(4vw + var(--s)*1.2);bottom:calc(12vh + var(--s)*1.3)}
+body.port.touch [data-k=i1]{right:3vw;bottom:calc(12vh + var(--s)*2)}
+body.port.touch [data-k=i2]{right:calc(4vw + var(--s)*1.2);bottom:calc(12vh + var(--s)*2.55)}
+body.port.touch [data-k=menu]{left:calc(50% - 84px);bottom:3.5vh}
+body.port.touch [data-k=map]{left:calc(50% - 12px);bottom:3.5vh}
+body.port.touch [data-k=hint]{left:calc(50% + 48px);bottom:3.5vh}
+/* the two item buttons carry their number */
+[data-k=i1]::after,[data-k=i2]::after{content:"1";position:absolute;right:-2px;top:-2px;width:20px;height:20px;border-radius:50%;background:#1d1230;color:var(--hi);display:grid;place-items:center;font-size:12px}
+[data-k=i2]::after{content:"2"}
+/* with a menu open, only the buttons that do something there stay up */
+#pad .page{display:none}
+.inmenu #pad .page{display:grid;border-radius:14px;font-size:26px;background:#5e2658;box-shadow:inset 0 0 0 2px var(--hi),0 4px 0 #1d1230;color:var(--hi)}
+.inmenu #stick,.inmenu [data-k=atk],.inmenu [data-k=act],.inmenu [data-k=jump],.inmenu [data-k=map],.inmenu [data-k=hint],.inmenu:not(.ingear) [data-k=i1],.inmenu:not(.ingear) [data-k=i2]{display:none!important}
+.inmenu [data-k=menu]{background:#a8242e!important;box-shadow:inset 0 0 0 2px #f47a56,0 4px 0 #1d1230!important}
+body.touch:not(.port) .page{top:calc(50% - var(--s)/2)}
+body.touch:not(.port) [data-k=tabL]{left:max(14px,env(safe-area-inset-left))}
+body.touch:not(.port) [data-k=tabR]{right:max(14px,env(safe-area-inset-right))}
+body.ingear.touch:not(.port) [data-k=tabR]{top:16vh}
+body.port.touch .page{bottom:14vh}
+body.port.inmenu [data-k=menu]{left:calc(50% - 34px)!important}
+body.port.touch [data-k=tabL]{left:6vw}
+body.port.touch [data-k=tabR]{right:6vw}
+#full{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:12px;background:#4a3270;color:var(--cream);box-shadow:inset 0 0 0 2px #7e5aa8;display:grid;place-items:center;cursor:pointer;z-index:3;transition:opacity .3s}
+#full[hidden]{display:none}
+#full:focus-visible{outline:3px solid var(--hi)}
+body:not(.touch) #full{opacity:.0}body.mouse:not(.touch) #full,#full:focus-visible{opacity:1!important}body.isfull:not(.mouse) #full{opacity:0}
+#showpad{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:0;border-radius:12px;padding:14px 20px;font:inherit;color:#1d1428;background:var(--hi);z-index:4}
+#showpad[hidden]{display:none}
+/* the save code card: ordinary page text, so a phone can select, copy and paste it */
+#sc{position:fixed;inset:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));background:#120a1cd9;touch-action:auto}
+#sc .box{width:min(520px,100%);background:#2a1c44;border-radius:14px;box-shadow:inset 0 0 0 2px var(--gold),0 10px 40px #0009;padding:16px 18px;font-size:15px;line-height:1.4}
+#sc h2{margin:0 0 6px;font-size:18px;color:var(--hi)}#sc p{margin:0 0 10px;font-weight:500}#sc .say{min-height:1.4em;margin:8px 0 0;color:var(--hi)}
+#sc textarea{display:block;width:100%;resize:none;border:0;border-radius:8px;padding:10px;background:#120a1c;color:var(--cream);font:500 16px/1.3 ui-monospace,Menlo,monospace;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+#sc .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#sc button{border:0;border-radius:10px;min-height:44px;padding:0 16px;font:inherit;color:var(--cream);background:#4a3270;box-shadow:inset 0 0 0 2px #7e5aa8;touch-action:manipulation}#sc button.main{background:#b8761e;color:#1d1428;box-shadow:inset 0 0 0 2px var(--hi)}#sc button[hidden]{display:none}#sc :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+noscript{position:fixed;inset:auto 0 20px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="screen" width="240" height="160" aria-label="Weathercrown game screen"></canvas>
+<div id="pad">
+<div id="stick" role="application" aria-label="Move"><div id="nub"></div></div>
+<button data-k="act" aria-label="Act">A</button>
+<button data-k="atk" aria-label="Sword">Sword</button>
+<button data-k="jump" aria-label="Jump" class="dim">Jump</button>
+<button data-k="i1" aria-label="First item"><canvas width="16" height="16"></canvas></button>
+<button data-k="i2" aria-label="Second item"><canvas width="16" height="16"></canvas></button>
+<button data-k="menu" class="small">Menu</button>
+<button data-k="map" class="small">Map</button>
+<button data-k="hint" class="small">Call</button>
+<button data-k="tabL" class="page" aria-label="Previous page">&#9664;</button>
+<button data-k="tabR" class="page" aria-label="Next page">&#9654;</button>
+</div>
+<button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+<button id="showpad" hidden>Show buttons</button>
+<noscript>This game needs JavaScript.</noscript>
+<script src="js/core.js?v=23"></script>
+<script src="js/pix.js?v=23"></script>
+<script src="js/art_chars.js?v=23"></script>
+<script src="js/art_hero.js?v=23"></script>
+<script src="js/art_mobs.js?v=23"></script>
+<script src="js/art_tiles.js?v=23"></script>
+<script src="js/audio.js?v=23"></script>
+<script src="js/music.js?v=23"></script>
+<script src="js/world.js?v=23"></script>
+<script src="js/player.js?v=23"></script>
+<script src="js/ents.js?v=23"></script>
+<script src="js/enemies.js?v=23"></script>
+<script src="js/bosses.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/story.js?v=23"></script>
+<script src="js/explore.js?v=23"></script>
+<script src="js/games.js?v=23"></script>
+<script src="js/folk.js?v=23"></script>
+<script src="js/maps_over.js?v=23"></script>
+<script src="js/plain.js?v=23"></script>
+<script src="js/maps_in.js?v=23"></script>
+<script src="js/deep.js?v=23"></script>
+<script src="js/ambient.js?v=23"></script>
+<script src="js/cine.js?v=23"></script>
+<script src="js/reh.js?v=23"></script>
+<script src="js/savecode.js?v=23"></script>
+<script src="js/main.js?v=23"></script>
+</body>
+</html>
