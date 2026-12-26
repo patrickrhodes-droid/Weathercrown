@@ -78,7 +78,7 @@ function terAt(px,py){const k=tAt(px,py);if(k<0)return 0;const t=G.map.ter[k];re
 function tileBlocks(k,e){if(k<0)return !(e.isPlayer&&!G.map.theme);const m=G.map,t=m.ter[k],air=e.fly||e.z>3;if(t===TR.WALL||t===TR.VOID)return true;
  if(m.sol[k]===1)return true;if(m.sol[k]===2&&!(e.z>5||e.fly))return true;const o=m.obj[k];if(o===OB.HEDGE)return !(e.z>5||e.fly);if(o>=OB.BUSH&&!(e.fly&&o<OB.WEB))return true;if(o===OB.CRACK)return true;
  if((t===TR.WATER||t===TR.LAVA)&&!isFrozen(k)&&!air&&!(e.swim&&t===TR.WATER)&&!e.kbz&&!(e.isPlayer&&onCloud(k)))return !(e.isPlayer&&(e.st==='drown'||e.st==='cart'));
- if(e.swim&&t!==TR.WATER&&t!==TR.SHALLOW)return true;if(t===TR.PIT&&!e.isPlayer&&!air&&!e.kbz)return true;
+ if(e.swim&&t!==TR.WATER&&t!==TR.SHALLOW)return true;if(t===TR.PIT&&(!e.isPlayer||e.riding)&&!air&&!e.kbz)return true;
  if(!m.theme&&t!==TR.STAIR&&!e.fly){const L=e.lvl||0;if(m.face[k]){if(!(air&&e.jumpUp&&m.face[k]===1))return true}else if(m.hgt[k]>L){if(!(e.onStair||(air&&e.jumpUp&&m.hgt[k]===L+1)))return true}else if(m.hgt[k]<L&&!e.onStair&&!air&&!e.kbz)return true}
  return false}
 function boxBlocked(e,x,y){const hw=e.hw,hh=e.hh;for(let py=y-hh;;py+=Math.min(12,Math.max(1,y-.01-py))){for(let px=x-hw;;px+=Math.min(12,Math.max(1,x+hw-.01-px))){if(tileBlocks(tAt(px,py),e))return true;if(px>=x+hw-.02)break}if(py>=y-.02)break}
