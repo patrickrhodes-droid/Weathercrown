@@ -50,6 +50,7 @@ function compileMap(id){
  for(const p of m.props)if(p.door){const x=fl(p.x/T),y=fl((p.y-1)/T),k=y*m.w+x;m.face[k]=0;m.hgt[k]=m.hgt[k+m.w]||0;
   // a doorstep is never blocked: anything set down on it is taken away again
   m.obj[k]=0;for(let j=1;j<3;j++){const q=k+j*m.w;if(q>=m.obj.length)break;if(m.obj[q]>=OB.BUSH)m.obj[q]=0;if(m.sol[q])for(let n=m.props.length-1;n>=0;n--){const o=m.props[n];if(!o.door&&fl(o.x/T)===x&&fl((o.y-1)/T)===y+j&&!o._){m.props.splice(n,1);m.sol[q]=0}}}}
+ guardUp(m,id);
  // pots by the great door and the mini-boss doors: always a heart in each (or poppers), and full again every time you come back
  for(const n of['hearts','bombs'])if(d[n]){m[n]=new Set();for(const[x,y]of d[n]){const k=y*m.w+x;m.obj[k]=OB.POT;m[n].add(k)}}
  // things that stay broken
@@ -231,7 +232,7 @@ function drawWorld(g){
    else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',potKind(m,k)||(m.theme==='ice'?'ice':m.theme==='tide'?'tide':'')),X+8,Y+16)]);
    else if(o===OB.WEB)list.push([by,()=>g.drawImage(sm('web'),X,Y)]);else if(o===OB.ICEW)list.push([by,()=>g.drawImage(sm('icewall'),X,Y-8)]);
    else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge'),X,Y-6)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
-   else if(o===OB.BOULD){const lx=tx%2===0&&ty%2===0;if(lx)list.push([by+16,()=>spr(g,sm('boulder',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+16,Y+33)])}}}
+   else if(o===OB.BOULD&&m.crag&&m.crag.has(k))list.push([by,()=>spr(g,sm('crag',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+18)]);else if(o===OB.BOULD){const lx=tx%2===0&&ty%2===0;if(lx)list.push([by+16,()=>spr(g,sm('boulder',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+16,Y+33)])}}}
  const near_=[];for(let bj=fl((cy-20)/256);bj<=fl((cy+H+180)/256);bj++)for(let bi=fl((cx-130)/256);bi<=fl((cx+W+130)/256);bi++){const b=m.buckets.get(bj*4096+bi);if(b)near_.push(...b)}
  for(const p of near_){const s=p.s;if(p.x+s.width/2<cx||p.x-s.width/2>cx+W||p.y<cy||p.y-s.height>cy+H)continue;const inDoor=p.door&&P.y<p.y&&P.y>p.y-18&&Math.abs(P.x-p.x)<10,bur=!p.tree&&!inDoor&&P.y<p.y-1&&buriedIn(p);p.fa=(p.fa??1)+((bur?.5:1)-(p.fa??1))*.2;
   list.push([inDoor?Math.min(p.y-1,P.y-.5):p.y-1,()=>{if(p.tree)shadow(g,p.x-cx,p.y-cy-3,24);
