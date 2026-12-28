@@ -55,7 +55,15 @@ function compileMap(id){
  for(const n of['hearts','bombs'])if(d[n]){m[n]=new Set();for(const[x,y]of d[n]){const k=y*m.w+x;m.obj[k]=OB.POT;m[n].add(k)}}
  // things that stay broken
  if(S)for(let k=0;k<m.obj.length;k++)if(m.obj[k]>=OB.WEB&&m.obj[k]<OB.HEDGE&&F('o:'+id+':'+k)){if(m.obj[k]===OB.CRACK)m.ter[k]=TR.FLOOR;m.obj[k]=0}
+ // a blocked road between two places is one thing with two faces: open it from either side, or cross it at all, and it is open on both
+ for(const l of d.links||[]){const key=roadKey(id,l.to);if(!key)continue;const far=MAPS[l.to],fl_=far.links.find(q=>q.to===id),R=mapSize(far),here=roadCells(m,l),there=roadCells(R,fl_);const open=S&&(F('road:'+key)||here.some(k=>F('o:'+id+':'+k))||there.some(k=>F('o:'+l.to+':'+k)));
+  if(l.wall&&!open)for(const k of here){const x=k%m.w,y=fl(k/m.w),e=l.s==='w'?x:l.s==='e'?m.w-1-x:l.s==='n'?y:m.h-1-y;if(e<3&&!m.sol[k]&&!m.face[k])m.obj[k]=OB[l.wall]}
+  for(const k of here)if(m.obj[k]>=OB.WEB&&m.obj[k]<=OB.BOULD){if(open)m.obj[k]=0;else(m.road=m.road||new Map()).set(k,key)}}
  return m}
+const ROADS={'highmarket|whisperwood':1,'rimefell|whisperwood':1,'larkhill|mirefen':1},roadKey=(a,b)=>{const k=[a,b].sort().join('|');return ROADS[k]?k:''};
+// the ground just inside a border, where a road can be blocked
+function roadCells(m,l){const o=[];for(let v=l.a;v<=l.b;v++)for(let e=0;e<6;e++)o.push((l.s==='n'?e:l.s==='s'?m.h-1-e:v)*m.w+(l.s==='w'?e:l.s==='e'?m.w-1-e:v));return o}
+function openRoad(k){const m=G.map,key=m.road&&m.road.get(k);if(!key||F('road:'+key))return;setF('road:'+key);for(const[q,z]of m.road)if(z===key)later(70,()=>{if(G.map===m&&m.obj[q])breakTile(q)})}
 // a whole building with two moods: every marked tile belongs to one or the other
 function applySt(m){const s=S&&S.f['st:'+m.id]?1:0;for(const[k,c]of m.st){const[t,o]=m.def.st[c][s];m.ter[k]=t;m.obj[k]=o||0}return s}
 function flipSt(){const m=G.map;if(!m.st)return;const f='st:'+m.id;S.f[f]=S.f[f]?0:1;G.frozen.clear();const s=applySt(m);repaint();sinkEnts();G.flash=6;shake(16);G.stT=70;toast(m.def.stTxt[s])}
@@ -108,7 +116,7 @@ function breakTile(k,how){const m=G.map,o=m.obj[k];if(!o)return;const tx=k%m.w,t
  if(o===OB.TALL){Snd.fx('cut');burst(x,y-4,5,GP[m.pal]?GP[m.pal].g:GP.meadow.g,{up:1.2,life:26,leaf:1});if(chance(.16))dropAt(x,y)}
  else if(o===OB.BUSH){Snd.fx('cut');burst(x,y-5,9,TREEC.oak,{up:1.6,life:30,leaf:1});if(chance(.4))dropAt(x,y)}
  else if(o===OB.ROCK||o===OB.POT){Snd.fx('smash');burst(x,y-5,9,o===OB.POT?PAL.orange:PAL.slate,{up:1.8,life:28});const pk=o===OB.POT?potKind(m,k):'';if(pk)add(new Pickup(x,y,pk));else if(chance(.55))dropAt(x,y,null,1)}
- else{setF('o:'+m.id+':'+k);burst(x,y-5,8,o===OB.ICEW?PAL.ice:o===OB.WEB?PAL.leaf:PAL.slate,{up:1.8,life:30});if(o===OB.CRACK){m.ter[k]=TR.FLOOR;repaint(tx,ty)}}
+ else{setF('o:'+m.id+':'+k);openRoad(k);burst(x,y-5,8,o===OB.ICEW?PAL.ice:o===OB.WEB?PAL.leaf:PAL.slate,{up:1.8,life:30});if(o===OB.CRACK){m.ter[k]=TR.FLOOR;repaint(tx,ty)}}
  const near4=[k+1,k-1,k+m.w,k-m.w];if(o===OB.CRACK||o===OB.BOULD||o===OB.ICEW)for(const q of near4)if(m.obj[q]===o)G.later.push([4,()=>breakTile(q,how)]);
  if((o===OB.CRACK||o===OB.BOULD)&&!G.secT){G.secT=60;Snd.jingle('secret')}}
 function repaint(tx,ty){const m=G.map;if(tx===undefined){m.chunks.clear();return}for(const k of[...m.chunks.keys()]){const i=k%4096,j=fl(k/4096);if(i*CH<tx*T+24&&(i+1)*CH>tx*T-8&&j*CH<ty*T+100&&(j+1)*CH>ty*T-8)m.chunks.delete(k)}}
@@ -123,7 +131,7 @@ function stepFires(){const m=G.map;for(const[k,f]of G.fires){f.t++;const tx=k%m.
   if(f.t===16)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=tx+dx,ny=ty+dy;if(nx<0||ny<0||nx>=m.w||ny>=m.h)continue;const q=ny*m.w+nx,o=m.obj[q];if((o===OB.TALL||o===OB.BUSH||o===OB.WEB)&&!G.fires.has(q)&&(m.theme||o===OB.WEB||chance(.75)))ignite(q)}
   if(f.t%12===0)for(const e of G.ents)if(!e.dead&&e.on&&Math.abs(e.x-x)<13&&Math.abs(e.y-y)<13&&e.enemy)e.on('ember',{dmg:.5,x,y});
   if(f.t%20===10&&Math.abs(P.x-x)<9&&Math.abs(P.y-y)<9&&P.z<4)P.hurt(1,x,y);
-  if(f.t>42){const o=m.obj[k];if(o){m.obj[k]=0;if(o===OB.WEB)setF('o:'+m.id+':'+k);if(chance(.2))dropAt(x,y)}G.fires.delete(k)}}}
+  if(f.t>42){const o=m.obj[k];if(o){m.obj[k]=0;if(o===OB.WEB){setF('o:'+m.id+':'+k);openRoad(k)}if(chance(.2))dropAt(x,y)}G.fires.delete(k)}}}
 function freezeTile(k){if(k<0||G.map.ter[k]!==TR.WATER&&G.map.ter[k]!==TR.SHALLOW)return false;if(G.map.ter[k]===TR.SHALLOW)return true;G.frozen.set(k,G.map.theme?720:600);return true}
 function stepFrozen(){for(const[k,t]of G.frozen){if(t<=0){G.frozen.delete(k);const m=G.map,x=(k%m.w)*T+8,y=fl(k/m.w)*T+8;burst(x,y,4,PAL.ice,{up:.8,life:18})}else G.frozen.set(k,t-1)}}
 // ---------- particles ----------
@@ -161,7 +169,7 @@ function camSnap(){const c=camTarget();G.cam.x=c.x;G.cam.y=c.y}
 // step across a border: come out at the matching gap on the other side
 function linkSpot(from,L){const d=MAPS[L.to],q=d.links.find(l=>l.to===from&&(!L.k||l.k===L.k)),R0=mapSize(d);return{q,R0}}
 const mapSize=d=>d.size||(d.size={w:Math.max(...d.rows.map(r=>r.length))*2,h:d.rows.length*2});
-function goLink(from,L,c){const{q,R0}=linkSpot(from,L),t=clamp((c-L.a)/Math.max(1,L.b-L.a),0,1);const v=clamp(q.a+t*(q.b-q.a),q.a+.5,q.b+.5)*T;let nx=v,ny=v;if(q.s==='s')ny=R0.h*T-7;if(q.s==='n')ny=22;if(q.s==='w')nx=13;if(q.s==='e')nx=R0.w*T-13;warpTo(L.to,nx,ny,{dir:P.dir})}
+function goLink(from,L,c){const{q,R0}=linkSpot(from,L),t=clamp((c-L.a)/Math.max(1,L.b-L.a),0,1);const v=clamp(q.a+t*(q.b-q.a),q.a+.5,q.b+.5)*T;let nx=v,ny=v;if(q.s==='s')ny=R0.h*T-7;if(q.s==='n')ny=22;if(q.s==='w')nx=13;if(q.s==='e')nx=R0.w*T-13;const rk=roadKey(from,L.to);if(rk)setF('road:'+rk);warpTo(L.to,nx,ny,{dir:P.dir})}
 // go somewhere with a fade; cb runs while the screen is dark
 function warpTo(id,px,py,o={}){if(G.warping)return;G.warping=1;P.auto=o.auto||null;G.lock++;if(G.fade>=1)G.fade=.99;G.fadeTo=1;G.fadeSpd=o.slow?.03:.085;G.iris=1;if(o.sfx)Snd.fx(o.sfx);
  G.onDark=()=>{loadMap(id,px,py,o);if(o.cb)o.cb();G.fadeTo=0;G.lock--;G.warping=0;P.auto=o.after||null}}
