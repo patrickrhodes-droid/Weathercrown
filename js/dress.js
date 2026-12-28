@@ -116,5 +116,5 @@ longacre(D){D.drop('lamp',368,61);
 // nobody should be mugged for opening their post
 function calmPost(m){const B=m.spawns.filter(s=>s.t==='postbox');if(B.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||B.every(b=>hyp(b.tx-s.tx,(b.ty-s.ty)*1.15)>8.5))}
 // nor just inside a region's gates: you should be able to look about before anything looks at you
-function calmGate(m,id){if(id==='longacre')return;const G_=[],ok=(x,y)=>{const k=y*m.w+x;if(!m.sol[k]&&[TR.PATH,TR.COBBLE].includes(m.ter[k]))G_.push([x,y])};for(let x=0;x<m.w;x++){ok(x,0);ok(x,m.h-1)}for(let y=0;y<m.h;y++){ok(0,y);ok(m.w-1,y)}if(G_.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||G_.every(([x,y])=>hyp(x-s.tx,y-s.ty)>9.5))}
+function calmGate(m,id){if(id==='longacre')return;const G_=[],ok=(x,y)=>{const k=y*m.w+x;if(!m.sol[k]&&[TR.PATH,TR.COBBLE].includes(m.ter[k]))G_.push([x,y])};for(let x=0;x<m.w;x++){ok(x,0);ok(x,m.h-1)}for(let y=0;y<m.h;y++){ok(0,y);ok(m.w-1,y)}if(G_.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||G_.every(([x,y])=>hyp(x-s.tx,y-s.ty)>(s.t==='bat'||s.t==='crow'?14:9.5)))}
 function dressUp(m,id){m.decals=[];if(m.theme){dressDeep(m,id);binDecals(m);return}const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);calmGate(m,id);litter(m,D);binDecals(m)}
