@@ -21,8 +21,8 @@ const In={
   KeyZ:'atk',KeyJ:'atk',KeyX:'i1',KeyK:'i1',KeyC:'i2',KeyL:'i2',Space:'act',KeyE:'act',ShiftLeft:'jump',ShiftRight:'jump',KeyV:'jump',KeyI:'jump',
   Enter:'menu',Escape:'menu',KeyM:'map',Tab:'map',KeyQ:'hint',KeyH:'hint',BracketLeft:'tabL',BracketRight:'tabR',PageUp:'tabL',PageDown:'tabR'},
  all:['up','down','left','right','atk','i1','i2','act','roll','jump','menu','map','hint','tabL','tabR'],
- pads:[[12,'up'],[13,'down'],[14,'left'],[15,'right'],[0,'A'],[2,'atk'],[1,'i1'],[3,'i2'],[4,'L'],[6,'L'],[5,'atk'],[7,'R'],[9,'menu'],[8,'map'],[11,'hint'],[10,'hint'],[4,'tabL'],[5,'tabR'],[6,'tabL'],[7,'tabR']],
- // A talks, opens, lifts and throws when there is something to do that to, and jumps when there is not. The left shoulder rolls.
+ pads:[[12,'up'],[13,'down'],[14,'left'],[15,'right'],[0,'A'],[2,'atk'],[1,'i1'],[3,'i2'],[4,'LB'],[6,'L'],[5,'RB'],[7,'R'],[9,'menu'],[8,'map'],[11,'hint'],[10,'hint'],[4,'tabL'],[5,'tabR'],[6,'tabL'],[7,'tabR']],
+ // A talks, opens, lifts and throws when there is something to do that to, and jumps when there is not. The right shoulder rolls and the left one swings.
  // Either answer holds until the button is let go. Options can put jump back on the shoulder
  padA(){if(!jumpOnA()||G.scene!=='game'||!G.map||G.dlg||G.menu||G.level||G.arc||G.cine||G.over||G.script||G.lock>0)return'act';if(P.riding)return promptText()||P.riding.v<.4&&!In.vecx&&!In.vecy?'act':'jump';return!S.items.boots||P.st==='cart'||P.carry||promptText()?'act':'jump'},
  poll(){
@@ -32,7 +32,7 @@ const In={
   const tv=this.touchVec; if(tv[0]||tv[1]){vx=tv[0];vy=tv[1]}
   let gps=[];try{gps=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
   for(const gp of gps){if(!gp||!gp.connected)continue;
-   for(const[b,k0]of this.pads){const on=gp.buttons[b]&&gp.buttons[b].pressed;let k=k0;if(k0==='A'){const q=this.aIs=this.aIs||{};if(on)k=q[gp.index]=q[gp.index]||this.padA();else q[gp.index]=null}else if(k0==='L')k=jumpOnA()?'roll':'jump';else if(k0==='R')k=jumpOnA()?'roll':'act';if(on){n[k]=true;this.lastDevice='pad'}}
+   for(const[b,k0]of this.pads){const on=gp.buttons[b]&&gp.buttons[b].pressed;let k=k0;if(k0==='A'){const q=this.aIs=this.aIs||{};if(on)k=q[gp.index]=q[gp.index]||this.padA();else q[gp.index]=null}else if(k0==='LB')k=jumpOnA()?'atk':'jump';else if(k0==='RB')k=jumpOnA()?'roll':'atk';else if(k0==='L')k=jumpOnA()?'roll':'jump';else if(k0==='R')k=jumpOnA()?'roll':'act';if(on){n[k]=true;this.lastDevice='pad'}}
    const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(hyp(ax,ay)>.35){vx=ax;vy=ay;this.lastDevice='pad'}}
   if(this.script){const s=this.script();for(const k in s)n[k]=s[k]}
   if(vx||vy){const a=Math.round(Math.atan2(vy,vx)/(PI/4));const dx=[1,1,0,-1,-1,-1,0,1][(a+8)%8],dy=[0,1,1,1,0,-1,-1,-1][(a+8)%8];
@@ -52,7 +52,7 @@ const In={
  }};
 // names shown in prompts for the device in use
 const jumpOnA=()=>(Save.opts.padA??1)===1;
-const KEYNAME={keys:{tabL:'[',tabR:']',roll:'Space',act:'Space',atk:'Z',i1:'X',i2:'C',jump:'Shift',menu:'Enter',map:'M',hint:'Q'},pad:{tabL:'LB',tabR:'RB',act:'A',atk:'X',i1:'B',i2:'Y',get jump(){return jumpOnA()?'A':'LB'},get roll(){return jumpOnA()&&S&&S.items.boots?'LB':'A'},menu:'Start',map:'Select',hint:'L3'},touch:{roll:'A',act:'A',atk:'Sword',i1:'1',i2:'2',jump:'Jump',menu:'Menu',map:'Map',hint:'Call'}};
+const KEYNAME={keys:{tabL:'[',tabR:']',roll:'Space',act:'Space',atk:'Z',i1:'X',i2:'C',jump:'Shift',menu:'Enter',map:'M',hint:'Q'},pad:{tabL:'LB',tabR:'RB',act:'A',atk:'X',i1:'B',i2:'Y',get jump(){return jumpOnA()?'A':'LB'},get roll(){return jumpOnA()&&S&&S.items.boots?'RB':'A'},menu:'Start',map:'Select',hint:'L3'},touch:{roll:'A',act:'A',atk:'Sword',i1:'1',i2:'2',jump:'Jump',menu:'Menu',map:'Map',hint:'Call'}};
 const kn=k=>KEYNAME[In.lastDevice][k]||k;
 
 // ---------- saving (this browser + the owner's private cloud copy when offered) ----------

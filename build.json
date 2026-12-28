@@ -1,7 +1,7 @@
 {
- "build": 62,
+ "build": 63,
  "files": {
-  "index.html": "e771f4b2c55071c03bcd705595b6efe8772aa8c0f190eef98b334ffc196a24f4",
+  "index.html": "b8d83e0b7a0eb5d1f163921c47329f72c8a311b71baacc0b24d70357eb0accfd",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -33,7 +33,7 @@
   "js/cavern.js": "4dbc9be26bf445fecd1e3213ef3e0adc09c756b5875c4f7ed5b541af380abbed",
   "js/cine.js": "eb761d0c7ad1fb68f72267323f40d7cd3752ec068f835f98ced7a02f50f28ccc",
   "js/cine2.js": "b3f7f2515677cc46301ddc81a50b5da6131209b7a8b5e44ed89475d0277c227e",
-  "js/core.js": "2d89b03942a1eb89b774844ea962465e3247f802c4ae7eb07e7c365836ae20bb",
+  "js/core.js": "1341b5252c7f41741dbda0e0952499998a4ec7745c4059b3386bd84645dea58c",
   "js/credits.js": "8315de686118bf62c8fdd97a7c43e04f00c07ffce7777400678fc2c77faf7a80",
   "js/deep.js": "ececa855aa0a22924e0ab28cb4f90f90416823fb44acf56d81ed88bfcbcb528b",
   "js/deep2.js": "f9bf783a91a8aa21980b105b56cf0b975f08259224f2b6c7cfef30350e4fe0e2",
@@ -72,7 +72,7 @@
   "js/tide2.js": "2f578856e93c2390d6bbc005585ac7fca194be11e8cfd39cda0c6de84747468c",
   "js/title.js": "a2fa9e2c17548dc48df4d5bc2f45f3d8d8fa519e34ac9e3a52458e2886aeeac7",
   "js/tomb2.js": "c75f18008b5df7a679ee1ecc0ce8c86f1667c7c960ab88d6cb4cac1dbb62365a",
-  "js/ui.js": "f0a4dd211c4e220bf76261b0d8db88a7e512bb69e7b0e990d81c0389026fc835",
+  "js/ui.js": "5132bab3de6c3ae50ade00170330f3d7828c2cdf929d84a7d3c0f9658512377f",
   "js/vista.js": "a941d19f6c27b0e575266b13f9d1bc6a167f7887b45deeb1a18f57af82d4b4e4",
   "js/water.js": "2961b3a89a6113792a1e431c6b068118c2c42ac58cc07e763ef88f8e2c015047",
   "js/world.js": "3c3569e992cca676970f57a936fa7fe7a91509e789cde12f055782f4c7a690e5"

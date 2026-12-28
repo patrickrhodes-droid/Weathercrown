@@ -217,7 +217,7 @@ const OPTS=[
  {n:'Music',bar:1,v:O=>O.music,set:(O,d)=>O.music=clamp(O.music+d,0,10)},{n:'Sound',bar:1,v:O=>O.sfx,set:(O,d)=>O.sfx=clamp(O.sfx+d,0,10)},
  {n:'Difficulty',v:O=>['Gentle','Keen','Fierce'][O.foe??1],set:(O,d)=>O.foe=cyc(O.foe??1,d,3),d:O=>['Mild foes, and Vane points the way.','Foes hunt in company and hit back.','Quicker, harder, and they never give up.'][O.foe??1]},
  {n:'Text speed',v:O=>['Slow','Normal','Fast'][O.speed??1],set:(O,d)=>O.speed=cyc(O.speed??1,d,3)},
- {n:'Controller jump',pad:1,v:O=>(O.padA??1)?'A':'LB',set:O=>O.padA=(O.padA??1)?0:1,d:O=>(O.padA??1)?'A jumps or acts. LB and RT roll.':'LB jumps. A acts and rolls.'},
+ {n:'Controller jump',pad:1,v:O=>(O.padA??1)?'A':'LB',set:O=>O.padA=(O.padA??1)?0:1,d:O=>(O.padA??1)?'A jumps or acts. RB rolls. LB is the sword.':'LB jumps. A acts and rolls.'},
  {n:'Screen shake',v:O=>O.shake?'On':'Off',set:O=>O.shake=O.shake?0:1},
  {n:'On-screen buttons',v:O=>['Auto','Always','Off'][O.pad||0],set:(O,d)=>{O.pad=cyc(O.pad||0,d,3);View.fit()}},
  {n:'Full screen',hide:()=>!View.canFull&&!View.tipHome,v:()=>document.fullscreenElement?'On':'Off',go:()=>View.full(1)},
