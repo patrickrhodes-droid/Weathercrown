@@ -15,13 +15,13 @@ class Dresser{
   if(!B.free)for(let i=m.spawns.length-1;i>=0;i--){const s=m.spawns[i];if(FOES.has(s.t)&&s.tx>=X-1&&s.tx<=X+B.w&&s.ty>=y-B.h&&s.ty<=y+1)m.spawns.splice(i,1)}
   placeProp(m,n,x,y,a);if(!B.free&&!B.arch)for(let j=1;j<4;j++)for(let i=0;i<B.w;i++)this.taken.add(this.k(X+i,y+j));if(a.look&&!a.lx)this.fell(X,y+.5,B.w,2.6);if(a.look)this.look(a.lx??X+(B.w-1)/2,a.ly??y,a.look,a.lx?14:B.w*8,a.got);return m.props[m.props.length-1]}
  // something small: only where there is plenty of room
- bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h)||this.m.obj[this.k(x+i,y-j)])return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
+ bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];if(a.sown){delete a.sown;const Q=this.m.paved;if(n!=='scare'&&n!=='hay')for(let j=0;j<=B.h;j++)for(let i=0;i<B.w;i++)if(this.m.ter[this.k(x+i,y-j)]===TR.FARM)return false;if(Q)for(let j=0;j<=B.h;j++)for(let i=0;i<B.w;i++)if(Q.has(this.k(x+i,y-j)))return false}for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h)||this.m.obj[this.k(x+i,y-j)])return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
   {const im=B.s?B.s(a,q):prop(n);if(!this.clear(im,x*T+B.w*8,y*T+T))return false}
   for(let i=q.spawns.length-1;i>=0;i--){const s=q.spawns[i];if(FOES.has(s.t)&&s.tx>=x&&s.tx<x+B.w&&s.ty>y-B.h&&s.ty<=y)q.spawns.splice(i,1)}
   for(let j=0;j<B.h;j++)for(let i=0;i<B.w;i++)q.obj[this.k(x+i,y-j)]=0;placeProp(q,n,x,y,a);this.n++;return true}
  bits(L){for(const[n,x,y,a]of L)if(!this.bit(n,x,y,a||{}))DLOG.push(this.id+' no room for '+n+' at '+x+','+y)}
  // scatter a handful through a box
- sow(names,n,box,seed=1,gap=5){const[x0,y0,w,h]=box,put=[];for(let i=0;put.length<n&&i<n*40;i++){const x=x0+fl(hash2(i,seed,this.id.length)*w),y=y0+fl(hash2(i,seed+50,this.id.length)*h);if(put.some(q=>hyp(q[0]-x,q[1]-y)<gap))continue;if(this.bit(names[fl(hash2(i,seed+90)*names.length)],x,y))put.push([x,y])}return put.length}
+ sow(names,n,box,seed=1,gap=5){const[x0,y0,w,h]=box,put=[];for(let i=0;put.length<n&&i<n*40;i++){const x=x0+fl(hash2(i,seed,this.id.length)*w),y=y0+fl(hash2(i,seed+50,this.id.length)*h);if(put.some(q=>hyp(q[0]-x,q[1]-y)<gap))continue;if(this.bit(names[fl(hash2(i,seed+90)*names.length)],x,y,{sown:1}))put.push([x,y])}return put.length}
  look(x,y,txt,iw,got){this.m.spawns.push({t:'gaze',x:x*T+8,y:y*T+17,tx:Math.round(x),ty:y+1,txt,iw,got});for(let i=-2;i<3;i++)this.taken.add(this.k(Math.round(x)+i,y+1))}
  mv(t,x0,y0,x1,y1){const s=this.m.spawns.find(s=>s.t===t&&s.tx===x0&&s.ty===y0);if(!s){DLOG.push(this.id+' nothing to move at '+x0+','+y0);return}this.taken.delete(this.k(x0,y0));s.tx=x1;s.ty=y1;s.x=x1*T+8;s.y=y1*T+15;this.taken.add(this.k(x1,y1))}
  npc(id,x,y,o={}){this.m.spawns.push(Object.assign({t:'npc',id,x:x*T+8,y:y*T+15,tx:x,ty:y},o));this.taken.add(this.k(x,y));this.m.obj[this.k(x,y)]=0}
@@ -55,8 +55,8 @@ rimefell(D){
  D.sow(['icecrys','icecrys','rune','totem','logs'],9,[8,8,22,12],1,4);D.sow(['icecrys','rune','snowman'],8,[42,8,40,24],2,6);D.sow(['icecrys','logs','snowman'],8,[8,34,34,20],3,5);D.sow(['icecrys','rune'],8,[44,32,36,24],4,5)},
 cindertor(D){
  D.big('house',56,30,{to:'int_armour',w:5});D.big('digger',22,30,{look:["*Old Marjorie.* She dug the whole east shaft by herself, then sat down and would not get up again.",'You check the glovebox. *Somebody* has to.'],got:'coin50'});
- D.big('lavafall',55,6);D.big('crane',22,14);D.big('crane',36,53);D.bits([['barrow1',12,14],['barrow1',34,28],['crys',38,28],['crys',72,30],['crys',30,52],['barrow1',62,33]]);
- D.sow(['crys','barrow1','crys'],12,[6,6,78,10],1,6);D.sow(['crys','barrow1'],12,[8,22,74,16],2,6);D.sow(['crys','crys','barrow1'],12,[8,44,74,12],3,6)},
+ D.big('lavafall',55,6);D.big('crane',22,14);D.big('crane',36,53);D.bits([['orecart',12,14],['orecart',34,28],['crys',38,28],['crys',72,30],['crys',30,52],['orecart',62,33]]);
+ D.sow(['crys','orecart','crys'],12,[6,6,78,10],1,6);D.sow(['crys','orecart'],12,[8,22,74,16],2,6);D.sow(['crys','crys','orecart'],12,[8,44,74,12],3,6)},
 cloudtops(D){
  D.mv('postbox',38,9,39,14);D.big('skybow',13,22);D.big('skybow',47,23);D.big('cherry',43,7);D.big('cherry',22,7);
  D.bits([['col',31,13],['col',40,12],['colb',31,17],['col',8,17],['colb',15,17]]);
@@ -91,7 +91,7 @@ larkhill(D){
  D.sow(['flowerbed','bench','logs','hay'],12,[8,14,72,12],1,7);D.sow(['hay','logs','flowerbed','hive'],10,[8,40,38,16],2,6);D.sow(['bench','flowerbed','logs'],8,[46,30,34,26],3,6)},
 sunscar(D){
  D.big('colossus',12,14,{look:["An enormous face, up to its chin in sand. One eye is shut. He looks as though he is *listening*.","A small brass plate: *I TOLD YOU IT WOULD BE HOT.*"],got:'coin50'});
- D.big('tent',61,37,{to:'int_silk',c:'teal'});D.lay('sundial',72,43);D.bits([['col',66,42],['colb',78,42],['col',68,46],['camel',74,38],['rugs',66,35],['jars',69,38],['jars',63,40]]);
+ D.big('tent',61,37,{to:'int_silk',c:'teal'});D.lay('sundial',68.5,44.5);D.bits([['col',63,42],['col',63,47],['colb',74,47],['camel',74,38],['rugs',66,35],['jars',69,38],['jars',61,44]]);
  D.sow(['col','colb','jars'],6,[4,6,40,16],1,9);D.sow(['col','colb','jars','rugs'],6,[32,24,30,24],2,8);D.sow(['col','jars','camel'],7,[52,10,34,40],3,8)},
 barrow(D){
  D.big('chapel',4,43,{look:["*St. Crumb's.* The roof left in a storm. The congregation, being mostly buried here, did not mind.","Somebody still puts a coin in the plate."],got:'coin50'});D.big('house',44,37,{to:'int_mort',w:5});D.big('hearse',49,39);
@@ -105,12 +105,12 @@ gannet(D){
  D.big('wreck',33,38,{lx:32,ly:36,look:["The *Third Class*. She was late *once*.",'A few coins are still wedged between the boards.'],got:'coin50'});D.big('stonehand',73,9,{look:['A stone hand, waving at the sea. Or *stopping* it. A gull has moved in.']});
  D.bits([['net',22,33],['anch',57,34],['net',66,33],['lampp',52,16],['bench',58,20],['gossip0',30,21],['gossip1',27,20],['gossip2',33,23]]);
  D.sow(['anch','net','logs'],7,[12,30,60,8],1,7);D.sow(['bench','logs','col','colb'],10,[4,4,84,24],2,8)},
-longacre(D){
+longacre(D){D.drop('lamp',368,61);
  const m=D.m,l=m.def.links.find(q=>q.to==='highmarket'),c=(l.a+l.b)>>1;D.fell(c-34,0,68,13);
  D.big('gatehouse',c-9,10);for(let i=0;i<6;i++){D.big(i%3===2?'ttower':'twall',c-14-i*4,10);D.big(i%3===2?'ttower':'twall',c+11+i*4,10)}D.lay('plaza',c+.5,16);
  for(const[x,y]of[[c-5,14],[c+7,14],[c-5,20],[c+7,20]])D.bit('lampp',x,y,{road:1});for(const[x,y]of[[c-9,15],[c+9,15],[c-9,19],[c+9,19]])D.bit('flowerbed',x,y,{road:1});for(const[x,y]of[[c-6,17],[c+8,17]])D.bit('topiary',x,y,{road:1});
  D.big('aqueduct',319,62);D.big('stonehand',394,72,{look:["A stone hand, palm up, as big as a barn. There are *eggs* in it.","You leave the eggs. You take the *rent*."],got:'coin50'});
- D.big('leantower',22,58,{look:['An old signal tower, still trying to point at something.'],got:'coin20'});D.big('strawking',300,56);D.big('guardian',30,84);D.big('biglog',140,70);D.big('hearse',56,72);
+ D.big('leantower',22,58,{look:['An old signal tower, still trying to point at something.'],got:'coin20'});D.big('strawking',411,100);D.big('guardian',30,84);D.big('biglog',140,70);D.big('hearse',56,72);
  const g=(q,x,y,t)=>{D.big('gossip'+q,x,y,{look:t})};g(0,158,66,["*\"Have you heard?\"* says the first stone. It says nothing else. It is a stone."]);g(1,161,68,["*\"No,\"* says the second stone."]);g(2,164,66,["*\"GO ON!\"* says the third stone.","You wait. That seems to be the whole conversation. It has been going on for nine thousand years."]);
  D.sow(['hay','hayrick','logs','bench','flowerbed','hive'],38,[214,8,96,100],1,9);D.sow(['rune','col','colb','lantree','gossip1','logs'],44,[8,8,118,100],2,9);D.sow(['hay','hayrick','logs','hive','bench','applecart','scare'],54,[300,8,130,100],3,10);D.sow(['wagon'],3,[300,20,120,80],8,30);D.sow(['bench','logs','hay','flowerbed','hive'],36,[130,8,84,100],4,9)}};
 // nobody should be mugged for opening their post
