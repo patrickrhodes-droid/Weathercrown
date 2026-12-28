@@ -252,6 +252,7 @@ function drawWorld(g){
  if(!P.hidden)list.push([P.y+(P.z>10?14:0),()=>P.draw(g,cx,cy)]);
  for(const p of G.parts){const f=()=>{g.fillStyle=p.c;if(p.r){const r=Math.max(1,Math.round(p.r*(1-p.t/p.life*.6)));g.fillRect(Math.round(p.x-cx)-r,Math.round(p.y-cy)-r+1,r*2,r*2-2);g.fillRect(Math.round(p.x-cx)-r+1,Math.round(p.y-cy)-r,r*2-2,r*2)}else{const q=p.t>p.life*.7?1:p.s;g.fillRect(Math.round(p.x-cx),Math.round(p.y-cy),q,q)}};list.push([p.y+12,f])}
  for(const c of G.crit)list.push([c.y+(c.fly?20:0),()=>drawCritter(g,c,cx,cy)]);
+ if(!m.theme)groundFx(g,cx,cy,near_);
  list.sort((a,b)=>a[0]-b[0]);for(const l of list)l[1]();
  for(const e of G.ents)if(!e.dead&&e.over)e.over(g,cx,cy);
  if(!m.theme){drawClouds(g,cx,cy)}
