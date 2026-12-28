@@ -5,7 +5,7 @@ fairScene=function*(){const D=doorSpot('highmarket','keep'),cx=D[0],cy=D[1],X=cx
  for(let r=0;r<3;r++)for(let i=0;i<(r===2?4:3);i++)for(const s of[-1,1])at.push([X+s*(27+i*21+(r&1)*9),Y+37+r*17]);
  who.slice(0,at.length).forEach((id,i)=>{const n=actor(id,at[i][0],at[i][1],{dir:'up'});L.push(n)});const g1=actor('gateguard',X-30,Y+15,{dir:'down'}),g2=actor('f_pike',X+30,Y+15,{dir:'down'});
  let joy=1,stop=0;const cheer=()=>{if(stop)return;if(joy&&G.map.id==='highmarket'){if(G.t%5===0)part({x:G.cam.x+rnd(W),y:G.cam.y-4,vx:rnd(-.3,.3),vy:rnd(.5,1),life:190,c:pick(['#fce060','#e05060','#5ca4e8','#8cdc7c','#f8a0c0','#ffffff']),s:2});if(G.t%16===0){const n=pick(L);if(n&&!n.dead&&!(n.hopT>0))n.hopT=16}}later(1,cheer)};
- P.x=X;P.y=Y+96;P.dir='up';P.moving=0;G.camFocus={x:X,y:Y+58};camSnap();Snd.play('town');cheer();yield*fade(0,.045);yield 26;
+ P.x=X;P.y=Y+96;P.dir='up';P.moving=0;G.camFocus={x:X,y:Y+58};camSnap();Snd.play('fair');cheer();yield*fade(0,.045);yield 26;
  const tam=L.find(n=>n.s.id==='tam');if(tam){sayB(tam,'*Make way for the post!*',90);hop_(tam)}yield 30;G.camFocus={x:X,y:Y+46};yield*walkP(cx,cy+3,1);P.dir='up';yield 16;
  yield*talk('Queen Ottoline',["People of the valley! For three hundred years the *Weathercrown* has kept our summers warm and our winters short."]);for(const n of L)if(chance(.6))n.hopT=rint(10,16);Snd.fx('boom');burst(X-60,Y+4,16,PAL.brass,{up:2});burst(X+60,Y+4,16,PAL.red,{up:2});yield 34;
  yield*talk('Queen Ottoline',["And I see the post is here! Come, courier, don't be shy. What have you brought..."]);joy=0;
