@@ -145,7 +145,7 @@ const add=e=>{G.ents.push(e);return e};
 const SPAWN={};
 function loadMap(id,px,py,o={}){
  for(const e of G.ents)if(e.leave)e.leave();
- const m=getMap(id);G.map=m;G.ents=[];G.parts=[];G.solids=[];G.later=[];G.sig={};G.frozen.clear();G.fires.clear();G.boss=null;G.scroll=null;G.room=null;G.race=null;G.trial=null;G.bell=false;G.geese=0;G.camFocus=null;G.stage=null;G.scope=0;vaneT=0;G.dark=0;G.vis=G.vis&&G.visMap===id?G.vis:{};G.visMap=id;
+ const m=getMap(id);G.map=m;G.ents=[];G.parts=[];G.solids=[];G.later=[];G.sig={};G.frozen.clear();G.fires.clear();G.boss=null;G.scroll=null;G.room=null;G.race=null;G.trial=null;G.bell=false;G.geese=0;G.camFocus=null;G.stage=null;G.scope=0;vaneT=0;VN=null;G.bub=[];G.dark=0;G.vis=G.vis&&G.visMap===id?G.vis:{};G.visMap=id;
  S.map=id;S.visited[id]=1;
  // come in by the front door and the mine carts are back where they started, so none is ever stranded on the far side
  if(m.def.dungeon&&hyp(px-m.def.in[0]*T-8,py-m.def.in[1]*T-13)<26)for(const k of Object.keys(S.f))if(k.startsWith('ct:'+id+':'))delete S.f[k];

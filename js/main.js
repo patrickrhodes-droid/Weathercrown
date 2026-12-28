@@ -47,13 +47,13 @@ function tick(){
  if(G.shake>0)G.shake--;if(G.stop>0){G.stop--;return}if(G.slow>0&&G.slow--%3)return;
  if(G.lvPending&&!G.lock&&!G.scroll&&P.st!=='dead'&&!G.fade){levelUp();return}
  if(!G.lock&&!G.scroll&&!G.fade&&P.st!=='dead'){if(In.hit('menu')){openMenu(0);return}if(In.hit('map')){openMenu(1);return}}
- stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
+ stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
 const frame=mkCanvas(W,H);
 function render(){const g=frame.g;HOT=[];
  if(G.cine)drawCine(g);else if(G.scene==='title')drawTitle(g);else if(G.scene==='files')drawFiles(g);else if(G.scene==='reh')drawReh(g);
  else if(G.credits)drawCredits(g);
  else if(G.arc)drawArc(g);
- else{drawWorld(g);if(G.race)drawRace(g);if(!G.script||G.dlg||G.boss){if(!(G.script&&G.camFocus)){drawHud(g);if(G.stage||G.express)drawStage(g)}}{const on=G.script&&G.camFocus&&!G.menu;G.bars=clamp((G.bars||0)+(on?.6:-.9),0,11);if(G.bars>0){g.fillStyle='#0c0616';g.fillRect(0,0,W,Math.round(G.bars));g.fillRect(0,H-Math.round(G.bars),W,Math.round(G.bars))}}drawVane(g);drawTitles(g);if(G.dlg)drawDlg(g);if(G.deco)drawDeco(g);if(G.level)drawLevel(g);if(G.menu)drawMenu(g);if(G.over)drawOver(g)}
+ else{drawWorld(g);if(G.race)drawRace(g);if(!G.script||G.dlg||G.boss){if(!(G.script&&G.camFocus)){drawHud(g);if(G.stage||G.express)drawStage(g)}}{const on=G.script&&G.camFocus&&!G.menu;G.bars=clamp((G.bars||0)+(on?.6:-.9),0,11);if(G.bars>0){g.fillStyle='#0c0616';g.fillRect(0,0,W,Math.round(G.bars));g.fillRect(0,H-Math.round(G.bars),W,Math.round(G.bars))}}drawVane(g);drawPop(g);if(!G.menu&&!G.level)drawBubs(g);drawTitles(g);if(G.dlg)drawDlg(g);if(G.deco)drawDeco(g);if(G.level)drawLevel(g);if(G.menu)drawMenu(g);if(G.over)drawOver(g)}
  if(G.fade>0&&!G.credits){g.fillStyle=G.fadeCol;if(G.iris&&G.map&&G.scene==='game'){const r=(1-G.fade)*170,x=P.x-G.cam.x,y=P.y-8-G.cam.y;for(let j=0;j<H;j+=2){const d=j-y,q=r*r-d*d;if(q<=0)g.fillRect(0,j,W,2);else{const s=Math.round(Math.sqrt(q));if(x-s>0)g.fillRect(0,j,x-s,2);if(x+s<W)g.fillRect(x+s,j,W-x-s,2)}}}else{g.globalAlpha=G.fade;g.fillRect(0,0,W,H);g.globalAlpha=1}}
  const v=View.cv,c=View.g;c.imageSmoothingEnabled=false;c.drawImage(frame,0,0,v.width,v.height)}
 // ---------- fitting the screen, touch buttons ----------

@@ -3,7 +3,9 @@
 const DLOG=[],FOES=new Set(['gloop','thistle','bat','spitter','burrow','raider','boar','crow','wolf','beetle','shroom','rattler','guard','archer','lancer','imp','wisp','shade','jelly','crab','puffer','golem','drone']);
 PROP.dec=n=>DEC[n]();const decS=n=>prop('dec',n);
 class Dresser{
- constructor(m,id){this.m=m;this.id=id;this.n=0;this.taken=new Set();for(const s of m.spawns)if(!FOES.has(s.t))this.taken.add(s.ty*m.w+s.tx)}
+ constructor(m,id){this.m=m;this.id=id;this.n=0;this.taken=new Set();for(const s of m.spawns)if(!FOES.has(s.t)){const[a,b,c]=s.t==='exit'?[2,1,3]:['postbox','npc','chest','sign','way','hole'].includes(s.t)?[1,1,1]:[0,0,0];for(let j=-b;j<=c;j++)for(let i=-a;i<=a;i++){const k=this.k(s.tx+i,s.ty+j);if(k>=0)this.taken.add(k)}}}
+ // would this picture sit on top of another one, or hide somebody?
+ clear(s,X,Y){const m=this.m,w=s.width/2-3,h=s.height-5,x0=X-w,x1=X+w,y0=Y-h,y1=Y;for(const p of m.props){if(p.air||Math.abs(p.x-X)>300||Math.abs(p.y-Y)>280)continue;const q=p.tree?9:3,pw=p.s.width/2-q,ph=p.s.height-(p.tree?16:5);if(p.x+pw>x0&&p.x-pw<x1&&p.y>y0+(p.tree?6:0)&&p.y-ph<y1-(p.tree?4:0))return false}for(const q of m.spawns)if(!FOES.has(q.t)&&q.x>x0-7&&q.x<x1+7&&q.y>y0&&q.y-20<y1)return false;return true}
  k(x,y){return x<0||y<0||x>=this.m.w||y>=this.m.h?-1:y*this.m.w+x}
  // bare, level, walkable and with nobody standing on it
  free(x,y,h){const m=this.m,k=this.k(x,y);return k>=0&&!m.sol[k]&&!m.face[k]&&(m.obj[k]===0||m.obj[k]===OB.TALL)&&!this.taken.has(k)&&![TR.WATER,TR.SHALLOW,TR.PIT,TR.LAVA,TR.STAIR,TR.BRIDGE,TR.BRIDGEV,TR.VOID].includes(m.ter[k])&&(h===undefined||m.hgt[k]===h)}
@@ -13,7 +15,8 @@ class Dresser{
   if(!B.free)for(let i=m.spawns.length-1;i>=0;i--){const s=m.spawns[i];if(FOES.has(s.t)&&s.tx>=X-1&&s.tx<=X+B.w&&s.ty>=y-B.h&&s.ty<=y+1)m.spawns.splice(i,1)}
   placeProp(m,n,x,y,a);if(!B.free&&!B.arch)for(let j=1;j<4;j++)for(let i=0;i<B.w;i++)this.taken.add(this.k(X+i,y+j));if(a.look&&!a.lx)this.fell(X,y+.5,B.w,2.6);if(a.look)this.look(a.lx??X+(B.w-1)/2,a.ly??y,a.look,a.lx?14:B.w*8,a.got);return m.props[m.props.length-1]}
  // something small: only where there is plenty of room
- bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h))return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
+ bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h)||this.m.obj[this.k(x+i,y-j)])return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
+  {const im=B.s?B.s(a,q):prop(n);if(!this.clear(im,x*T+B.w*8,y*T+T))return false}
   for(let i=q.spawns.length-1;i>=0;i--){const s=q.spawns[i];if(FOES.has(s.t)&&s.tx>=x&&s.tx<x+B.w&&s.ty>y-B.h&&s.ty<=y)q.spawns.splice(i,1)}
   for(let j=0;j<B.h;j++)for(let i=0;i<B.w;i++)q.obj[this.k(x+i,y-j)]=0;placeProp(q,n,x,y,a);this.n++;return true}
  bits(L){for(const[n,x,y,a]of L)if(!this.bit(n,x,y,a||{}))DLOG.push(this.id+' no room for '+n+' at '+x+','+y)}
@@ -28,7 +31,7 @@ class Dresser{
 // what grows, falls and washes up on each kind of ground
 const LITTER={meadow:['tuft0','tuft1','tuft2','daisy','daisy','butter','mixfl','clover','clover','pebs','toads','pinks','twig','poppy'],town:['tuft0','tuft1','daisy','tulips','tulips','pinks','clover','petals','butter'],forest:['fern','ferns','fern','ftuft0','ftuft1','ftuft2','toads','browncap','glowcap','twig','pebs','clover','blueb','mossc','stones'],autumn:['leafpile','leaves','leaves','leaves','atuft0','atuft1','atuft2','acorns','conkers','browncap','stub','twig','poppy','pebs'],swamp:['stuft0','stuft1','stuft2','reeds','skunk','mudpud','purpcap','glowcap','bones','fern','twig','ftuft1'],grave:['gtuft0','gtuft1','gtuft2','ghostf','ghostf','skull','bones','cob','candles','crack','pebs','purpcap'],coast:['tuft0','tuft1','tuft2','daisy','lav','lav','pebs','butter','clover','stones'],sky:['skyfl','skyfl','puff','puff','stard','snowdrop'],moor:['lav','lav','lav','gtuft1','ftuft0','stones','crack','twig','gtuft0','ghostf'],gold:['atuft0','atuft1','stub','butter','butter','poppy','pebs','twig','stones','leaves'],volcano:['obsid','cinder','crack'],snow:['snowdrop'],desert:['crock']};
 const BYTER={[TR.SAND]:{coast:['shells','shells','star','weed','drift','crabh','pebs','rope'],'':['rip','rip','rip','rip','crock','cactb','scor','bones','skull','pebs']},[TR.SNOW]:{'':['driftS','driftS','snowb','ftwig','icech','snowdrop','snowdrop','prints','paws','pebs']},[TR.ASH]:{'':['ember','ember','ember','cinder','cinder','obsid','bones','crack','pebs']},[TR.COBBLE]:{'':['mossc','mossc','drain','straw','petals','puddle']},[TR.PATH]:{desert:['pebs','pebs','ruts','skull'],snow:['pebs','prints','ruts','snowb'],grave:['pebs','crack','bones','gtuft0'],volcano:['pebs','cinder','crack'],sky:['petals','stard'],autumn:['leaves','leaves','pebs','ruts','puddle'],swamp:['mudpud','pebs','mossc','puddle'],forest:['fern','leaves','pebs','puddle','mossc'],'':['pebs','pebs','ruts','puddle','daisy','mossc']},[TR.WATER]:{coast:['foam','foam','fishs','kelp','kelp'],swamp:['lily','lily','lily2','lily2','fishs'],'':['lily','lily2','lily2','fishs','fishs']},[TR.MUD]:{'':['mudpud','mudpud','stuft1','bones','skunk']},[TR.ICE]:{'':['crack']}};
-const HOWMANY={[TR.GRASS]:.24,[TR.SAND]:.12,[TR.SNOW]:.15,[TR.ASH]:.17,[TR.COBBLE]:.045,[TR.PATH]:.07,[TR.WATER]:.05,[TR.MUD]:.2,[TR.ICE]:.02};
+const HOWMANY={[TR.GRASS]:.185,[TR.SAND]:.1,[TR.SNOW]:.12,[TR.ASH]:.13,[TR.COBBLE]:.035,[TR.PATH]:.05,[TR.WATER]:.05,[TR.MUD]:.2,[TR.ICE]:.02};
 function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const k=y*m.w+x,t=m.ter[k];if(!HOWMANY[t]||m.face[k]||m.sol[k]||m.obj[k]>1||skip.has(k))continue;const clump=vnoise(x/5,y/5,m.seed+9),h=hash2(x,y,m.seed+70);if(h>HOWMANY[t]*(.35+clump*1.5))continue;
   // the shapes are wider than a tile, so what is next door matters
   const same=(a,b)=>{const q=D.k(x+a,y+b);return q>=0&&m.ter[q]===t&&!m.face[q]&&m.hgt[q]===m.hgt[k]&&m.sol[q]!==1};if(!same(1,0)||!same(-1,0)||!same(0,-1))continue;if(t===TR.WATER&&!same(0,1))continue;
@@ -64,13 +67,13 @@ whisperwood(D){
  D.big('house',54,19,{to:'int_fenn',w:5});D.big('biglog',8,13);
  D.sow(['mush','mush2','mush','lantree','logs'],16,[4,4,36,26],1,5);D.sow(['mush','mush2','rune','lantree'],14,[48,4,38,30],2,5);D.sow(['mush','mush2','logs','lantree'],16,[4,32,80,24],3,5)},
 highmarket(D){
- D.lay('plaza',45,23.4);D.big('fountain',41,24,{look:['Four stone winds hold the crown up. They take it in turns to look tired.','You fish out a coin somebody else wished on. It did not say *what* they wished for.'],got:'coin20'});
+ D.lay('plazaS',45,25.6);D.big('fountain',41,26,{look:['Four stone winds hold the crown up. They take it in turns to look tired.','You fish out a coin somebody else wished on. It did not say *what* they wished for.'],got:'coin20'});
  D.mv('leaves',66,12,71,15);D.big('museum',62,13,{to:'int_museum'});D.drop('statue',64,18);D.big('queenstat',63,18,{look:["*QUEEN AUDEN THE FIRST.* She climbed the mountain, argued with the weather for nine days, and came down with a crown.",'The weather is said to have *enjoyed* it.']});
- D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',19,10);D.big('cherry',25,12);D.bits([['topiary',18,14],['topiary',23,14],['bench',20,13],['flowerbed',25,14]]);
- for(const[x,y]of[[40,17],[49,17],[40,21],[49,21],[33,29],[56,29]])D.bit('lampp',x,y,{road:1});
+ D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',22,12);D.drop('lamp',56,18);D.drop('lamp',56,45);D.bits([['topiary',18,14],['topiary',23,14],['bench',20,13],['flowerbed',25,14]]);
+ for(const[x,y]of[[40,17],[49,17],[40,22],[49,22],[33,29],[56,29]])D.bit('lampp',x,y,{road:1});
  for(const[x,y]of[[36,17],[51,17],[36,14],[51,14]])D.bit('flowerbed',x,y,{road:1});for(const[x,y]of[[39,15],[50,15]])D.bit('topiary',x,y,{road:1});
- for(const[x,y]of[[29,49],[37,49],[45,49],[53,49],[41,31],[41,37],[41,20]])D.big('bunting',x,y);
- D.bits([['bench',33,47],['bench',42,47],['flowerbed',29,47],['applecart',34,51]]);D.sow(['bench','flowerbed','topiary'],9,[14,8,64,48],1,6);D.sow(['bench','flowerbed','topiary','barrow1'],8,[14,30,64,24],7,6)},
+ for(const[x,y]of[[29,49],[37,49],[45,49],[53,49],[41,33],[41,38]])D.big('bunting',x,y);
+ D.bits([['bench',33,47],['bench',42,47],['flowerbed',29,47],]);D.sow(['bench','flowerbed','topiary'],9,[14,8,64,48],1,6);D.sow(['bench','flowerbed','topiary','barrow1'],8,[14,30,64,24],7,6)},
 amberdowns(D){
  D.big('strawking',28,21,{look:["The *Straw King*. He is put up every harvest and burned every winter, and every spring he is *back*.","His pockets are full of offerings. One for the road?"],got:'coin50'});
  D.big('bigoak',23,11,{c:'autumn'});D.big('applecart',7,31);D.big('applecart',61,28);D.big('wagon',44,21);
@@ -82,7 +85,7 @@ mirefen(D){
  D.bits([['net',36,31],['lantree',62,12],['lantree',56,31],['lantree',26,31],['mush2',16,35],['mush',5,41]]);
  D.sow(['mush','mush2','lantree','mush'],11,[6,4,24,40],1,5);D.sow(['mush2','lantree','mush','mush'],13,[56,4,28,50],2,5);D.sow(['mush','lantree','mush2'],12,[20,28,38,28],3,5)},
 larkhill(D){
- D.big('house',48,16,{to:'int_home',w:5,need:'home',why:'It is locked. *FOR SALE*, says the sign. Ask Aunt Maud, next door.'});m0(D,'forsale',46,18);D.big('cherry',49,42,{look:['A swing, on a cherry tree. The rope is worn exactly where *your* hands go.','There is a coin in the grass that fell out of your pocket when you were *seven*.'],got:'coin20'});
+ D.drop('lamp',38,13);D.big('house',48,16,{to:'int_home',w:5,need:'home',why:'It is locked. *FOR SALE*, says the sign. Ask Aunt Maud, next door.'});m0(D,'forsale',46,18);D.big('cherry',49,42,{look:['A swing, on a cherry tree. The rope is worn exactly where *your* hands go.','There is a coin in the grass that fell out of your pocket when you were *seven*.'],got:'coin20'});
  D.bits([['bench',47,20],['bench',63,27],['flowerbed',54,20],['signpost3',41,31],['wash',68,14],['hive',28,10],['hive',30,20],['scare',20,9],['hay',21,34],['logs',10,34],['wagon',25,20],['hayrick',26,14],['lampp',41,19],['lampp',47,30],['flowerbed',53,22]]);
  D.sow(['flowerbed','bench','logs','hay'],12,[8,14,72,12],1,7);D.sow(['hay','logs','flowerbed','hive'],10,[8,40,38,16],2,6);D.sow(['bench','flowerbed','logs'],8,[46,30,34,26],3,6)},
 sunscar(D){
@@ -91,10 +94,10 @@ sunscar(D){
  D.sow(['col','colb','jars'],6,[4,6,40,16],1,9);D.sow(['col','colb','jars','rugs'],6,[32,24,30,24],2,8);D.sow(['col','jars','camel'],7,[52,10,34,40],3,8)},
 barrow(D){
  D.big('chapel',4,43,{look:["*St. Crumb's.* The roof left in a storm. The congregation, being mostly buried here, did not mind.","Somebody still puts a coin in the plate."],got:'coin50'});D.big('house',44,37,{to:'int_mort',w:5});D.big('hearse',49,39);
- D.big('angel',41,25,{look:["*TO THE UNDELIVERED.* A stone angel, holding a letter to her chest. She looks very sorry about it."]});D.big('angel',18,13);
+ D.big('angel',41,25,{look:["*TO THE UNDELIVERED.* A stone angel, holding a letter to her chest. She looks very sorry about it."]});D.big('angel',20,14);
  D.bits([['lantree',30,28],['lantree',22,15],['lampp',22,12],['lampp',28,20]]);D.sow(['lantree','mush','col','colb'],12,[4,4,40,24],1,6);D.sow(['lantree','colb','mush'],12,[46,10,38,34],2,6);D.sow(['colb','lantree','mush'],9,[4,34,60,20],3,6)},
 gullhaven(D){
- D.big('tallship',18,45,{lx:34,ly:37,look:['The *Second Class*, flagship of the royal post. She has *never* been late. She has also never left.'],got:'coin50'});D.big('crane',45,37);D.big('whalearch',39,8);
+ D.mv('leaves',20,2,24,4);D.big('tallship',18,45,{lx:34,ly:37,look:['The *Second Class*, flagship of the royal post. She has *never* been late. She has also never left.'],got:'coin50'});D.big('crane',45,37);D.big('whalearch',39,8);
  D.bits([['net',12,25],['net',36,25],['anch',22,25],['stallfish',50,24],['bench',48,19],['net',52,27],['anch',70,26],['lampp',38,14],['lampp',47,19],['lampp',22,14],['lampp',63,14]]);
  D.sow(['net','logs','logs'],6,[4,20,76,9],1,8);D.sow(['bench','flowerbed','logs'],9,[8,10,74,12],2,6);D.sow(['net','logs'],2,[4,36,14,10],3,4)},
 gannet(D){
