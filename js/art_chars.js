@@ -115,4 +115,4 @@ const SWORDS=[
 function swordArt(s,ang){const n=24,p=new Pix(48,48),c=24,dx=Math.cos(ang),dy=Math.sin(ang),b=s.blade;
  const L=s.len;for(let i=0;i<=L*2;i++){const t=i/2,w=(t>L-3?(L-t)/3:1)*s.w/2;for(let k=-2;k<=2;k+=.5){if(Math.abs(k)>w)continue;p.set(c+dx*(t+5)-dy*k-.5,c+dy*(t+5)+dx*k-.5,k<-.3?b[3]:k>.3?b[1]:b[2])}}
  for(let k=-3;k<=3;k+=.5)p.set(c+dx*5-dy*k-.5,c+dy*5+dx*k-.5,s.hilt[2]);for(let t=0;t<5;t+=.5)p.set(c+dx*t-.5,c+dy*t-.5,s.hilt[1]);p.outline(INK);return p.cv()}
-const _sw={};function swordSprite(i,ang){const a=((Math.round(ang/(PI/12))%24)+24)%24,k=i+'_'+a;return _sw[k]||(_sw[k]=swordArt(SWORDS[i],a*PI/12))}
+const _sw={},ARMS={};function swordSprite(i,ang){const a=((Math.round(ang/(PI/12))%24)+24)%24,k=i+'_'+a;return _sw[k]||(_sw[k]=(ARMS[i]||(q=>swordArt(SWORDS[i],q)))(a*PI/12))}

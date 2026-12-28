@@ -30,6 +30,8 @@ body{display:flex;align-items:center;justify-content:center;font:600 14px/1 "Tre
 #pad button{position:fixed;border:0;padding:0;border-radius:50%;width:var(--s);height:var(--s);color:var(--cream);font:inherit;background:#4a3270;box-shadow:inset 0 0 0 2px #7e5aa8,0 4px 0 #1d1230;display:grid;place-items:center;touch-action:none}
 #pad button.on{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--hi),0 1px 0 #1d1230;background:#6e3f88}
 #pad .dim{opacity:.35}
+#stick,#pad button{transition:opacity .18s}
+body.touch.talking:not(.port) #stick,body.touch.talking:not(.port) [data-k=atk],body.touch.talking:not(.port) [data-k=jump],body.touch.talking:not(.port) [data-k=i1],body.touch.talking:not(.port) [data-k=i2]{opacity:.14}
 #pad canvas{width:62%;image-rendering:pixelated;pointer-events:none}
 #stick{position:fixed;border-radius:50%;background:#2a1c4499;box-shadow:inset 0 0 0 2px #6a5490;display:grid;place-items:center;touch-action:none}
 #nub{width:44%;height:44%;border-radius:50%;background:#7e5aa8;box-shadow:inset 0 0 0 3px #b884d8,0 3px 0 #1d1230;pointer-events:none}
@@ -110,71 +112,71 @@ noscript{position:fixed;inset:auto 0 20px;text-align:center}
 </div>
 <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
 <button id="showpad" hidden>Show buttons</button>
-<script>const BUILD=52;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>const BUILD=53;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <noscript>This game needs JavaScript.</noscript>
-<script src="js/core.js?v=52"></script>
-<script src="js/pix.js?v=52"></script>
-<script src="js/art_chars.js?v=52"></script>
-<script src="js/art_hero.js?v=52"></script>
-<script src="js/art_mobs.js?v=52"></script>
-<script src="js/art_tiles.js?v=52"></script>
-<script src="js/art_big.js?v=52"></script>
-<script src="js/art_gates.js?v=52"></script>
-<script src="js/art_homes.js?v=52"></script>
-<script src="js/art_land.js?v=52"></script>
-<script src="js/art_sets.js?v=52"></script>
-<script src="js/art_ground.js?v=52"></script>
-<script src="js/art_rooms.js?v=52"></script>
-<script src="js/art_deep.js?v=52"></script>
-<script src="js/audio.js?v=52"></script>
-<script src="js/music.js?v=52"></script>
-<script src="js/world.js?v=52"></script>
-<script src="js/player.js?v=52"></script>
-<script src="js/ents.js?v=52"></script>
-<script src="js/enemies.js?v=52"></script>
-<script src="js/bosses.js?v=52"></script>
-<script src="js/ui.js?v=52"></script>
-<script src="js/story.js?v=52"></script>
-<script src="js/explore.js?v=52"></script>
-<script src="js/games.js?v=52"></script>
-<script src="js/folk.js?v=52"></script>
-<script src="js/maps_over.js?v=52"></script>
-<script src="js/plain.js?v=52"></script>
-<script src="js/maps_in.js?v=52"></script>
-<script src="js/deep.js?v=52"></script>
-<script src="js/deep2.js?v=52"></script>
-<script src="js/greyfang.js?v=52"></script>
-<script src="js/tales.js?v=52"></script>
-<script src="js/floors.js?v=52"></script>
-<script src="js/setp.js?v=52"></script>
-<script src="js/tide2.js?v=52"></script>
-<script src="js/loft2.js?v=52"></script>
-<script src="js/keep2.js?v=52"></script>
-<script src="js/post2.js?v=52"></script>
-<script src="js/tomb2.js?v=52"></script>
-<script src="js/portal.js?v=52"></script>
-<script src="js/guards.js?v=52"></script>
-<script src="js/homes.js?v=52"></script>
-<script src="js/dress.js?v=52"></script>
-<script src="js/ambient.js?v=52"></script>
-<script src="js/cine.js?v=52"></script>
-<script src="js/art_beasts.js?v=52"></script>
-<script src="js/art_boss.js?v=52"></script>
-<script src="js/reh.js?v=52"></script>
-<script src="js/art_faces.js?v=52"></script>
-<script src="js/cast.js?v=52"></script>
-<script src="js/art_hold.js?v=52"></script>
-<script src="js/art_foes.js?v=52"></script>
-<script src="js/life.js?v=52"></script>
-<script src="js/cine2.js?v=52"></script>
-<script src="js/cavern.js?v=52"></script>
-<script src="js/vista.js?v=52"></script>
-<script src="js/moments.js?v=52"></script>
-<script src="js/fair.js?v=52"></script>
-<script src="js/far.js?v=52"></script>
-<script src="js/water.js?v=52"></script>
-<script src="js/savecode.js?v=52"></script>
-<script src="js/main.js?v=52"></script>
-<script src="js/title.js?v=52"></script>
+<script src="js/core.js?v=53"></script>
+<script src="js/pix.js?v=53"></script>
+<script src="js/art_chars.js?v=53"></script>
+<script src="js/art_hero.js?v=53"></script>
+<script src="js/art_mobs.js?v=53"></script>
+<script src="js/art_tiles.js?v=53"></script>
+<script src="js/art_big.js?v=53"></script>
+<script src="js/art_gates.js?v=53"></script>
+<script src="js/art_homes.js?v=53"></script>
+<script src="js/art_land.js?v=53"></script>
+<script src="js/art_sets.js?v=53"></script>
+<script src="js/art_ground.js?v=53"></script>
+<script src="js/art_rooms.js?v=53"></script>
+<script src="js/art_deep.js?v=53"></script>
+<script src="js/audio.js?v=53"></script>
+<script src="js/music.js?v=53"></script>
+<script src="js/world.js?v=53"></script>
+<script src="js/player.js?v=53"></script>
+<script src="js/ents.js?v=53"></script>
+<script src="js/enemies.js?v=53"></script>
+<script src="js/bosses.js?v=53"></script>
+<script src="js/ui.js?v=53"></script>
+<script src="js/story.js?v=53"></script>
+<script src="js/explore.js?v=53"></script>
+<script src="js/games.js?v=53"></script>
+<script src="js/folk.js?v=53"></script>
+<script src="js/maps_over.js?v=53"></script>
+<script src="js/plain.js?v=53"></script>
+<script src="js/maps_in.js?v=53"></script>
+<script src="js/deep.js?v=53"></script>
+<script src="js/deep2.js?v=53"></script>
+<script src="js/greyfang.js?v=53"></script>
+<script src="js/tales.js?v=53"></script>
+<script src="js/floors.js?v=53"></script>
+<script src="js/setp.js?v=53"></script>
+<script src="js/tide2.js?v=53"></script>
+<script src="js/loft2.js?v=53"></script>
+<script src="js/keep2.js?v=53"></script>
+<script src="js/post2.js?v=53"></script>
+<script src="js/tomb2.js?v=53"></script>
+<script src="js/portal.js?v=53"></script>
+<script src="js/guards.js?v=53"></script>
+<script src="js/homes.js?v=53"></script>
+<script src="js/dress.js?v=53"></script>
+<script src="js/ambient.js?v=53"></script>
+<script src="js/cine.js?v=53"></script>
+<script src="js/art_beasts.js?v=53"></script>
+<script src="js/art_boss.js?v=53"></script>
+<script src="js/reh.js?v=53"></script>
+<script src="js/art_faces.js?v=53"></script>
+<script src="js/cast.js?v=53"></script>
+<script src="js/art_hold.js?v=53"></script>
+<script src="js/art_foes.js?v=53"></script>
+<script src="js/life.js?v=53"></script>
+<script src="js/cine2.js?v=53"></script>
+<script src="js/cavern.js?v=53"></script>
+<script src="js/vista.js?v=53"></script>
+<script src="js/moments.js?v=53"></script>
+<script src="js/fair.js?v=53"></script>
+<script src="js/far.js?v=53"></script>
+<script src="js/water.js?v=53"></script>
+<script src="js/savecode.js?v=53"></script>
+<script src="js/main.js?v=53"></script>
+<script src="js/title.js?v=53"></script>
 </body>
 </html>

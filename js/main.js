@@ -54,6 +54,7 @@ function tick(){
  stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();stepAmb();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
 const frame=mkCanvas(W,H);
 function render(){const g=frame.g;HOT=[];
+ {const t=!!(G.dlg&&!G.dlg.opts&&G.scene==='game');if(t!==G.talk_){G.talk_=t;document.body.classList.toggle('talking',t)}}
  if(G.cine)drawCine(g);else if(G.scene==='title')drawTitle(g);else if(G.scene==='files')drawFiles(g);else if(G.scene==='reh')drawReh(g);
  else if(G.credits)drawCredits(g);
  else if(G.arc)drawArc(g);
