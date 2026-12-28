@@ -8,7 +8,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
  front(d=10){const v=DIR[this.dir];return{x:this.x+v[0]*d,y:this.y-5+v[1]*d}},
  hurt(n,sx,sy,o={}){if((this.st==='roll'&&this.tm<15||this.st==='dash')&&S.tech.riposte&&!this.rip&&!G.lock){this.rip=95;G.slow=22;Snd.fx('parry');burst(this.x,this.y-10,12,PAL.brass,{v:2,life:18})}if(this.inv>0||this.st==='dead'||this.st==='fall'||this.st==='drown'||G.lock||G.scroll||G.cheat||this.st==='get')return false;
   if(o.fire&&worn('stone'))n=Math.ceil(n/2);if(worn('briar')&&!this._bp){this._bp=1;strike({x:this.x-20,y:this.y-24,w:40,h:34},'ring',{dmg:1,kb:4,x:this.x,y:this.y,stun:30});this._bp=0}S.hp=Math.max(0,S.hp-Math.ceil(n));this.inv=worn('snail')?94:G.boss?[72,62,54][foeLv()]:[62,54,44][foeLv()];G.sn=0;this.bl=1;Snd.fx('hurt');shake(6);G.stop=4;this.chg=0;this.drop();
-  if(this.riding){const h=this.riding;h.v=0;if(n>=2||h.shy>0){this.riding=null;h.home();h.off=0;h.goto=0;Snd.fx('neigh');toast('Knocked out of the saddle!');const a=Math.atan2(this.y-sy,this.x-sx);this.kx=Math.cos(a)*4;this.ky=Math.sin(a)*4;this.st='hurt';this.tm=-8;this.z=6;this.vz=1.6}else h.shy=240}else if(!o.still&&this.st!=='cart'){const a=Math.atan2(this.y-sy,this.x-sx);this.kx=Math.cos(a)*3.4;this.ky=Math.sin(a)*3.4;if(this.st!=='hook'){this.st='hurt';this.tm=12}}
+  if(this.riding){const h=this.riding;h.v=0;if(n>=2||h.shy>0){this.riding=null;h.home();h.off=0;h.goto=0;Snd.fx('neigh');toast('Knocked out of the saddle!');const a=Math.atan2(this.y-sy,this.x-sx);this.kx=Math.cos(a)*4;this.ky=Math.sin(a)*4;this.st='hurt';this.tm=-8;this.z=6;this.vz=1.6}else h.shy=240}else if(!o.still&&!['cart','kite'].includes(this.st)){const a=Math.atan2(this.y-sy,this.x-sx);this.kx=Math.cos(a)*3.4;this.ky=Math.sin(a)*3.4;if(this.st!=='hook'){this.st='hurt';this.tm=12}}
   if(S.hp<=0)this.die();return true},
  die(){if(S.red>0&&!G.noRevive){} this.st='dead';this.tm=0;this.riding=null;G.lock++;Snd.stop();later(20,()=>Snd.jingle('dead'));later(130,()=>gameOver())},
  heal(n){S.hp=Math.min(S.maxhp,S.hp+n)},
@@ -24,7 +24,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   const f=this['s_'+this.st];
   if(this.st==='dead')return;
   if(f)f.call(this,lock);else this.s_walk(lock);
-  if(!['fall','drown','hook','dead','get','cart'].includes(this.st))this.ground();
+  if(!['fall','drown','hook','dead','get','cart','kite'].includes(this.st))this.ground();
  },
  vec(lock){if(this.auto){const a=this.auto;if(typeof a==='function'){const r=a();if(r)return r;this.auto=null;return[0,0]}if(a.t-->0)return[a.x||0,a.y||0];this.auto=null;return[0,0]}return lock?[0,0]:[In.vecx,In.vecy]},
  s_idle(l){this.s_walk(l)},
@@ -73,7 +73,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   if(++this.safeT>12&&this.kx===0){this.safeT=0;if(![TR.ICE,TR.PIT].includes(t)&&!G.frozen.has(k)&&!boxBlocked(this,this.x,this.y)&&!G.ents.some(e=>e.hazard&&near(e,this,22)))this.safe={x:this.x,y:this.y,l:this.lvl}}},
  s_fall(){if(this.tm===31){if(G.map.theme&&G.room.def&&G.room.def.below)dropBelow();else this.respawn()}},s_drown(){if(this.tm>34)this.respawn()},
  respawn(){const T0=G.t;this.falls=(this.falls||[]).filter(t=>T0-t<540&&t<=T0);this.falls.push(T0);const again=this.falls.length>2&&G.entry&&G.entry.map===G.map.id;if(again){this.falls=[];this.safe=Object.assign({},G.entry);toast('Mind the gap. That one is too wide for now.')}this.x=this.safe.x;this.y=this.safe.y;this.lvl=this.safe.l??this.lvl;this.st='idle';this.z=0;this.vz=0;this.vx=this.vy=0;this.inv=0;const n=again||worn('cloud')&&!this.lava?0:this.lava?(worn('stone')?1:2):1;this.lava=false;S.hp=Math.max(0,S.hp-n);this.inv=70;this.bl=1;Snd.fx('hurt');if(S.hp<=0)this.die()},
- s_hurt(){if(this.tm>12)this.st='idle'},s_toss(){if(this.tm>9)this.st='idle'},s_get(){},s_glide(){},s_cart(){},s_cast(){if(this.tm>14)this.st='idle'},s_burst(){if(this.tm>18)this.st='idle'},
+ s_hurt(){if(this.tm>12)this.st='idle'},s_toss(){if(this.tm>9)this.st='idle'},s_get(){},s_glide(){},s_cart(){},s_kite(){if(this.kite)this.kite.fly()},s_cast(){if(this.tm>14)this.st='idle'},s_burst(){if(this.tm>18)this.st='idle'},
  // --- blade work ---
  swing(c){if(this.cdA>0)return;this.st=c===2?'thrust':'atk';this.tm=0;this.combo=c;this.hitSet.clear();this.buf=0;const[ix,iy]=[In.vecx,In.vecy];if(ix&&!iy)this.dir=ix<0?'left':'right';else if(iy&&!ix)this.dir=iy<0?'up':'down';const v=DIR[this.dir];if(c<2)Snd.fx(['swing','swing2'][c]);else Snd.fx('wind');this.lx=v[0]*1.25;this.ly=v[1]*1.25;
   if(S.sword===3&&S.hp>=S.maxhp&&c===2)later(7,()=>{const f=this.front(16);add(new Shot(f.x,f.y+4,v[0]*3.8,v[1]*3.8,{friendly:1,kind:'sword',dmg:this.swordDmg()*.6,spr:()=>swordSprite(3,ANG[this.dir]),life:36,pierce:1}))})},
