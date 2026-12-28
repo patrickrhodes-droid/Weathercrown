@@ -6,7 +6,7 @@ const newSave=n=>({v:1,name:n||'Robin',t:0,play:0,map:'larkhill',x:0,y:0,hp:6,ma
 const F=k=>!!(S&&S.f[k]),setF=(k,v=1)=>{S.f[k]=v};
 const MAPS={};
 // ---------- legends ----------
-const OB={NONE:0,TALL:1,BUSH:2,ROCK:3,POT:4,WEB:5,ICEW:6,CRACK:7,BOULD:8,SOLID:9,HEDGE:10,FALL:11};
+const OB={NONE:0,TALL:1,BUSH:2,ROCK:3,POT:4,WEB:5,ICEW:6,CRACK:7,BOULD:8,SOLID:9,HEDGE:10,FALL:11,SPOUT:12};
 const OL={'.':[1],'f':[1,0,'flower'],',':[1,0,'tall'],'b':[1,0,'bush'],':':[2],'=':[11],'s':[3],'~':[4],'-':[5],'S':[6],'i':[7],'m':[8],'a':[9],'L':[10],'F':[16],'B':[18],'H':[19],'^':[1,1],'#':[1,2,'solid'],'M':[1,3,'solid'],'/':[20,0],'T':[1,0,'tree'],'t':[1,0,'tree1'],'o':[1,0,'boulder'],'r':[1,0,'rocks'],'"':[1,1,'tall'],'*':[1,1,'tree1'],'%':[1,1,'bush'],'w':[1,0,'web'],'k':[1,0,'icew'],'u':[1,0,'hedge'],'Q':[14],'S':[6]};
 const DL={'#':[15],'.':[13],' ':[0],'_':[14],'~':[4],'-':[5],'L':[10],'i':[7],',':[17],'S':[20],'B':[18],'V':[19],'o':[13,'pot'],'r':[13,'rock'],'w':[13,'web'],'k':[13,'icew'],'X':[15,'crack'],'x':[13,{t:'block'}],'I':[13,{t:'iceb'}],'t':[13,{t:'torch'}],'T':[13,{t:'torch',lit:1}],'p':[13,{t:'plate'}],'^':[13,{t:'spikes'}],'P':[13,{t:'post'}],'g':[13,'tall'],'M':[13,{t:'stake'}],'h':[13,{t:'peg',red:1}],'H':[13,{t:'peg',red:0}],'b':[13,{t:'bell'}],'v':[13,{t:'vent'}],'y':[13,{t:'pillar'}],'l':[13,{t:'barrelx'}],'e':[13]};
 // ---------- compile a definition into tiles ----------
@@ -37,8 +37,8 @@ function compileMap(id){
   let gw=0,gh=0;const ox=Math.min(...d.rooms.map(r=>r.at[0])),oy=Math.min(...d.rooms.map(r=>r.at[1]));for(const r of d.rooms){gw=Math.max(gw,(r.at[0]-ox)*15+r.m[0].length);gh=Math.max(gh,(r.at[1]-oy)*10+r.m.length)}alloc(gw,gh);
   d.rooms.forEach((r,ri)=>{const X0=(r.at[0]-ox)*15,Y0=(r.at[1]-oy)*10;const rm={id:r.id||ri,x:X0*T,y:Y0*T,w:r.m[0].length*T,h:r.m.length*T,def:r};m.rooms.push(rm);
    if(r.m.some(q=>q.length!==r.m[0].length))console.error('ragged room',id,r.id,r.m.map(q=>q.length).join());for(const[x,y,o]of r.x||[])addEnt(X0+x,Y0+y,Object.assign({room:rm.id},o));
-   r.m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=row[i],k=(Y0+j)*m.w+X0+i,cu=r.e&&r.e[c];let q=DL[c];if(d.st&&d.st[c]&&!cu){(m.st=m.st||[]).push([k,c]);m.ter[k]=TR.FLOOR;continue}if(c==='='||c==='%'||c==='+'||c==='&'){(m.rail=m.rail||new Map()).set(k,c);m.ter[k]=c==='%'?TR.LAVA:c==='&'?TR.PIT:TR.FLOOR;continue}
-     if(cu){const list=Array.isArray(cu)?cu:[cu];m.ter[k]=list[0].ter??((list[0].t==='door'||list[0].t==='exit')?TR.FLOOR:TR.FLOOR);for(const o of list)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},o));if(list[0].st)(m.st=m.st||[]).push([k,list[0].st]);if(list[0].rail)(m.rail=m.rail||new Map()).set(k,list[0].rail);continue}
+   r.m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=row[i],k=(Y0+j)*m.w+X0+i,cu=r.e&&r.e[c];let q=DL[c];if(d.st&&d.st[c]&&!cu){(m.st=m.st||[]).push([k,c]);m.ter[k]=TR.FLOOR;continue}if(c==='='||c==='%'||c==='+'||c==='&'||c==='!'){(m.rail=m.rail||new Map()).set(k,c);m.ter[k]=c==='%'||c==='!'?TR.LAVA:c==='&'?TR.PIT:TR.FLOOR;continue}
+     if(cu){const list=Array.isArray(cu)?cu:[cu];m.ter[k]=list[0].ter??((list[0].t==='door'||list[0].t==='exit')?TR.FLOOR:TR.FLOOR);for(const o of list)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},o));if(list[0].st)(m.st=m.st||[]).push([k,list[0].st]);if(list[0].rail)(m.rail=m.rail||new Map()).set(k,list[0].rail);if(list[0].t==='points')(m.pts=m.pts||new Map()).set(k,list[0]);continue}
      if(!q){console.error('legend',id,r.at,c);q=DL['.']}
      m.ter[k]=q[0];const e=q[1];if(e==='pot')m.obj[k]=OB.POT;else if(e==='rock')m.obj[k]=OB.ROCK;else if(e==='web')m.obj[k]=OB.WEB;else if(e==='icew')m.obj[k]=OB.ICEW;else if(e==='crack')m.obj[k]=OB.CRACK;else if(e==='tall')m.obj[k]=OB.TALL;else if(e)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},e))}})})}
  if(m.st)applySt(m);
@@ -50,7 +50,7 @@ function compileMap(id){
  for(const p of m.props)if(p.door){const x=fl(p.x/T),y=fl((p.y-1)/T),k=y*m.w+x;m.face[k]=0;m.hgt[k]=m.hgt[k+m.w]||0;
   // a doorstep is never blocked: anything set down on it is taken away again
   m.obj[k]=0;for(let j=1;j<3;j++){const q=k+j*m.w;if(q>=m.obj.length)break;if(m.obj[q]>=OB.BUSH)m.obj[q]=0;if(m.sol[q])for(let n=m.props.length-1;n>=0;n--){const o=m.props[n];if(!o.door&&fl(o.x/T)===x&&fl((o.y-1)/T)===y+j&&!o._){m.props.splice(n,1);m.sol[q]=0}}}}
- guardUp(m,id);
+ guardUp(m,id);taleUp(m,id);
  // pots by the great door and the mini-boss doors: always a heart in each (or poppers), and full again every time you come back
  for(const n of['hearts','bombs'])if(d[n]){m[n]=new Set();for(const[x,y]of d[n]){const k=y*m.w+x;m.obj[k]=OB.POT;m[n].add(k)}}
  // things that stay broken
@@ -121,7 +121,7 @@ function breakTile(k,how){const m=G.map,o=m.obj[k];if(!o)return;const tx=k%m.w,t
  if((o===OB.CRACK||o===OB.BOULD)&&!G.secT){G.secT=60;Snd.jingle('secret')}}
 function repaint(tx,ty){const m=G.map;if(tx===undefined){m.chunks.clear();return}for(const k of[...m.chunks.keys()]){const i=k%4096,j=fl(k/4096);if(i*CH<tx*T+24&&(i+1)*CH>tx*T-8&&j*CH<ty*T+100&&(j+1)*CH>ty*T-8)m.chunks.delete(k)}}
 // what each kind of force does to the little breakable things on tiles
-function hitTiles(x0,y0,x1,y1,kind,dir){const m=G.map;let n=0;for(let ty=fl(y0/T);ty<=fl(y1/T);ty++)for(let tx=fl(x0/T);tx<=fl(x1/T);tx++){if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;const k=ty*m.w+tx,o=m.obj[k];if(!o||o===OB.HEDGE||o===OB.FALL)continue;let b=false;
+function hitTiles(x0,y0,x1,y1,kind,dir){const m=G.map;let n=0;for(let ty=fl(y0/T);ty<=fl(y1/T);ty++)for(let tx=fl(x0/T);tx<=fl(x1/T);tx++){if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;const k=ty*m.w+tx,o=m.obj[k];if(!o||o===OB.HEDGE||o===OB.FALL||o===OB.SPOUT)continue;let b=false;
   if(kind==='sword'||kind==='ring')b=o===OB.TALL||o===OB.BUSH||(o===OB.POT&&kind==='sword');else if(kind==='bomb')b=o!==OB.WEB||true;else if(kind==='anchor')b=o!==OB.CRACK&&o!==OB.BOULD&&o!==OB.WEB;else if(kind==='horse')b=o===OB.TALL||o===OB.BUSH;else if(kind==='storm')b=false;
   if(kind==='bomb'&&o===OB.WEB)ignite(k);
   if(kind==='ember'){if(o===OB.TALL||o===OB.BUSH||o===OB.WEB){ignite(k);n++}else if(o===OB.ICEW){Snd.fx('burn');breakTile(k,kind);n++}continue}
@@ -164,7 +164,7 @@ let MILLK='';
 const evalIf=c=>typeof c==='function'?c():(Array.isArray(c)?c:[c]).every(k=>k[0]==='!'?!F(k.slice(1)):F(k));
 const roomAt=(x,y)=>G.map.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
 function enterRoom(first){G.entry={map:G.map.id,x:P.x,y:P.y,l:P.lvl,rid:G.room&&G.room.id};const r=G.room;G.vis[r.id]=1;if(G.map.def.dungeon){S.vis=S.vis||{};(S.vis[G.map.id]=S.vis[G.map.id]||{})[r.id]=1}for(const e of G.ents)if(e.roomIn&&e.rid===r.id)e.roomIn(first);if(r.def&&r.def.enter)r.def.enter(r);G.clearT=0;P.safe={x:P.x,y:P.y}}
-function camTarget(){const r=G.room||{x:0,y:0,w:G.map.w*T,h:G.map.h*T};const q=P.riding;if(q){G.lkx=lerp(G.lkx||0,clamp((q.mx||0)*q.v*15,-46,46),.045);G.lky=lerp(G.lky||0,clamp((q.my||0)*q.v*10,-26,26),.045)}else{G.lkx=lerp(G.lkx||0,0,.08);G.lky=lerp(G.lky||0,0,.08)}let x=P.x-W/2+G.lkx,y=P.y-H/2-6+G.lky;if(G.camFocus){x=G.camFocus.x-W/2;y=G.camFocus.y-H/2}return{x:r.w<=W?r.x+(r.w-W)/2:clamp(x,r.x,r.x+r.w-W),y:r.h<=H?r.y+(r.h-H)/2:clamp(y,r.y,r.y+r.h-H)}}
+function camTarget(){const r=G.room||{x:0,y:0,w:G.map.w*T,h:G.map.h*T};const q=P.riding;if(q){G.lkx=lerp(G.lkx||0,clamp((q.mx||0)*q.v*15,-46,46),.045);G.lky=lerp(G.lky||0,clamp((q.my||0)*q.v*10,-26,26),.045)}else if(P.st==='cart'&&P.cart&&P.cart.nx){const n=P.cart.nx;G.lkx=lerp(G.lkx||0,n[2]*52,.07);G.lky=lerp(G.lky||0,n[3]*34,.07)}else{G.lkx=lerp(G.lkx||0,0,.08);G.lky=lerp(G.lky||0,0,.08)}let x=P.x-W/2+G.lkx,y=P.y-H/2-6+G.lky;if(G.camFocus){x=G.camFocus.x-W/2;y=G.camFocus.y-H/2}return{x:r.w<=W?r.x+(r.w-W)/2:clamp(x,r.x,r.x+r.w-W),y:r.h<=H?r.y+(r.h-H)/2:clamp(y,r.y,r.y+r.h-H)}}
 function camSnap(){const c=camTarget();G.cam.x=c.x;G.cam.y=c.y}
 // step across a border: come out at the matching gap on the other side
 function linkSpot(from,L){const d=MAPS[L.to],q=d.links.find(l=>l.to===from&&(!L.k||l.k===L.k)),R0=mapSize(d);return{q,R0}}
@@ -187,9 +187,9 @@ function stepWorld(){
  stepFires();stepFrozen();
  for(const p of G.parts){p.t++;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;if(p.leaf)p.vx+=Math.sin(p.t*.3+p.x)*.05}G.parts=G.parts.filter(p=>p.t<p.life);
  // signals
- const foes=G.ents.filter(e=>e.enemy&&e.counts!==false&&(e.rid===undefined||e.rid===G.room.id));const ck=roomKey('clear');
+ const foes=G.ents.filter(e=>(e.enemy||e.holds)&&e.counts!==false&&(e.rid===undefined||e.rid===G.room.id));const ck=roomKey('clear');
  if(foes.length)G.hadFoes=G.room.id;G.sig[ck]=foes.length===0;
- for(const[t,k,on]of[['torch','torch',e=>e.lit],['plate','plate',e=>e.down],['wheel','wheel',e=>e.done],['coil','coil',e=>e.done],['stake','stake',e=>e.done],['eye','eye',e=>e.done]]){const L=G.ents.filter(e=>e.kind===t&&e.rid===(m.theme?G.room.id:undefined));if(L.length)G.sig[roomKey(k)]=L.every(on)}
+ for(const[t,k,on]of[['torch','torch',e=>e.lit],['plate','plate',e=>e.down],['wheel','wheel',e=>e.done],['coil','coil',e=>e.done],['stake','stake',e=>e.done],['eye','eye',e=>e.done],['crys','crys',e=>e.done]]){const L=G.ents.filter(e=>e.kind===t&&e.rid===(m.theme?G.room.id:undefined));if(L.length)G.sig[roomKey(k)]=L.every(on)}
  // rooms and map edges
  if(m.theme){const r=G.room;if(!inRoom({x:P.x,y:P.y-3},r)){const n=roomAt(P.x,P.y-3);if(n&&n!==r)startScroll(n);else if(!n){P.x=clamp(P.x,r.x+4,r.x+r.w-4);P.y=clamp(P.y,r.y+6,r.y+r.h-1)}}}
  else if(!G.warping){const w=m.w*T,h=m.h*T,E=m.def.edges||{};let s=null;if(P.y<7)s='n';else if(P.y>h+2)s='s';else if(P.x<3)s='w';else if(P.x>w-3)s='e';
@@ -239,7 +239,7 @@ function drawWorld(g){
    else if(o===OB.ROCK)list.push([by,()=>spr(g,sm('rock',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+17)]);
    else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',potKind(m,k)||(m.theme==='ice'?'ice':m.theme==='tide'?'tide':'')),X+8,Y+16)]);
    else if(o===OB.WEB)list.push([by,()=>g.drawImage(sm('web'),X,Y)]);else if(o===OB.ICEW)list.push([by,()=>g.drawImage(sm('icewall'),X,Y-8)]);
-   else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge'),X,Y-6)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
+   else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.SPOUT)list.push([by,()=>g.drawImage(sm('spout',fl(G.t/6+(k%7)*3)%4),X-1,Y-9)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge'),X,Y-6)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
    else if(o===OB.BOULD&&m.crag&&m.crag.has(k))list.push([by,()=>spr(g,sm('crag',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+18)]);else if(o===OB.BOULD){const lx=tx%2===0&&ty%2===0;if(lx)list.push([by+16,()=>spr(g,sm('boulder',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+16,Y+33)])}}}
  const near_=[];for(let bj=fl((cy-20)/256);bj<=fl((cy+H+180)/256);bj++)for(let bi=fl((cx-130)/256);bi<=fl((cx+W+130)/256);bi++){const b=m.buckets.get(bj*4096+bi);if(b)near_.push(...b)}
  for(const p of near_){const s=p.s;if(p.x+s.width/2<cx||p.x-s.width/2>cx+W||p.y<cy||p.y-s.height>cy+H)continue;const inDoor=p.door&&P.y<p.y&&P.y>p.y-18&&Math.abs(P.x-p.x)<10,bur=!p.tree&&!inDoor&&P.y<p.y-1&&buriedIn(p);p.fa=(p.fa??1)+((bur?.5:1)-(p.fa??1))*.2;

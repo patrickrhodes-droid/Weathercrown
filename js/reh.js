@@ -7,7 +7,7 @@ const REH=[
  {t:'jaw',n:'Bramblejaw',at:'The Hollowroot',m:'hollowroot',rm:'rb',h:4,s:0,mv:1,p:1,got:['boots'],use:[],tip:'Roll from the bite, then strike.'},
  {t:'captain',n:'Foreman Grole',at:'Cinderdeep',m:'cinderdeep',rm:'r5',h:5,s:0,mv:1,p:1,got:['gust','whistle'],use:['gust'],tip:'A few hits, then get clear.'},
  {t:'kiln',n:'Kilnback',at:'Cinderdeep',m:'cinderdeep',rm:'rb',h:5,s:1,mv:2,p:1,got:['bomb'],use:['bomb','gust'],need:['bomb'],tip:'A popper turns him over.'},
- {t:'alpha',n:'Greyfang',at:'Rimehold',m:'rimehold',rm:'w2',h:6,s:1,mv:2,p:1,got:['ember'],use:['ember','bomb']},
+ {t:'alpha',n:'Greyfang',at:'Rimehold',m:'rimehold',rm:'w2',h:6,s:1,mv:2,p:1,got:['ember'],use:['ember','bomb'],tip:'Dodge, then hit him while he pants.'},
  {t:'yeti',n:'Grumbold',at:'Rimehold',m:'rimehold',rm:'rb',h:7,s:1,mv:3,p:1,got:['hook'],use:['hook','ember'],need:['hook'],tip:'The hook takes his helmet off.'},
  {t:'captain',n:'Bosun Harrow',at:'The Tidehall',m:'tidehall',rm:'ne',h:8,s:2,mv:4,p:2,got:['frost'],use:['frost','ember'],tip:'Let him run into a wall.'},
  {t:'baron',n:'Baron Clawdius',at:'The Tidehall',m:'tidehall',rm:'rb',h:8,s:2,mv:4,p:2,got:['anchor'],use:['anchor','frost'],need:['anchor'],tip:'The anchor breaks his shell.'},
