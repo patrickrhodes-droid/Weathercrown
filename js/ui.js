@@ -33,7 +33,7 @@ function*fade(to,spd=.05){let n=0;G.fadeTo=to;G.fadeSpd=spd;G.iris=0;yield()=>{i
 function*walkNpc(n,x,y,sp=1){n.wspd=sp;n.path=[[x*T+8,y*T+15]];let c=0;yield()=>{if(!n.path||n.dead)return true;if(++c>420){n.x=x*T+8;n.y=y*T+15;n.path=null;return true}return false}}
 function*walkP(x,y,sp=1){const tx=x*T+8,ty=y*T+13;let n=0;P.auto=()=>{const dx=tx-P.x,dy=ty-P.y;if((Math.abs(dx)<1.6&&Math.abs(dy)<1.6)||n++>240)return null;return[Math.abs(dx)>1.5?sgn(dx):0,Math.abs(dy)>1.5?sgn(dy):0]};yield()=>{if(P.auto&&++n>600)P.auto=null;return !P.auto}}
 const findNpc=id=>G.ents.find(e=>e.kind==='npc'&&e.s.id===id);
-const toast=(t,n=110)=>{G.toast={t:0,s:t,n}};
+const toast=(t,n=110)=>{t=String(t).replace(/\*/g,'');const L=Font.width(t)>216?Font.wrap(t,206):[t];G.toast={t:0,s:t,L,n:Math.max(n,L.length>1?70+t.length*2.6:0)}};
 // ---------- receiving things ----------
 const ITEM_TXT={
  key:['Small Key','Opens one locked door in this place.'],bkey:["Crowned Key","It fits the *great door*. Something is breathing behind that."],
@@ -100,7 +100,7 @@ function promptText(){if(P.st==='dead'||P.st==='cart'||P.st==='kite'||P.riding&&
  if(P.riding)return'';const k=tAt(f.x,f.y+1),o=k>=0?G.map.obj[k]:0;return o===OB.ROCK||o===OB.POT||o===OB.BUSH?'Lift':''}
 function drawTitles(g){if(G.areaT>0){G.areaT--;const t=150-G.areaT,a=clamp(Math.min(t/16,G.areaT/20),0,1);g.globalAlpha=a;const w=Math.max(Font.width(G.areaName),Font.width(G.areaSub||''))+40;g.fillStyle='rgba(20,12,36,.72)';for(let i=0;i<w;i+=2){const q=1-Math.abs(i-w/2)/(w/2);g.globalAlpha=a*Math.min(1,q*2.4);g.fillRect(120-w/2+i,44,2,G.areaSub?31:20)}g.globalAlpha=a;Font.draw(g,G.areaName,120,49,UI.hi,{align:'c'});if(G.areaSub)Font.draw(g,G.areaSub,120,62,'#c8b8dc',{align:'c'});g.globalAlpha=1}
  if(G.title){const q=G.title;q.t--;const a=clamp(Math.min((150-q.t)/12,q.t/20),0,1);g.globalAlpha=a;g.fillStyle='rgba(20,12,36,.8)';g.fillRect(0,104,W,34);g.fillStyle=UI.gold;g.fillRect(0,103,W,1);g.fillRect(0,138,W,1);big(g,q.a,120,108,UI.hi);Font.draw(g,q.b,120,126,'#e4a8c0',{align:'c'});g.globalAlpha=1;if(q.t<=0)G.title=null}
- if(G.toast){const q=G.toast;q.t++;const a=clamp(Math.min(q.t/8,(q.n-q.t)/14),0,1);g.globalAlpha=a;const w=Font.width(q.s)+18;const ty=G.boss?100:120;panel(g,Math.round(120-w/2),ty,w,17,{studs:0});Font.draw(g,q.s,120,ty+5,UI.cream,{align:'c'});g.globalAlpha=1;if(q.t>q.n)G.toast=null}}
+ if(G.toast){const q=G.toast;q.t++;const a=clamp(Math.min(q.t/8,(q.n-q.t)/14),0,1);g.globalAlpha=a;const L=q.L||[q.s],w=Math.max(...L.map(l=>Font.width(l)))+18;const ty=(G.boss?100:120)-(L.length-1)*11;panel(g,Math.round(120-w/2),ty,w,17+(L.length-1)*11,{studs:0});L.forEach((l,i)=>Font.draw(g,l,120,ty+5+i*11,UI.cream,{align:'c'}));g.globalAlpha=1;if(q.t>q.n)G.toast=null}}
 // double-size lettering for titles
 const _big={};function big(g,s,x,y,col,al='c'){const k=s+col;if(!_big[k]){const w=Font.width(s)+3,c=mkCanvas(w,11);Font.draw(c.g,s,1,1,col,{sh:0});const p=mkCanvas(w*2,22);p.g.drawImage(tinted(c,'#1d1428'),2,2,w*2,22);p.g.drawImage(c,0,0,w*2,22);_big[k]=p}const c=_big[k];g.drawImage(c,Math.round(al==='c'?x-c.width/2:x),y)}
 // ---------- pause menu ----------
@@ -153,12 +153,12 @@ function floorPlan(g,M){const m=G.map,v=(S.vis&&S.vis[m.id])||{},cols=[],rows=[]
   const key='fp:'+m.id+':'+r.id+here;let c=FPC[key];if(!c||c.t<G.t-90){c=FPC[key]=mkCanvas(w,h);c.t=G.t;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(r.y/T+j)*m.w+r.x/T+i,t=m.ter[q];c.g.fillStyle=t===TR.VOID?'#231738':m.rail&&m.rail.has(q)?'#4c2c1c':t===TR.WALL?(here?'#a86c1c':'#5a3c86'):t===TR.PIT?'#1d1230':t===TR.WATER||t===TR.SHALLOW?'#4478cc':t===TR.LAVA?'#e8742c':t===TR.ICE?'#9cd8f4':here?'#fce088':'#a07cd0';c.g.fillRect(i,j,1,1)}}g.drawImage(c,x,y,w*k,h*k);
   if(r.def.boss)Font.draw(g,'!',x+w*k/2-1,y+h*k/2-3,'#dc4038',{ol:UI.ink})}
  const dot=(x,y,c,z=1)=>{x=fl(x);y=fl(y);g.fillStyle=UI.ink;g.fillRect(x-z-1,y-z-1,z*2+3,z*2+3);g.fillStyle=c;g.fillRect(x-z,y-z,z*2+1,z*2+1)};
- const on=new Set(RS.map(r=>r.id));for(const e of G.ents){if(e.dead||e.sunk||e.rid===undefined||!v[e.rid]||!on.has(e.rid))continue;const[x,y]=at(e.x,e.y-6);if(e instanceof Chest&&!e.opened&&!e.hidden)dot(x,y,'#e48c50');else if(e instanceof Door&&!e.open&&(e.k==='lock'||e.k==='boss'))dot(x,y,e.k==='boss'?'#dc4038':'#78aeea');else if(e instanceof Stairs)dot(x,y,'#ffffff',0)}
+ const on=new Set(RS.map(r=>r.id));for(const e of G.ents){if(e.dead||e.sunk||e.rid===undefined||!v[e.rid]||!on.has(e.rid))continue;const[x,y]=at(e.x,e.y-6);if(e instanceof Chest&&!e.opened&&!e.hidden)dot(x,y,'#e48c50');else if(e instanceof Door&&!e.open&&(e.k==='lock'||e.k==='boss'))dot(x,y,e.k==='boss'?'#dc4038':'#78aeea');else if(e instanceof Portal)dot(x,y,'#58d8cc');else if(e instanceof Stairs)dot(x,y,'#ffffff',0)}
  if(M.t%30<20&&(!FL||on.has(G.room&&G.room.id))){const[x,y]=at(P.x,P.y-4);dot(x,y,'#ffffff');dot(x,y,'#dc4038',0)}g.restore();
  {const arr=(x,y,dx,dy)=>{const n=M.t%40<20?1:0;for(let i=0;i<4;i++){const q=i*2+1;g.fillStyle=UI.ink;if(dx)g.fillRect(x+dx*(n-i)-1,y-i-1,3,q+2);else g.fillRect(x-i-1,y+dy*(n-i)-1,q+2,3)}for(let i=0;i<4;i++){const q=i*2+1;g.fillStyle=UI.hi;if(dx)g.fillRect(x+dx*(n-i),y-i,1,q);else g.fillRect(x-i,y+dy*(n-i),q,1)}};M.eL=ox<AX-1;M.eR=ox+a*15*k>AX+AW+1;if(M.eL)arr(AX+5,AY+AH/2,-1,0);if(M.eR)arr(AX+AW-6,AY+AH/2,1,0);if(oy<AY-1)arr(AX+AW/2,AY+5,0,-1);if(oy+b*10*k>AY+AH+1)arr(AX+AW/2,AY+AH-6,0,1)}
  if(FL)floorTabs(g,M,FL,v,here_);
  let y=28;for(const l of Font.wrap(m.name,74)){Font.draw(g,l,14,y,UI.hi);y+=11}y+=3;const K=S.keys[m.id]||0;g.drawImage(icon('key'),12,y-3);Font.draw(g,'x '+K,30,y+1,K?UI.cream:UI.dim);y+=15;if(S.bkeys[m.id]){g.drawImage(icon('bosskey'),12,y-3);Font.draw(g,'Great key',30,y+1,UI.cream)}
- const n=m.rooms.filter(r=>v[r.id]).length;y=91;for(const[c,t]of[['#dc4038','You'],['#e48c50','Chest'],['#78aeea','Locked'],['#ffffff','Stairs']]){dot(17,y+3,c);Font.draw(g,t,25,y,UI.dim);y+=11}Font.draw(g,n+' of '+m.rooms.length+' rooms',14,y+3,UI.cream)}
+ const n=m.rooms.filter(r=>v[r.id]).length;y=86;for(const[c,t]of[['#dc4038','You'],['#e48c50','Chest'],['#78aeea','Locked'],['#ffffff','Stairs'],['#58d8cc','Way back']]){dot(17,y+3,c);Font.draw(g,t,25,y,UI.dim);y+=10}Font.draw(g,n+' of '+m.rooms.length+' rooms',14,y+3,UI.cream)}
 const FPC={};
 // the area picked out on the valley map: where you are, until you point at another
 const mapCur=()=>REG[G.map.id]?G.map.id:S.ret&&REG[S.ret.map]?S.ret.map:null;
