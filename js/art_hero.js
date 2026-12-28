@@ -68,14 +68,15 @@ function limbN(p,x0,y0,x1,y1,w,edge,md,lt){const n=Math.max(1,Math.ceil(hyp(x1-x
 const HPOSE={idle:{},idle2:{breath:1},w1:{hy:1,l:1.1},w2:{hy:0,pass:1},w3:{hy:1,l:-1.1},w4:{hy:0,pass:2},
  atk0:{hx:-2,hy:1,arm:'back',l:-.5},atk:{hy:1,hx:1,arm:'fwd',l:.8},thrust0:{hx:-3,hy:2,arm:'back',l:-.8},thrust:{hy:3,hx:4,arm:'far',l:1.7},
  hold:{arm:'up'},holdw:{arm:'up',l:.8,hy:1},push:{hy:2,hx:2,arm:'fwd2',l:1},push2:{hy:2,hx:2,arm:'fwd2',l:-1},cast:{hy:1,hx:1,arm:'fwd2',l:.5},burst:{hy:-1,arm:'wide',l:0},
- jump:{hy:-2,arm:'wide',tuck:1},fall:{hy:-1,arm:'up2',tuck:1},hurt:{hy:2,hx:-3,arm:'wide',l:-.6},ride:{ride:1,arm:'rein'},crouch:{hy:4,hx:1,arm:'low',sq:1}};
+ jump:{hy:-2,arm:'wide',tuck:1},fall:{hy:-1,arm:'up2',tuck:1},hurt:{hy:2,hx:-3,arm:'wide',l:-.6},ride:{ride:1,arm:'rein'},seat:{seat:1,arm:'rein'},seatatk:{seat:1,hx:1,arm:'fwd'},crouch:{hy:4,hx:1,arm:'low',sq:1}};
 function hero(dir,pose,of=outf(),form){
  const O=OUTF[of]||{},p=new Pix(36,41),d=dir==='left'?'right':dir,K=O.k?Object.assign({},HK,O.k):HK,side=d==='right',back=d==='up',cx=HCX,Z=HPOSE[pose]||{};
  const hy=HBY-30+(Z.hy||0),hx=cx-11+(side?(Z.hx||0):0),lean=side?Math.round((Z.hx||0)*.5):0,ty=HBY-13+clamp(Z.hy||0,-1,2),l=Z.l||0,B0=HBY;
  const boot=(x,y)=>{if(side){p.rect(x,y-3,4,3,K.q);p.rect(x,y-3,3,1,K.R);p.rect(x+1,y-2,4,2,K.Q);p.rect(x,y-1,6,1,K.D)}else{p.rect(x,y-3,4,3,K.Q);p.rect(x,y-3,4,1,K.R);p.rect(x+3,y-2,1,2,K.q);p.rect(x,y-1,4,1,K.D)}};
  const leg=(x,y,dk)=>{const T0=HBY-7;p.rect(x-1,T0,5,Math.max(1,y-3-T0),K.D);p.rect(x,T0,3,Math.max(1,y-3-T0),dk?K.v:K.u);p.rect(x+2,T0,1,Math.max(1,y-3-T0),K.v);boot(x,y)};
  // legs
- if(Z.ride){if(side)leg(cx-1,B0-1);else{leg(cx-9,B0-3);leg(cx+6,B0-3,1)}}
+ if(Z.seat){/* the legs belong to the saddle: see art_ride.js */}
+ else if(Z.ride){if(side)leg(cx-1,B0-1);else{leg(cx-9,B0-3);leg(cx+6,B0-3,1)}}
  else if(Z.sq){boot(cx-6,B0);boot(cx+2,B0)}
  else if(side){const a=Math.round(l*4);if(Z.tuck){leg(cx+1,B0-2,1);leg(cx-5,B0-4)}else if(Z.pass){leg(cx-1,B0-(Z.pass===1?3:0),Z.pass===2);leg(cx-2,B0-(Z.pass===1?0:3),Z.pass===1)}else if(l){leg(cx-2-a,B0-(a>0?2:0),a>0);leg(cx-2+a,B0-(a<0?2:0),a<0)}else{leg(cx+0,B0,1);leg(cx-4,B0)}}
  else{let yl=0,yr=0;if(Z.pass===1)yl=3;if(Z.pass===2)yr=3;if(l>.3){yr=2;yl=-1}if(l<-.3){yl=2;yr=-1}if(Z.tuck){yl=3;yr=1}leg(cx-5,B0-yl);leg(cx+2,B0-yr,1)}

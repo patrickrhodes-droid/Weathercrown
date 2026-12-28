@@ -24,17 +24,15 @@ MOB.horse=(d,f)=>{const r=BIS,m=R('b08c58 dcc08c f8e8bc fffbe4'),RD=PAL.red,wh=P
   p.line(46,8+b,48,15+b,PAL.brown[0]);p.line(47,11+b,36,18+b,PAL.brown[0]);p.line(36,18+b,28,16+b,PAL.brown[0]);p.set(48,14+b,PAL.brass[3]);
   p.poly([[16,15+b],[31,15+b],[32,25+b],[15,25+b]],(x,y)=>y>23+b?PAL.brass[2]:RD[(x+y)%7===0?3:x<20?3:2]);p.ell(24,14.6+b,7,2.6,PAL.brown);p.rect(17,12+b,3,3,PAL.brown[2]);p.rect(29,12+b,2,3,PAL.brown[2]);p.rect(10,17+b,8,7,PAL.blue[1]);p.rect(10,17+b,8,3,PAL.blue[2]);p.rect(13,20+b,3,2,m[3]);
   leg(16,g[1],0,1);leg(36,g[3],0,0);p.outline(INK)});
- const up=d==='up',k=[0,2,0,-2][f];return pixUp(34,46,4,p=>{const cx=17,by=44;for(const s of[-1,1]){const l=s*k>0?2:0,x=cx+s*5;p.limb(x,31,x,by-6-l,3,2,r);p.rect(x-2,by-7-l,4,3,m[2]);p.rect(x-2,by-4-l,5,3,hoof);p.set(x-2,by-4-l,PAL.brown[2])}
+ const up=d==='up',hd=d==='downh',bd=d==='downb',k=[0,2,0,-2][f];return pixUp(34,46,4,p=>{const cx=17,by=44;if(!hd)for(const s of[-1,1]){const l=s*k>0?2:0,x=cx+s*5;p.limb(x,31,x,by-6-l,3,2,r);p.rect(x-2,by-7-l,4,3,m[2]);p.rect(x-2,by-4-l,5,3,hoof);p.set(x-2,by-4-l,PAL.brown[2])}
   if(up){p.limb(cx,20,cx,9,5,4,r);p.ell(cx,8,5.6,5,r);for(const s of[-1,1]){p.poly([[cx+s*2,5],[cx+s*5,-1],[cx+s*6,6]],r[s<0?4:3])}for(let i=0;i<7;i++)p.ell(cx+(i%2?1:-1),4+i*2.4,2.6,2.2,i%2?m[1]:m[2]);
    p.ell(cx,28,10.4,10,r);p.ell(cx-4,26,5,7,[r[2],r[3],r[4]],{});p.ell(cx+5,27,5,7,[r[1],r[2],r[2]]);p.poly([[cx-11,19],[cx+11,19],[cx+12,25],[cx-12,25]],(x,y)=>y>23?PAL.brass[2]:RD[x<cx-4?3:x>cx+6?1:2]);p.ell(cx,18.6,7,3,PAL.brown);
    for(let i=0;i<15;i++){const y=23+i,w=2.2+Math.sin(i*.22)*1.9;p.ell(cx+Math.sin(i*.4+k)*1.1,y,w,1.6,i%4===1?m[1]:m[2]);p.set(cx-1,y,m[3])}}
-  else{p.ell(cx,28,10,10,r);p.ell(cx-3,30,5.4,6.4,[r[2],r[3],r[4]]);p.poly([[cx-11,18],[cx+11,18],[cx+12,24],[cx-12,24]],(x,y)=>y>22?PAL.brass[2]:RD[x<cx-4?3:x>cx+6?1:2]);
-   for(let i=0;i<4;i++)for(const s of[-1,1])p.ell(cx+s*7.6,8+i*3,2.4,2.6,i%2?m[0]:m[1]);
+  else{if(!hd){p.ell(cx,28,10,10,r);p.ell(cx-3,30,5.4,6.4,[r[2],r[3],r[4]]);p.poly([[cx-11,18],[cx+11,18],[cx+12,24],[cx-12,24]],(x,y)=>y>22?PAL.brass[2]:RD[x<cx-4?3:x>cx+6?1:2])}
+   if(!bd){for(let i=0;i<4;i++)for(const s of[-1,1])p.ell(cx+s*7.6,8+i*3,2.4,2.6,i%2?m[0]:m[1]);
    // face on: broad between the eyes, narrower down the nose, and then a soft square muzzle
    p.poly([[cx-6,5],[cx+6,5],[cx+7,12],[cx+4.6,20],[cx-4.6,20],[cx-7,12]],(x,y)=>r[x<cx-3?4:x<cx+3?3:2]);p.ell(cx,6.6,6.4,4.4,[r[2],r[3],r[4],r[4]]);p.ell(cx,21.4,6,4.6,[m[0],m[1],m[1],m[2]]);for(const s of[-1,1]){p.poly([[cx+s*3,5],[cx+s*6,-2],[cx+s*8,5]],r[s<0?4:3]);p.line(cx+s*6,0,cx+s*6,4,PAL.pink[1]);const ex=cx+(s<0?-6:4);p.rect(ex,10,2,4,INK);p.set(ex+(s<0?0:1),10,wh[3]);p.rect(ex,9,2,1,r[1]);p.rect(cx+(s<0?-4:3),20,2,2,PAL.brown[0])}p.line(cx-2,24,cx+2,24,PAL.brown[0]);
-   p.poly([[cx-1,8],[cx+2,8],[cx+2.6,17],[cx-1.6,17]],m[3]);p.ell(cx-1,4.4,3,3,m[2]);p.ell(cx+2,3.6,3,2.6,m[2]);p.poly([[cx-3,5],[cx+3,5],[cx+1,11],[cx-1,10]],m[2]);p.set(cx-1,4,m[3]);p.line(cx-6,17,cx+6,17,PAL.brown[0]);p.set(cx-6,17,PAL.brass[3]);p.set(cx+6,17,PAL.brass[3]);}p.outline(INK)})};
-// how far in from the middle the rider sits, and how much of the front view goes over him
-const RIDE={dx:2,over:29,side:57,up:59,down:69};
+   p.poly([[cx-1,8],[cx+2,8],[cx+2.6,17],[cx-1.6,17]],m[3]);p.ell(cx-1,4.4,3,3,m[2]);p.ell(cx+2,3.6,3,2.6,m[2]);p.poly([[cx-3,5],[cx+3,5],[cx+1,11],[cx-1,10]],m[2]);p.set(cx-1,4,m[3]);p.line(cx-6,17,cx+6,17,PAL.brown[0]);p.set(cx-6,17,PAL.brass[3]);p.set(cx+6,17,PAL.brass[3])}}p.outline(INK)})};
 const WOOL=R('8890b8 b8c0d8 dce0f0 f8f8ff ffffff');
 MOB.sheep=f=>pix(32,26,p=>{const by=25,k=R('2c2438 54486c 80749c a89cbc');for(const[x,l]of[[10,f],[14,1-f],[21,f],[24,1-f]]){p.rect(x,by-6-l,3,5,k[1]);p.rect(x,by-2-l,3,2,INK)}for(const[x,y,q]of[[8,14,5],[23,14,5],[12,9,5.4],[19,9,5.6],[10,16,4.6],[16,17,5.6],[21,17,4.8],[16,12,7]])p.ell(x,y,q,q*.92,WOOL);for(let i=0;i<14;i++){const x=7+hash2(i,1,5)*18,y=7+hash2(i,2,5)*12;p.set(x,y,WOOL[1]);p.set(x+1,y+1,WOOL[2])}p.ell(3.6,13,2.4,2.2,WOOL);
  p.ell(26,12,4.8,5.4,k);p.ell(27.4,15,3.4,2.8,[k[1],k[2],k[3]]);p.ell(24.6,7,4,2.8,WOOL);p.ell(27.6,7,2.6,2,WOOL);p.poly([[21,10],[17.6,12.6],[21.6,13]],k[2]);p.set(20,12,PAL.pink[1]);p.rect(27,10,2,3,PAL.mustard[3]);p.rect(28,10,1,3,INK);p.set(29,15,INK);p.set(28,17,INK);p.outline(INK)});

@@ -29,7 +29,7 @@ drawTitleScene=function(g){const t=G.t;G.tz=(G.tz||0)+(G.tzT!==t?1:0);G.tzT=t;co
  g.k_=1;sc_(g,Z[a],a,t,u);if(k){g.globalAlpha=g.k_=k;sc_(g,Z[b],b,t,u-PER);g.globalAlpha=g.k_=1}
  for(let i=0;i<7;i++){const w=W+120,raw=i*57-t*.7,x=((raw%w)+w)%w-60,lap=fl(raw/w);const nx=k&&hash2(i,3)<k*1.15,z=Z[nx?b:a];spr(g,z.tr(((i+lap*3)%8+8)%8),x,132+(i%2)*3)}
  loop(g,make(a,'near'),t*1.5,104);if(k){g.globalAlpha=k;loop(g,make(b,'near'),t*1.5,104);g.globalAlpha=1}
- const f=1+fl(t/6)%3,by=139+(f===2?1:0);shadow(g,92,140,30);{const s0=S,d=S||lastSave();if(d&&!S)try{S=Object.assign(newSave(),d)}catch(e){}try{spr(g,horseSpr('right',f),92,by+1);const q=P.look.get('right','ride');g.drawImage(q,0,0,36,37,71,by-52,36,37)}finally{S=s0}}for(let i=0;i<3;i++){g.fillStyle='#e4a832';g.fillRect(76-i*4,by-29+fl(Math.sin(t*.2+i)*2),5,3)}spr(g,mob('vane',fl(t/8)%2),130+Math.sin(t*.03)*10,by-34+Math.sin(t*.07)*5);
+ const f=1+fl(t/6)%3,by=139+(f===2?1:0);shadow(g,92,140,30);{const s0=S,d=S||lastSave();if(d&&!S)try{S=Object.assign(newSave(),d)}catch(e){}try{mounted(g,92,by,'right',f,'seat')}finally{S=s0}}for(let i=0;i<3;i++){g.fillStyle='#e4a832';g.fillRect(77-i*4,by-39+fl(Math.sin(t*.2+i)*2),5,3)}spr(g,mob('vane',fl(t/8)%2),130+Math.sin(t*.03)*10,by-34+Math.sin(t*.07)*5);
  if(t%5===0)part({x:78,y:141,vx:-1.6,vy:-.4,g:.03,life:18,c:css(GP[Z[a].g[0]].p[2]),s:2});for(const p of G.parts){p.t++;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;g.fillStyle=p.c;g.fillRect(p.x|0,p.y|0,p.s,p.s)}G.parts=G.parts.filter(p=>p.t<p.life);
  g.globalAlpha=1-k;wx_(g,Z[a],t);if(k){g.globalAlpha=k;wx_(g,Z[b],t)}g.globalAlpha=1};
 }
