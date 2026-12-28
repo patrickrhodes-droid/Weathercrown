@@ -1,0 +1,114 @@
+// ---------- dressing the valley: landmarks, clutter and flat ground details, laid over the finished maps ----------
+// Nothing here may ever close a path: small things need clear ground all the way round, and big ones are checked by the reach test.
+const DLOG=[],FOES=new Set(['gloop','thistle','bat','spitter','burrow','raider','boar','crow','wolf','beetle','shroom','rattler','guard','archer','lancer','imp','wisp','shade','jelly','crab','puffer','golem','drone']);
+PROP.dec=n=>DEC[n]();const decS=n=>prop('dec',n);
+class Dresser{
+ constructor(m,id){this.m=m;this.id=id;this.n=0;this.taken=new Set();for(const s of m.spawns)if(!FOES.has(s.t))this.taken.add(s.ty*m.w+s.tx)}
+ k(x,y){return x<0||y<0||x>=this.m.w||y>=this.m.h?-1:y*this.m.w+x}
+ // bare, level, walkable and with nobody standing on it
+ free(x,y,h){const m=this.m,k=this.k(x,y);return k>=0&&!m.sol[k]&&!m.face[k]&&(m.obj[k]===0||m.obj[k]===OB.TALL)&&!this.taken.has(k)&&![TR.WATER,TR.SHALLOW,TR.PIT,TR.LAVA,TR.STAIR,TR.BRIDGE,TR.BRIDGEV,TR.VOID].includes(m.ter[k])&&(h===undefined||m.hgt[k]===h)}
+ // a landmark, put exactly here
+ big(n,x,y,a={}){const m=this.m,bn=bigName(m,n,a),B=BIGP[bn]||{w:1,h:1},X=x-((B.w-(B.ow||B.w))>>1);
+  for(let j=0;j<B.h;j++)for(let i=0;i<B.w;i++){if(B.arch&&i&&i<B.w-1||B.gap&&B.gap(i,j))continue;const k=this.k(X+i,y-j);if(k<0)continue;m.obj[k]=0;if(this.taken.has(k)&&!B.free)DLOG.push(this.id+' '+n+' covers something at '+(X+i)+','+(y-j))}
+  if(!B.free)for(let i=m.spawns.length-1;i>=0;i--){const s=m.spawns[i];if(FOES.has(s.t)&&s.tx>=X-1&&s.tx<=X+B.w&&s.ty>=y-B.h&&s.ty<=y+1)m.spawns.splice(i,1)}
+  placeProp(m,n,x,y,a);if(!B.free&&!B.arch)for(let j=1;j<4;j++)for(let i=0;i<B.w;i++)this.taken.add(this.k(X+i,y+j));if(a.look&&!a.lx)this.fell(X,y+.5,B.w,2.6);if(a.look)this.look(a.lx??X+(B.w-1)/2,a.ly??y,a.look,a.lx?14:B.w*8,a.got);return m.props[m.props.length-1]}
+ // something small: only where there is plenty of room
+ bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h))return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
+  for(let i=q.spawns.length-1;i>=0;i--){const s=q.spawns[i];if(FOES.has(s.t)&&s.tx>=x&&s.tx<x+B.w&&s.ty>y-B.h&&s.ty<=y)q.spawns.splice(i,1)}
+  for(let j=0;j<B.h;j++)for(let i=0;i<B.w;i++)q.obj[this.k(x+i,y-j)]=0;placeProp(q,n,x,y,a);this.n++;return true}
+ bits(L){for(const[n,x,y,a]of L)if(!this.bit(n,x,y,a||{}))DLOG.push(this.id+' no room for '+n+' at '+x+','+y)}
+ // scatter a handful through a box
+ sow(names,n,box,seed=1,gap=5){const[x0,y0,w,h]=box,put=[];for(let i=0;put.length<n&&i<n*40;i++){const x=x0+fl(hash2(i,seed,this.id.length)*w),y=y0+fl(hash2(i,seed+50,this.id.length)*h);if(put.some(q=>hyp(q[0]-x,q[1]-y)<gap))continue;if(this.bit(names[fl(hash2(i,seed+90)*names.length)],x,y))put.push([x,y])}return put.length}
+ look(x,y,txt,iw,got){this.m.spawns.push({t:'gaze',x:x*T+8,y:y*T+17,tx:Math.round(x),ty:y+1,txt,iw,got});for(let i=-2;i<3;i++)this.taken.add(this.k(Math.round(x)+i,y+1))}
+ mv(t,x0,y0,x1,y1){const s=this.m.spawns.find(s=>s.t===t&&s.tx===x0&&s.ty===y0);if(!s){DLOG.push(this.id+' nothing to move at '+x0+','+y0);return}this.taken.delete(this.k(x0,y0));s.tx=x1;s.ty=y1;s.x=x1*T+8;s.y=y1*T+15;this.taken.add(this.k(x1,y1))}
+ npc(id,x,y,o={}){this.m.spawns.push(Object.assign({t:'npc',id,x:x*T+8,y:y*T+15,tx:x,ty:y},o));this.taken.add(this.k(x,y));this.m.obj[this.k(x,y)]=0}
+ drop(n,x,y){const m=this.m;for(let i=m.props.length-1;i>=0;i--){const p=m.props[i];if(p.n===n&&Math.abs(p.x/T-x)<1.6&&Math.abs(p.y/T-1-y)<1.6){m.props.splice(i,1);for(let b=0;b<(p.fh||1);b++)for(let a=0;a<(p.fw||1);a++){const k=this.k(Math.round(p.x/T-(p.fw||1)/2)+a,Math.round(p.y/T)-1-b);if(k>=0)m.sol[k]=0}return}}DLOG.push(this.id+' no '+n+' to take away at '+x+','+y)}
+ fell(x0,y0,w,h){const m=this.m;for(let i=m.props.length-1;i>=0;i--){const p=m.props[i];if(p.tree&&p.x/T>=x0&&p.x/T<=x0+w&&p.y/T-1>=y0&&p.y/T-1<=y0+h){m.props.splice(i,1);const X=Math.round(p.x/T)-1,Y=Math.round(p.y/T)-1;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=this.k(X+a,Y-b);if(k>=0)m.sol[k]=0}}}}
+ lay(n,x,y){this.m.decals.push([n,Math.round(x*T),Math.round(y*T)])}}
+// what grows, falls and washes up on each kind of ground
+const LITTER={meadow:['tuft0','tuft1','tuft2','daisy','daisy','butter','mixfl','clover','clover','pebs','toads','pinks','twig','poppy'],town:['tuft0','tuft1','daisy','tulips','tulips','pinks','clover','petals','butter'],forest:['fern','ferns','fern','ftuft0','ftuft1','ftuft2','toads','browncap','glowcap','twig','pebs','clover','blueb','mossc','stones'],autumn:['leafpile','leaves','leaves','leaves','atuft0','atuft1','atuft2','acorns','conkers','browncap','stub','twig','poppy','pebs'],swamp:['stuft0','stuft1','stuft2','reeds','skunk','mudpud','purpcap','glowcap','bones','fern','twig','ftuft1'],grave:['gtuft0','gtuft1','gtuft2','ghostf','ghostf','skull','bones','cob','candles','crack','pebs','purpcap'],coast:['tuft0','tuft1','tuft2','daisy','lav','lav','pebs','butter','clover','stones'],sky:['skyfl','skyfl','puff','puff','stard','snowdrop'],moor:['lav','lav','lav','gtuft1','ftuft0','stones','crack','twig','gtuft0','ghostf'],gold:['atuft0','atuft1','stub','butter','butter','poppy','pebs','twig','stones','leaves'],volcano:['obsid','cinder','crack'],snow:['snowdrop'],desert:['crock']};
+const BYTER={[TR.SAND]:{coast:['shells','shells','star','weed','drift','crabh','pebs','rope'],'':['rip','rip','rip','rip','crock','cactb','scor','bones','skull','pebs']},[TR.SNOW]:{'':['driftS','driftS','snowb','ftwig','icech','snowdrop','snowdrop','prints','paws','pebs']},[TR.ASH]:{'':['ember','ember','ember','cinder','cinder','obsid','bones','crack','pebs']},[TR.COBBLE]:{'':['mossc','mossc','drain','straw','petals','puddle']},[TR.PATH]:{desert:['pebs','pebs','ruts','skull'],snow:['pebs','prints','ruts','snowb'],grave:['pebs','crack','bones','gtuft0'],volcano:['pebs','cinder','crack'],sky:['petals','stard'],autumn:['leaves','leaves','pebs','ruts','puddle'],swamp:['mudpud','pebs','mossc','puddle'],forest:['fern','leaves','pebs','puddle','mossc'],'':['pebs','pebs','ruts','puddle','daisy','mossc']},[TR.WATER]:{coast:['foam','foam','fishs','kelp','kelp'],swamp:['lily','lily','lily2','lily2','fishs'],'':['lily','lily2','lily2','fishs','fishs']},[TR.MUD]:{'':['mudpud','mudpud','stuft1','bones','skunk']},[TR.ICE]:{'':['crack']}};
+const HOWMANY={[TR.GRASS]:.24,[TR.SAND]:.12,[TR.SNOW]:.15,[TR.ASH]:.17,[TR.COBBLE]:.045,[TR.PATH]:.07,[TR.WATER]:.05,[TR.MUD]:.2,[TR.ICE]:.02};
+function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const k=y*m.w+x,t=m.ter[k];if(!HOWMANY[t]||m.face[k]||m.sol[k]||m.obj[k]>1||skip.has(k))continue;const clump=vnoise(x/5,y/5,m.seed+9),h=hash2(x,y,m.seed+70);if(h>HOWMANY[t]*(.35+clump*1.5))continue;
+  // the shapes are wider than a tile, so what is next door matters
+  const same=(a,b)=>{const q=D.k(x+a,y+b);return q>=0&&m.ter[q]===t&&!m.face[q]&&m.hgt[q]===m.hgt[k]&&m.sol[q]!==1};if(!same(1,0)||!same(-1,0)||!same(0,-1))continue;if(t===TR.WATER&&!same(0,1))continue;
+  let pal=m.pal;if(m.palAt){const p=m.palAt(x,y);pal=p===GP.moor?'moor':p===GP.gold?'gold':'meadow'}const B=BYTER[t],L=B?B[pal]||B['']:LITTER[pal]||LITTER.meadow;let n=L[fl(hash2(x,y,m.seed+71)*L.length)];
+  // flowers grow with their own kind
+  if(!B&&clump>.6&&hash2(x,y,5)<.6){const fl2=L.filter(q=>['daisy','poppy','blueb','butter','pinks','mixfl','lav','ghostf','skyfl','tulips'].includes(q));if(fl2.length)n=fl2[fl(vnoise(x/9,y/9,m.seed+33)*fl2.length*.999)]}
+  m.decals.push([n,x*T+8+fl(hash2(x,y,72)*8-4),y*T+8+fl(hash2(x,y,73)*8-4)]);skip.add(k+1);skip.add(k+m.w)}}
+function binDecals(m){m.dbin=new Map();m.decals.forEach((d,i)=>{const s=decS(d[0]),x0=d[1]-(s.width>>1),y0=d[2]-(s.height>>1);for(let j=fl(y0/CH);j<=fl((y0+s.height)/CH);j++)for(let i2=fl(x0/CH);i2<=fl((x0+s.width)/CH);i2++){const k=j*4096+i2;let b=m.dbin.get(k);if(!b)m.dbin.set(k,b=[]);b.push([s,x0,y0])}})}
+function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y]of b)c.g.drawImage(s,x-i*CH,y-j*CH)}
+// look at a thing: a few words, and something for your trouble the first time
+class Gaze extends Obj{constructor(s){super(s);this.flat=1;this.verb='Look';this.iw=s.iw||14;this.ih=14;this.key='gz:'+G.map.id+':'+s.tx+','+s.ty}interact(){const me=this,s=this.s;Snd.fx('open');run(function*(){const t=typeof s.txt==='function'?s.txt():s.txt;yield*talk(null,Array.isArray(t)?t:[t]);if(s.got&&!F(me.key)){setF(me.key);later(1,()=>getItem(s.got))}})}draw(){}}
+SPAWN.gaze=s=>new Gaze(s);
+const m0=(D,t,x,y,o)=>{D.m.spawns.push(Object.assign({t,x:x*T+8,y:y*T+15,tx:x,ty:y},o||{}));D.taken.add(D.k(x,y));D.m.obj[D.k(x,y)]=0};
+const DRESS={
+rimefell(D){
+ D.big('longship',57,28,{look:['A longship, frozen fast. *Forty years* in the ice, and somebody still polishes the shields.','There is a loaf under one of the oars. You could not eat it, but you could build with it. There was *change* under it, too.'],got:'coin50'});
+ D.big('hrim',51,12,{look:()=>healed(2)?['The hill is smiling. *Was* it smiling before?','Something rolls out of his beard and lands at your feet.']:['It is a very round hill. It is snoring.','Something rolls out of the beard and lands at your feet.'],got:'crumb'});
+ D.big('icefall',22,6);D.big('house',56,38,{to:'int_furs',w:7});
+ D.lay('runering',56.6,43.4);D.bits([['rune',51,43],['rune',62,42],['rune',53,47],['rune',59,47],['totem',35,14],['totem',43,14],['rack',68,33],['snowman',63,40],['snowman',79,37],['logs',70,38]]);
+ D.sow(['icecrys','icecrys','rune','totem','logs'],9,[8,8,22,12],1,4);D.sow(['icecrys','rune','snowman'],8,[42,8,40,24],2,6);D.sow(['icecrys','logs','snowman'],8,[8,34,34,20],3,5);D.sow(['icecrys','rune'],8,[44,32,36,24],4,5)},
+cindertor(D){
+ D.big('house',56,30,{to:'int_armour',w:5});D.big('digger',22,30,{look:["*Old Marjorie.* She dug the whole east shaft by herself, then sat down and would not get up again.",'You check the glovebox. *Somebody* has to.'],got:'coin50'});
+ D.big('lavafall',55,6);D.big('crane',22,14);D.big('crane',36,53);D.bits([['barrow1',12,14],['barrow1',34,28],['crys',38,28],['crys',72,30],['crys',30,52],['barrow1',62,33]]);
+ D.sow(['crys','barrow1','crys'],12,[6,6,78,10],1,6);D.sow(['crys','barrow1'],12,[8,22,74,16],2,6);D.sow(['crys','crys','barrow1'],12,[8,44,74,12],3,6)},
+cloudtops(D){
+ D.mv('postbox',38,9,39,14);D.big('skybow',13,22);D.big('skybow',47,23);D.big('cherry',43,7);D.big('cherry',22,7);
+ D.bits([['col',31,13],['col',40,12],['colb',31,17],['col',8,17],['colb',15,17]]);
+ D.sow(['col','colb','whirl','flowerbed'],5,[4,16,16,10],1,4);D.sow(['col','colb','whirl'],6,[38,22,16,12],2,4);D.sow(['col','colb','whirl','flowerbed'],10,[58,4,26,34],3,4);D.sow(['col','colb','whirl'],8,[8,28,52,18],4,4)},
+whisperwood(D){
+ D.big('guardian',59,30,{look:()=>F('shard0')?["The old stone knight has his eyes shut. If you listen, he is *humming*."]:["A knight, made of the same rock as the hill. The moss has got him to the elbows.","One of his eyes just moved. *Probably* a beetle."],got:'coin50'});
+ D.big('biglog',49,53,{look:['Somebody lives in this log. There is a very small doormat. It says *GO AWAY*.','There is a coin on it. For the milkman, you suppose. ...You are a sort of milkman.'],got:'coin20'});
+ D.big('shrine',40,31,{look:["A wayside bell for lost travellers. Ring it, and you are not lost, because now *somebody* knows where you are.","You feel a good deal better."],got:'heal'});
+ D.big('house',54,19,{to:'int_fenn',w:5});D.big('biglog',8,13);
+ D.sow(['mush','mush2','mush','lantree','logs'],16,[4,4,36,26],1,5);D.sow(['mush','mush2','rune','lantree'],14,[48,4,38,30],2,5);D.sow(['mush','mush2','logs','lantree'],16,[4,32,80,24],3,5)},
+highmarket(D){
+ D.lay('plaza',45,23.4);D.big('fountain',41,24,{look:['Four stone winds hold the crown up. They take it in turns to look tired.','You fish out a coin somebody else wished on. It did not say *what* they wished for.'],got:'coin20'});
+ D.mv('leaves',66,12,71,15);D.big('museum',62,13,{to:'int_museum'});D.drop('statue',64,18);D.big('queenstat',63,18,{look:["*QUEEN AUDEN THE FIRST.* She climbed the mountain, argued with the weather for nine days, and came down with a crown.",'The weather is said to have *enjoyed* it.']});
+ D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',19,10);D.big('cherry',25,12);D.bits([['topiary',18,14],['topiary',23,14],['bench',20,13],['flowerbed',25,14]]);
+ for(const[x,y]of[[40,17],[49,17],[40,21],[49,21],[33,29],[56,29]])D.bit('lampp',x,y,{road:1});
+ for(const[x,y]of[[36,17],[51,17],[36,14],[51,14]])D.bit('flowerbed',x,y,{road:1});for(const[x,y]of[[39,15],[50,15]])D.bit('topiary',x,y,{road:1});
+ for(const[x,y]of[[29,49],[37,49],[45,49],[53,49],[41,31],[41,37],[41,20]])D.big('bunting',x,y);
+ D.bits([['bench',33,47],['bench',42,47],['flowerbed',29,47],['applecart',34,51]]);D.sow(['bench','flowerbed','topiary'],9,[14,8,64,48],1,6);D.sow(['bench','flowerbed','topiary','barrow1'],8,[14,30,64,24],7,6)},
+amberdowns(D){
+ D.big('strawking',28,21,{look:["The *Straw King*. He is put up every harvest and burned every winter, and every spring he is *back*.","His pockets are full of offerings. One for the road?"],got:'coin50'});
+ D.big('bigoak',23,11,{c:'autumn'});D.big('applecart',7,31);D.big('applecart',61,28);D.big('wagon',44,21);
+ D.bits([['hayrick',60,14],['hayrick',81,9],['hayrick',44,18],['scare',35,40],['scare',44,36],['hive',30,8],['hive',28,10],['wash',14,35],['hay',63,30],['hay',47,28]]);
+ D.sow(['hay','hayrick','logs','hay'],10,[6,14,40,14],1,6);D.sow(['hay','hayrick','logs','barrow1'],12,[44,10,40,44],2,7);D.sow(['hay','logs','hayrick'],10,[8,40,40,16],3,6)},
+mirefen(D){
+ D.big('frogidol',8,27,{look:["*THE GRANDMOTHER OF ALL FROGS.* The candles are fresh. Nobody has ever been seen lighting them.","Something in her mouth is winking at you. You put your hand in. This is a *normal* thing to do."],got:'coin50'});
+ D.big('leantower',69,16,{look:['A watchtower, on its way down. It has been on its way down since before the *Queen* was born.','The bottom step is loose.'],got:'coin20'});D.big('biglog',55,55);D.big('biglog',24,23);
+ D.bits([['net',36,31],['lantree',62,12],['lantree',56,31],['lantree',26,31],['mush2',16,35],['mush',5,41]]);
+ D.sow(['mush','mush2','lantree','mush'],11,[6,4,24,40],1,5);D.sow(['mush2','lantree','mush','mush'],13,[56,4,28,50],2,5);D.sow(['mush','lantree','mush2'],12,[20,28,38,28],3,5)},
+larkhill(D){
+ D.big('house',48,16,{to:'int_home',w:5,need:'home',why:'It is locked. *FOR SALE*, says the sign. Ask Aunt Maud, next door.'});m0(D,'forsale',46,18);D.big('cherry',49,42,{look:['A swing, on a cherry tree. The rope is worn exactly where *your* hands go.','There is a coin in the grass that fell out of your pocket when you were *seven*.'],got:'coin20'});
+ D.bits([['bench',47,20],['bench',63,27],['flowerbed',54,20],['signpost3',41,31],['wash',68,14],['hive',28,10],['hive',30,20],['scare',20,9],['hay',21,34],['logs',10,34],['wagon',25,20],['hayrick',26,14],['lampp',41,19],['lampp',47,30],['flowerbed',53,22]]);
+ D.sow(['flowerbed','bench','logs','hay'],12,[8,14,72,12],1,7);D.sow(['hay','logs','flowerbed','hive'],10,[8,40,38,16],2,6);D.sow(['bench','flowerbed','logs'],8,[46,30,34,26],3,6)},
+sunscar(D){
+ D.big('colossus',12,14,{look:["An enormous face, up to its chin in sand. One eye is shut. He looks as though he is *listening*.","A small brass plate: *I TOLD YOU IT WOULD BE HOT.*"],got:'coin50'});
+ D.big('tent',61,37,{to:'int_silk',c:'teal'});D.lay('sundial',72,43);D.bits([['col',66,42],['colb',78,42],['col',68,46],['camel',74,38],['rugs',66,35],['jars',69,38],['jars',63,40]]);
+ D.sow(['col','colb','jars'],6,[4,6,40,16],1,9);D.sow(['col','colb','jars','rugs'],6,[32,24,30,24],2,8);D.sow(['col','jars','camel'],7,[52,10,34,40],3,8)},
+barrow(D){
+ D.big('chapel',4,43,{look:["*St. Crumb's.* The roof left in a storm. The congregation, being mostly buried here, did not mind.","Somebody still puts a coin in the plate."],got:'coin50'});D.big('house',44,37,{to:'int_mort',w:5});D.big('hearse',49,39);
+ D.big('angel',41,25,{look:["*TO THE UNDELIVERED.* A stone angel, holding a letter to her chest. She looks very sorry about it."]});D.big('angel',18,13);
+ D.bits([['lantree',30,28],['lantree',22,15],['lampp',22,12],['lampp',28,20]]);D.sow(['lantree','mush','col','colb'],12,[4,4,40,24],1,6);D.sow(['lantree','colb','mush'],12,[46,10,38,34],2,6);D.sow(['colb','lantree','mush'],9,[4,34,60,20],3,6)},
+gullhaven(D){
+ D.big('tallship',18,45,{lx:34,ly:37,look:['The *Second Class*, flagship of the royal post. She has *never* been late. She has also never left.'],got:'coin50'});D.big('crane',45,37);D.big('whalearch',39,8);
+ D.bits([['net',12,25],['net',36,25],['anch',22,25],['stallfish',50,24],['bench',48,19],['net',52,27],['anch',70,26],['lampp',38,14],['lampp',47,19],['lampp',22,14],['lampp',63,14]]);
+ D.sow(['net','logs','logs'],6,[4,20,76,9],1,8);D.sow(['bench','flowerbed','logs'],9,[8,10,74,12],2,6);D.sow(['net','logs'],2,[4,36,14,10],3,4)},
+gannet(D){
+ D.big('wreck',33,38,{lx:32,ly:36,look:["The *Third Class*. She was late *once*.",'A few coins are still wedged between the boards.'],got:'coin50'});D.big('stonehand',73,9,{look:['A stone hand, waving at the sea. Or *stopping* it. A gull has moved in.']});
+ D.bits([['net',22,33],['anch',57,34],['net',66,33],['lampp',52,16],['bench',58,20],['gossip0',30,21],['gossip1',27,20],['gossip2',33,23]]);
+ D.sow(['anch','net','logs'],7,[12,30,60,8],1,7);D.sow(['bench','logs','col','colb'],10,[4,4,84,24],2,8)},
+longacre(D){
+ const m=D.m,l=m.def.links.find(q=>q.to==='highmarket'),c=(l.a+l.b)>>1;D.fell(c-34,0,68,13);
+ D.big('gatehouse',c-9,10);for(let i=0;i<6;i++){D.big(i%3===2?'ttower':'twall',c-14-i*4,10);D.big(i%3===2?'ttower':'twall',c+11+i*4,10)}D.lay('plaza',c+.5,16);
+ for(const[x,y]of[[c-5,14],[c+7,14],[c-5,20],[c+7,20]])D.bit('lampp',x,y,{road:1});for(const[x,y]of[[c-9,15],[c+9,15],[c-9,19],[c+9,19]])D.bit('flowerbed',x,y,{road:1});for(const[x,y]of[[c-6,17],[c+8,17]])D.bit('topiary',x,y,{road:1});
+ D.big('aqueduct',319,62);D.big('stonehand',394,72,{look:["A stone hand, palm up, as big as a barn. There are *eggs* in it.","You leave the eggs. You take the *rent*."],got:'coin50'});
+ D.big('leantower',22,58,{look:['An old signal tower, still trying to point at something.'],got:'coin20'});D.big('strawking',300,56);D.big('guardian',30,84);D.big('biglog',140,70);D.big('hearse',56,72);
+ const g=(q,x,y,t)=>{D.big('gossip'+q,x,y,{look:t})};g(0,158,66,["*\"Have you heard?\"* says the first stone. It says nothing else. It is a stone."]);g(1,161,68,["*\"No,\"* says the second stone."]);g(2,164,66,["*\"GO ON!\"* says the third stone.","You wait. That seems to be the whole conversation. It has been going on for nine thousand years."]);
+ D.sow(['hay','hayrick','logs','bench','flowerbed','hive'],38,[214,8,96,100],1,9);D.sow(['rune','col','colb','lantree','gossip1','logs'],44,[8,8,118,100],2,9);D.sow(['hay','hayrick','logs','hive','bench','applecart','scare'],54,[300,8,130,100],3,10);D.sow(['wagon'],3,[300,20,120,80],8,30);D.sow(['bench','logs','hay','flowerbed','hive'],36,[130,8,84,100],4,9)}};
+// nobody should be mugged for opening their post
+function calmPost(m){const B=m.spawns.filter(s=>s.t==='postbox');if(B.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||B.every(b=>hyp(b.tx-s.tx,(b.ty-s.ty)*1.15)>8.5))}
+function dressUp(m,id){m.decals=[];if(m.theme)return;const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);litter(m,D);binDecals(m)}

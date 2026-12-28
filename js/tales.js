@@ -2,7 +2,7 @@
 // ---------- somebody else's bad day: one small story down each of the first three dungeons ----------
 // The Hollowroot: a truffler who has lost his pig. Cinderdeep: a miner nobody told to go home.
 // Rimehold: a kennel book with its pages all over the place, and the wolf it is about.
-const spend=n=>{S.coins=Math.min(999,S.coins+n);Snd.fx('coin');toast('+'+n+' shillings')};
+const spend=n=>{S.coins=Math.min(9999,S.coins+n);Snd.fx('coin');toast('+'+n+' shillings')};
 const tl=k=>F('tl_'+k);
 // a person (or a pig) who only turns up once it is safe, and moves on when they have been seen further along
 class Tale extends Npc{constructor(s){super(s);this.off=this.hidden=!this.here;this.solid=1}get here(){return evalIf(this.s.when||[])&&!(this.s.till&&evalIf(this.s.till))}

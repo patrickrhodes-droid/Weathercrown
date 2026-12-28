@@ -69,8 +69,8 @@ const HPOSE={idle:{},idle2:{breath:1},w1:{hy:1,l:1.1},w2:{hy:0,pass:1},w3:{hy:1,
  atk0:{hx:-2,hy:1,arm:'back',l:-.5},atk:{hy:1,hx:1,arm:'fwd',l:.8},thrust0:{hx:-3,hy:2,arm:'back',l:-.8},thrust:{hy:3,hx:4,arm:'far',l:1.7},
  hold:{arm:'up'},holdw:{arm:'up',l:.8,hy:1},push:{hy:2,hx:2,arm:'fwd2',l:1},push2:{hy:2,hx:2,arm:'fwd2',l:-1},cast:{hy:1,hx:1,arm:'fwd2',l:.5},burst:{hy:-1,arm:'wide',l:0},
  jump:{hy:-2,arm:'wide',tuck:1},fall:{hy:-1,arm:'up2',tuck:1},hurt:{hy:2,hx:-3,arm:'wide',l:-.6},ride:{ride:1,arm:'rein'},crouch:{hy:4,hx:1,arm:'low',sq:1}};
-function hero(dir,pose){
- const p=new Pix(36,41),d=dir==='left'?'right':dir,K=HK,side=d==='right',back=d==='up',cx=HCX,Z=HPOSE[pose]||{};
+function hero(dir,pose,of=outf(),form){
+ const O=OUTF[of]||{},p=new Pix(36,41),d=dir==='left'?'right':dir,K=O.k?Object.assign({},HK,O.k):HK,side=d==='right',back=d==='up',cx=HCX,Z=HPOSE[pose]||{};
  const hy=HBY-30+(Z.hy||0),hx=cx-11+(side?(Z.hx||0):0),lean=side?Math.round((Z.hx||0)*.5):0,ty=HBY-13+clamp(Z.hy||0,-1,2),l=Z.l||0,B0=HBY;
  const boot=(x,y)=>{if(side){p.rect(x,y-3,4,3,K.q);p.rect(x,y-3,3,1,K.R);p.rect(x+1,y-2,4,2,K.Q);p.rect(x,y-1,6,1,K.D)}else{p.rect(x,y-3,4,3,K.Q);p.rect(x,y-3,4,1,K.R);p.rect(x+3,y-2,1,2,K.q);p.rect(x,y-1,4,1,K.D)}};
  const leg=(x,y,dk)=>{const T0=HBY-7;p.rect(x-1,T0,5,Math.max(1,y-3-T0),K.D);p.rect(x,T0,3,Math.max(1,y-3-T0),dk?K.v:K.u);p.rect(x+2,T0,1,Math.max(1,y-3-T0),K.v);boot(x,y)};
@@ -99,16 +99,18 @@ function hero(dir,pose){
  const behind=back&&['fwd','far','fwd2'].includes(Z.arm);arms();
  // the scarf sits proud of the coat, bright under the chin
  const nx=cx+lean;p.rect(nx-6,ty-1,12,4,K.T);p.rect(nx-6,ty-1,9,1,K.F);p.rect(nx-5,ty+2,11,1,K.t);p.set(nx-6,ty+2,0);p.set(nx+5,ty+2,K.t);
- p.outline(K.o);p.art(hx,hy,HEAD[d],K);
+ p.outline(K.o);if(form){p.ell(hx+11,hy+8,8.4,8.8,K.o);p.ell(hx+11,hy+8,7.4,7.8,PLS.slice(1))}else p.art(hx,hy,HEAD[d],K);if(O.over){const q=p.d.slice();O.over(p,d,hx,hy,cx+lean,ty);rimHat(p,q,K.o)}
  if(Z.arm==='up'||Z.arm==='up2'){const q=new Pix(36,41);const P1=p;/* hands in front of the hair */if(!side&&Z.arm==='up')for(const X of[cx-13,cx+10]){for(let j=-1;j<4;j++)for(let i=-1;i<4;i++)if((i>=0&&i<3)||(j>=0&&j<3))P1.set(X+i,hy+10+j,(i<0||i>2||j<0||j>2)?K.o:i===0&&j===0?K.L:K.S)}}
  if(pose==='hurt'&&!back)for(const x of side?[hx+16]:[hx+6,hx+14]){p.rect(x,hy+12,2,3,K.S);p.rect(x-(side?1:0),hy+13,3,1,K.e)}
  return dir==='left'?p.flip():p}
 // the tuck of the roll: eight clean turns of one compact shape, never a rotated bitmap
-function heroBall(k){const p=new Pix(36,41),K=HK,cx=18,cy=HBY-10,a=k*PI/4,at=(q,r)=>[cx+Math.cos(a+q)*r,cy+Math.sin(a+q)*r];
+function heroBall(k,of=outf()){const O=OUTF[of]||{},p=new Pix(36,41),K=O.k?Object.assign({},HK,O.k):HK,cx=18,cy=HBY-10,a=k*PI/4,at=(q,r)=>[cx+Math.cos(a+q)*r,cy+Math.sin(a+q)*r];
  const bl=(q,r,rx,ramp)=>{const[x,y]=at(q,r);p.ell(x,y,rx+1,rx+1,K.o);p.ell(x,y,rx,rx,ramp)};
  p.ell(cx,cy,9.4,9.4,K.o);{const[x,y]=at(PI*.62,2.6);p.ell(x,y,7,7,[K.N,K.k,K.b,K.B])}
  bl(PI*.98,6.6,2.4,[K.D,K.Q,K.R]);for(const q of[.44,.17]){const[x0,y0]=at(PI*q,6.2),[x1,y1]=at(PI*q-.42,8.6);p.line(x0,y0,x1,y1,K.o,6)}for(const q of[.44,.17]){const[x0,y0]=at(PI*q,6.2),[x1,y1]=at(PI*q-.42,8.6);p.line(x0,y0,x1,y1,K.Q,4);p.line(x0-1,y0-1,x1-1,y1-1,K.R,1);p.ell(x1+.5,y1+.5,1.6,1.6,K.D)}
  {const[x,y]=at(-PI*.5,3.6);p.ell(x,y,8.2,7.6,K.o);p.ell(x,y,7.2,6.6,[K.h,K.H,K.H,K.A,K.A,K.Y])}
  for(let i=0;i<3;i++){const[x,y]=at(-PI*.62+(i-1)*.55,11),[x2,y2]=at(-PI*.55+(i-1)*.6,7);p.line(x2,y2,x,y,K.o,3);p.line(x2,y2,lerp(x2,x,.75),lerp(y2,y,.75),K.A,2)}
  {const[x,y]=at(-PI*.16,6.4);p.ell(x,y,2.8,2.8,K.o);p.ell(x,y,1.9,1.9,[K.g,K.G,K.C])}{const[x,y]=at(PI*.03,3.6);p.ell(x,y,2.8,2.4,[K.t,K.T,K.F])}return p}
-const _hero={};const heroSpr=(d,q)=>_hero[d+q]||(_hero[d+q]=(q.startsWith('ball')?(d==='left'||d==='up'?heroBall(+q[4]).flip():heroBall(+q[4])):hero(d,q)).cv());
+// whatever was just put on gets its own dark edge where it meets the air
+function rimHat(p,q,c){const w=p.w,h=p.h,n=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(p.d[i])continue;for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1])if(j>=0&&p.d[j]&&p.d[j]!==q[j]){n.push(i);break}}for(const i of n)p.d[i]=c}
+const _hero={};const heroSpr=(d,q)=>_hero[outf()+d+q]||(_hero[outf()+d+q]=(q.startsWith('ball')?(d==='left'||d==='up'?heroBall(+q[4]).flip():heroBall(+q[4])):hero(d,q)).cv());

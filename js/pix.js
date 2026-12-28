@@ -1,7 +1,7 @@
 'use strict';
 // ---------- colour + pixel toolkit ----------
 const _cc={};
-function C(h){if(typeof h==='number')return h;let c=_cc[h];if(c===undefined){const n=parseInt(h.length===4?h[1]+h[1]+h[2]+h[2]+h[3]+h[3]:h.slice(1),16);c=_cc[h]=(0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0}return c}
+let badC=0;function C(h){if(typeof h==='number')return h;if(!h){badC++;return 0xff28141d}let c=_cc[h];if(c===undefined){const n=parseInt(h.length===4?h[1]+h[1]+h[2]+h[2]+h[3]+h[3]:h.slice(1),16);c=_cc[h]=(0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0}return c}
 const R=s=>s.split(' ').map(x=>C('#'+x)); // ramp dark -> light
 function mix(a,b,t){a=C(a);b=C(b);const f=(s)=>Math.round(lerp((a>>s)&255,(b>>s)&255,t));return(0xff000000|(f(16)<<16)|(f(8)<<8)|f(0))>>>0}
 const css=c=>{c=C(c);return'rgb('+(c&255)+','+((c>>8)&255)+','+((c>>16)&255)+')'};
@@ -29,7 +29,9 @@ class Pix{
  art(x,y,rows,key){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=key[r[i]];if(k!==undefined)this.set(x+i,y+j,k)}});return this}
  outline(c=INK,o={}){const d=this.d,w=this.w,h=this.h,s=new Uint8Array(w*h);for(let i=0;i<d.length;i++)s[i]=d[i]?1:0;
   const cc=C(c);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(s[i])continue;
-   if((x>0&&s[i-1])||(x<w-1&&s[i+1])||(y>0&&s[i-w])||(!o.noBottom&&y<h-1&&s[i+w])){if(o.dark){const n=(x>0&&s[i-1]&&d[i-1])||(x<w-1&&s[i+1]&&d[i+1])||(y>0&&s[i-w]&&d[i-w])||d[i+w];d[i]=mix(n,cc,o.dark)}else d[i]=cc}}return this}
+   if((x>0&&s[i-1])||(x<w-1&&s[i+1])||(!o.noBottom&&y>0&&s[i-w])||(y<h-1&&s[i+w])){if(o.dark){const n=(x>0&&s[i-1]&&d[i-1])||(x<w-1&&s[i+1]&&d[i+1])||(y>0&&s[i-w]&&d[i-w])||d[i+w];d[i]=mix(n,cc,o.dark)}else d[i]=cc}}return this}
+ // where drifted sand or snow meets the ground, the dark edge turns into the ground's own shade
+ melt(r){const S_=new Set(r),d=this.d.slice(),w=this.w,h=this.h;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(d[i]!==INK)continue;let n=0,o=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){if(x+a<0||y+b<0||x+a>=w||y+b>=h)continue;const c=d[i+b*w+a];if(!c||c===INK)continue;if(S_.has(c))n++;else o++}if(n&&!o)this.d[i]=r[1]}return this}
  map(f){for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const i=y*this.w+x;if(this.d[i])this.d[i]=f(this.d[i],x,y)>>>0}return this}
  blit(p,x,y,flip){for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++){const c=p.d[j*p.w+(flip?p.w-1-i:i)];if(c)this.set(x+i,y+j,c)}return this}
  flip(){const q=new Pix(this.w,this.h);q.blit(this,0,0,true);return q}
