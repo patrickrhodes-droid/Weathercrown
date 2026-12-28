@@ -106,7 +106,7 @@ class Chaser extends Obj{constructor(s){super(s);this.always=1;const b=s.x-8-s.p
  get fk2(){return'ch:'+G.map.id+':'+this.s.tx+','+this.s.ty}get storm(){return this.s.skin!=='boulder'}
  roomIn(){this.run=0;this.X=this.sx-90;this.k=0}
  update(){this.t++;if(G.room.id!==this.rid){this.run=0;return}if(this.done)return;const L=this.s.back?-1:1;
-  if(!this.run){if(P.x>this.sx+8&&P.x<this.ex-40&&!G.lock&&P.st!=='dead'){this.run=1;this.X=P.x-by3(175,150,130);this.v=0;Snd.fx('roar');shake(18);toast(this.s.say||'RUN');Snd.fx('slam')}return}
+  if(!this.run){if(P.x>this.sx+8&&P.x<this.ex-40&&!G.lock&&P.st!=='dead'){this.run=1;this.X=P.x-by3(195,175,140);this.v=0;Snd.fx('roar');shake(18);toast(this.s.say||'RUN');Snd.fx('slam')}return}
   this.v=Math.min(by3(.8,.98,1.12)*(this.s.v||1),(this.v||0)+.02);if(!G.lock&&!G.level)this.X+=this.v+Math.max(0,(P.x-this.X-by3(165,132,112))*.032);const d=P.x-this.X;if(this.t%Math.max(10,Math.round(d/6))===0){shake(d<90?5:2);Snd.fx(this.storm?'step':'land')}
   const R=G.room;if(this.storm)for(let i=0;i<3;i++)part({x:this.X+rnd(-6,14),y:R.y+rnd(24,R.h-10),vx:rnd(.4,2.6),vy:rnd(-.6,.6),life:18,c:pick(['#2a2040','#5e3488','#b884d8','#fff']),r:rnd(1.5,4.5)});else for(let i=0;i<2;i++)part({x:this.X+rnd(0,20),y:this.fy+rnd(-20,8),vx:rnd(-.6,1.4),vy:-rnd(.6,1.8),g:.1,life:20,c:pick(['#d4a864','#8c6034']),s:2});
   for(const e of G.ents)if(e.enemy&&e.rid===this.rid&&!e.dead&&e.x<this.X+8){e.nodrop=1;e.dead=true;puff(e.x,e.y-8,8)}

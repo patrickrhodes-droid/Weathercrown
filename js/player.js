@@ -32,7 +32,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   let[ix,iy]=this.vec(lock);const air=this.z>0,k=tAt(this.x,this.y-3),ter=k>=0?terAt(this.x,this.y-3):0;
   if(ix||iy){if(!air||true){if(!(this.chg>0&&S.sword>=0)){const d=DIR[this.dir];if(!(ix===d[0]&&ix!==0||iy===d[1]&&iy!==0))this.dir=ix&&iy?(DIR[this.dir][0]===-ix||DIR[this.dir][1]===-iy?(ix<0?'left':'right'):this.dir):ix<0?'left':ix>0?'right':iy<0?'up':'down';
      if(ix&&!iy)this.dir=ix<0?'left':'right';else if(iy&&!ix)this.dir=iy<0?'up':'down'}}}
-  let sp=1.42*(this.auto&&this.auto.sp||1)*(S.f.soles&&!G.map.theme&&!this.auto&&!G.trial&&!G.stage?1.1:1);if(ix&&iy)sp*=.76;if(this.carry)sp*=.8;if(this.chg>14)sp*=.7;if(air)sp=(ix&&iy?1.2:1.6)*(this.glide?1.12:1)*(worn('feather')?1.08:1);
+  let sp=1.42*(this.auto&&this.auto.sp||1)*(S.f.soles&&!G.map.theme&&!this.auto&&!G.trial&&!G.stage?1.1:1)*(worn('laces')&&!this.auto&&!G.trial&&!G.stage?1.1:1);if(ix&&iy)sp*=.76;if(this.carry)sp*=.8;if(this.chg>14)sp*=.7;if(air)sp=(ix&&iy?1.2:1.6)*(this.glide?1.12:1)*(worn('feather')?1.08:1);
   if(!air){if(ter===TR.SHALLOW||ter===TR.MUD)sp*=ter===TR.MUD?.62:.8;if(G.map.obj[k]===OB.TALL)sp*=.86}
   let tx=ix*sp,ty=iy*sp;
   if(ter===TR.ICE&&!air&&!lock){this.vx+=(tx*1.15-this.vx)*.055;this.vy+=(ty*1.15-this.vy)*.055;tx=this.vx;ty=this.vy}else{this.vx=tx;this.vy=ty}

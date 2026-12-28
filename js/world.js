@@ -189,7 +189,7 @@ function stepWorld(){
  // signals
  const foes=G.ents.filter(e=>(e.enemy||e.holds)&&e.counts!==false&&(e.rid===undefined||e.rid===G.room.id));const ck=roomKey('clear');
  if(foes.length)G.hadFoes=G.room.id;G.sig[ck]=foes.length===0;
- for(const[t,k,on]of[['torch','torch',e=>e.lit],['plate','plate',e=>e.down],['wheel','wheel',e=>e.done],['coil','coil',e=>e.done],['stake','stake',e=>e.done],['eye','eye',e=>e.done],['crys','crys',e=>e.done]]){const L=G.ents.filter(e=>e.kind===t&&e.rid===(m.theme?G.room.id:undefined));if(L.length)G.sig[roomKey(k)]=L.every(on)}
+ for(const[t,k,on]of[['torch','torch',e=>e.lit],['plate','plate',e=>e.down],['wheel','wheel',e=>e.done],['coil','coil',e=>e.done],['stake','stake',e=>e.done],['eye','eye',e=>e.done],['crys','crys',e=>e.done],['lens','lens',e=>e.done]]){const L=G.ents.filter(e=>e.kind===t&&e.rid===(m.theme?G.room.id:undefined));if(L.length)G.sig[roomKey(k)]=L.every(on)}
  // rooms and map edges
  if(m.theme){const r=G.room;if(!inRoom({x:P.x,y:P.y-3},r)){const n=roomAt(P.x,P.y-3);if(n&&n!==r)startScroll(n);else if(!n){P.x=clamp(P.x,r.x+4,r.x+r.w-4);P.y=clamp(P.y,r.y+6,r.y+r.h-1)}}}
  else if(!G.warping){const w=m.w*T,h=m.h*T,E=m.def.edges||{};let s=null;if(P.y<7)s='n';else if(P.y>h+2)s='s';else if(P.x<3)s='w';else if(P.x>w-3)s='e';
@@ -246,7 +246,7 @@ function drawWorld(g){
  for(const p of near_){const s=p.s;if(p.x+s.width/2<cx||p.x-s.width/2>cx+W||p.y<cy||p.y-s.height>cy+H)continue;const inDoor=p.door&&P.y<p.y&&P.y>p.y-18&&Math.abs(P.x-p.x)<10,bur=!p.tree&&!inDoor&&P.y<p.y-1&&buriedIn(p);p.fa=(p.fa??1)+((bur?.5:1)-(p.fa??1))*.2;
   list.push([inDoor?Math.min(p.y-1,P.y-.5):p.y-1,()=>{if(p.tree)shadow(g,p.x-cx,p.y-cy-3,24);
    const hide=p.tree&&P.y<p.y-10&&P.y>p.y-s.height+6&&Math.abs(P.x-p.x)<s.width/2-8;if(hide)g.globalAlpha=.55;else if(p.fa<.98)g.globalAlpha=p.fa;spr(g,s,p.x-cx,p.y-cy+1);g.globalAlpha=1;if(p.n==='mill')spr(g,prop('sails',F('e:amberdowns:'+MILLK)?fl(G.t/6)%8:2),p.x-cx,p.y-cy-36);if(p.lit&&p.lit()){const q=.24+Math.sin(G.t*.08+p.x)*.05;g.globalAlpha=q;g.fillStyle='#fcd468';for(const[r,h]of[[13,7],[10,11],[6,14]])g.fillRect(Math.round(p.x-cx-r),Math.round(p.y-cy-28-h/2),r*2,h);g.globalAlpha=1}else if(p.lit){g.globalAlpha=.55;g.fillStyle='#3c3450';g.fillRect(Math.round(p.x-cx-3),Math.round(p.y-cy-34),6,9);g.globalAlpha=1}}])}
- const vis=e=>e.x>cx-60&&e.x<cx+W+60&&e.y>cy-20&&e.y<cy+H+90;
+ const vis=e=>e instanceof Flow||e instanceof Stream?e.x0+e.w>cx&&e.x0<cx+W&&e.y0+e.h>cy&&e.y0<cy+H:e.x>cx-60&&e.x<cx+W+60&&e.y>cy-20&&e.y<cy+H+90;
  for(const e of G.ents){if(e.dead||e.hidden||!vis(e))continue;if(e.flat)e.draw(g,cx,cy);else list.push([(e.sortY??e.y),()=>e.draw(g,cx,cy)])}
  if(!P.hidden)list.push([P.y+(P.z>10?14:0),()=>P.draw(g,cx,cy)]);
  for(const p of G.parts){const f=()=>{g.fillStyle=p.c;if(p.r){const r=Math.max(1,Math.round(p.r*(1-p.t/p.life*.6)));g.fillRect(Math.round(p.x-cx)-r,Math.round(p.y-cy)-r+1,r*2,r*2-2);g.fillRect(Math.round(p.x-cx)-r+1,Math.round(p.y-cy)-r,r*2-2,r*2)}else{const q=p.t>p.life*.7?1:p.s;g.fillRect(Math.round(p.x-cx),Math.round(p.y-cy),q,q)}};list.push([p.y+12,f])}
