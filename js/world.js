@@ -8,7 +8,7 @@ const MAPS={};
 // ---------- legends ----------
 const OB={NONE:0,TALL:1,BUSH:2,ROCK:3,POT:4,WEB:5,ICEW:6,CRACK:7,BOULD:8,SOLID:9,HEDGE:10,FALL:11,SPOUT:12};
 const OL={'.':[1],'f':[1,0,'flower'],',':[1,0,'tall'],'b':[1,0,'bush'],':':[2],'=':[11],'s':[3],'~':[4],'-':[5],'S':[6],'i':[7],'m':[8],'a':[9],'L':[10],'F':[16],'B':[18],'H':[19],'^':[1,1],'#':[1,2,'solid'],'M':[1,3,'solid'],'/':[20,0],'T':[1,0,'tree'],'t':[1,0,'tree1'],'o':[1,0,'boulder'],'r':[1,0,'rocks'],'"':[1,1,'tall'],'*':[1,1,'tree1'],'%':[1,1,'bush'],'w':[1,0,'web'],'k':[1,0,'icew'],'u':[1,0,'hedge'],'Q':[14],'S':[6]};
-const DL={'#':[15],'.':[13],' ':[0],'_':[14],'~':[4],'-':[5],'L':[10],'i':[7],',':[17],'S':[20],'B':[18],'V':[19],'o':[13,'pot'],'r':[13,'rock'],'w':[13,'web'],'k':[13,'icew'],'X':[15,'crack'],'x':[13,{t:'block'}],'I':[13,{t:'iceb'}],'t':[13,{t:'torch'}],'T':[13,{t:'torch',lit:1}],'p':[13,{t:'plate'}],'^':[13,{t:'spikes'}],'P':[13,{t:'post'}],'g':[13,'tall'],'M':[13,{t:'stake'}],'h':[13,{t:'peg',red:1}],'H':[13,{t:'peg',red:0}],'b':[13,{t:'bell'}],'v':[13,{t:'vent'}],'y':[13,{t:'pillar'}],'l':[13,{t:'barrelx'}],'e':[13]};
+const DL={'#':[15],'.':[13],' ':[0],'_':[14],'~':[4],'-':[5],'L':[10],'i':[7],',':[17],'S':[20],'B':[18],'V':[19],'o':[13,'pot'],'r':[13,'rock'],'w':[13,'web'],'k':[13,'icew'],'X':[15,'crack'],'x':[13,{t:'block'}],'I':[13,{t:'iceb'}],'t':[13,{t:'torch'}],'T':[13,{t:'torch',lit:1}],'p':[13,{t:'plate'}],'^':[13,{t:'spikes'}],'P':[13,{t:'post'}],'g':[13,'tall'],'M':[13,{t:'stake'}],'h':[13,{t:'peg',red:1}],'H':[13,{t:'peg',red:0}],'b':[13,{t:'bell'}],'v':[13,{t:'vent'}],'y':[13,{t:'pillar'}],'l':[13,{t:'barrelx'}],'e':[13],'$':[13,'fake']};
 // ---------- compile a definition into tiles ----------
 function compileMap(id){
  const d=lazyDef(id),late=[],m={id,name:d.name,pal:d.pal,theme:d.theme,def:d,flowers:[],props:[],spawns:[],rooms:[],swamp:d.pal==='swamp',seed:id.length*7+id.charCodeAt(1)};
@@ -37,10 +37,10 @@ function compileMap(id){
   let gw=0,gh=0;const ox=Math.min(...d.rooms.map(r=>r.at[0])),oy=Math.min(...d.rooms.map(r=>r.at[1]));for(const r of d.rooms){gw=Math.max(gw,(r.at[0]-ox)*15+r.m[0].length);gh=Math.max(gh,(r.at[1]-oy)*10+r.m.length)}alloc(gw,gh);
   d.rooms.forEach((r,ri)=>{const X0=(r.at[0]-ox)*15,Y0=(r.at[1]-oy)*10;const rm={id:r.id||ri,x:X0*T,y:Y0*T,w:r.m[0].length*T,h:r.m.length*T,def:r};m.rooms.push(rm);
    if(r.m.some(q=>q.length!==r.m[0].length))console.error('ragged room',id,r.id,r.m.map(q=>q.length).join());for(const[x,y,o]of r.x||[])addEnt(X0+x,Y0+y,Object.assign({room:rm.id},o));
-   r.m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=row[i],k=(Y0+j)*m.w+X0+i,cu=r.e&&r.e[c];let q=DL[c];if(d.st&&d.st[c]&&!cu){(m.st=m.st||[]).push([k,c]);m.ter[k]=TR.FLOOR;continue}if(c==='='||c==='%'||c==='+'||c==='&'||c==='!'){(m.rail=m.rail||new Map()).set(k,c);m.ter[k]=c==='%'||c==='!'?TR.LAVA:c==='&'?TR.PIT:TR.FLOOR;continue}
+   r.m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=row[i],k=(Y0+j)*m.w+X0+i,cu=r.e&&r.e[c];let q=DL[c];if(d.st&&d.st[c]&&!cu){(m.st=m.st||[]).push([k,c]);if(d.st[c].some(q=>q[1]))(m.grate=m.grate||new Set()).add(k);m.ter[k]=TR.FLOOR;continue}if(c==='='||c==='%'||c==='+'||c==='&'||c==='!'){(m.rail=m.rail||new Map()).set(k,c);m.ter[k]=c==='%'||c==='!'?TR.LAVA:c==='&'?TR.PIT:TR.FLOOR;continue}
      if(cu){const list=Array.isArray(cu)?cu:[cu];m.ter[k]=list[0].ter??((list[0].t==='door'||list[0].t==='exit')?TR.FLOOR:TR.FLOOR);for(const o of list)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},o));if(list[0].st)(m.st=m.st||[]).push([k,list[0].st]);if(list[0].rail)(m.rail=m.rail||new Map()).set(k,list[0].rail);if(list[0].t==='points')(m.pts=m.pts||new Map()).set(k,list[0]);continue}
      if(!q){console.error('legend',id,r.at,c);q=DL['.']}
-     m.ter[k]=q[0];const e=q[1];if(e==='pot')m.obj[k]=OB.POT;else if(e==='rock')m.obj[k]=OB.ROCK;else if(e==='web')m.obj[k]=OB.WEB;else if(e==='icew')m.obj[k]=OB.ICEW;else if(e==='crack')m.obj[k]=OB.CRACK;else if(e==='tall')m.obj[k]=OB.TALL;else if(e)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},e))}})})}
+     m.ter[k]=q[0];const e=q[1];if(e==='pot')m.obj[k]=OB.POT;else if(e==='rock')m.obj[k]=OB.ROCK;else if(e==='web')m.obj[k]=OB.WEB;else if(e==='icew')m.obj[k]=OB.ICEW;else if(e==='crack')m.obj[k]=OB.CRACK;else if(e==='tall')m.obj[k]=OB.TALL;else if(e==='fake'){if(!(S&&F('fk:'+id+':'+(X0+i)+','+(Y0+j))))(m.fake=m.fake||new Map()).set(k,(X0+i)+','+(Y0+j))}else if(e)addEnt(X0+i,Y0+j,Object.assign({room:rm.id},e))}})})}
  if(m.st)applySt(m);
  for(const e of d.ents||[]){const[x,y,o]=e;if(o.cov&&x>=0)m.obj[y*m.w+x]=o.cov;addEnt(x,y,o)}
  if(id==='longacre'){const A=GP.moor,B=GP.meadow,C2=GP.gold;m.palAt=(x,y)=>{const q=x/32+vnoise(x/90,y/90,61)*13-6;return q<62?A:q<70?(vnoise(x/11,y/11,62)>.5?A:B):q>158?C2:q>150?(vnoise(x/11,y/11,62)>.5?C2:B):B}}
@@ -77,7 +77,7 @@ function placeProp(m,n,x,y,a={}){ // x,y = left tile and bottom tile row of the 
   if(typeof a.to==='string')m.spawns.push({t:'exit',x:(X+fl(q.w/2))*T+8,y:Y*T+15,tx:X+fl(q.w/2),ty:Y,to:a.to,at:a.at,need:a.need,why:a.why,hurl:a.hurl,up:1})}}
 const CH=128;
 function getMap(id){const m=compileMap(id);if(id==='amberdowns'){const w=m.spawns.find(s=>s.t==='wheel');if(w)MILLK=w.tx+','+w.ty}m.chunks=new Map();m.buckets=new Map();for(const p of m.props){const k=fl(p.y/256)*4096+fl(p.x/256);let b=m.buckets.get(k);if(!b)m.buckets.set(k,b=[]);b.push(p)}return m}
-function chunk(m,i,j,make){const k=j*4096+i;let c=m.chunks.get(k);if(!c&&make){const w=Math.min(CH,m.w*T-i*CH),h=Math.min(CH,m.h*T-j*CH);if(w<=0||h<=0)return null;c=buildGround(m,i*CH,j*CH,w,h);c.u=G.t;m.chunks.set(k,c);if(m.chunks.size>110){let o=null,ot=1e12;for(const[q,v]of m.chunks)if(v.u<ot){ot=v.u;o=q}m.chunks.delete(o)}}if(c)c.u=G.t;return c}
+function chunk(m,i,j,make){const k=j*4096+i;let c=m.chunks.get(k);if(!c&&make){const w=Math.min(CH,m.w*T-i*CH),h=Math.min(CH,m.h*T-j*CH);if(w<=0||h<=0)return null;if(m.fake)for(const k of m.fake.keys())m.ter[k]=TR.WALL;c=buildGround(m,i*CH,j*CH,w,h);if(m.fake)for(const k of m.fake.keys())m.ter[k]=TR.FLOOR;c.u=G.t;m.chunks.set(k,c);if(m.chunks.size>110){let o=null,ot=1e12;for(const[q,v]of m.chunks)if(v.u<ot){ot=v.u;o=q}m.chunks.delete(o)}}if(c)c.u=G.t;return c}
 // paint one tile of ground ahead of the camera each frame, so nothing hitches at a gallop
 function prefetch(){const m=G.map,vx=G.cam.x-(G.lcx??G.cam.x),vy=G.cam.y-(G.lcy??G.cam.y);G.lcx=G.cam.x;G.lcy=G.cam.y;const cx=G.cam.x+120+sgn(Math.abs(vx)>.3?vx:0)*110,cy=G.cam.y+80+sgn(Math.abs(vy)>.3?vy:0)*90;const i0=fl((cx-210)/CH),i1=fl((cx+210)/CH),j0=fl((cy-160)/CH),j1=fl((cy+160)/CH);let best=null,bd=1e9;for(let j=Math.max(0,j0);j<=j1&&j*CH<m.h*T;j++)for(let i=Math.max(0,i0);i<=i1&&i*CH<m.w*T;i++)if(!m.chunks.has(j*4096+i)){const d=hyp(i*CH+64-cx,j*CH+64-cy);if(d<bd){bd=d;best=[i,j]}}if(best)chunk(m,best[0],best[1],true)}
 // ---------- tile queries ----------
@@ -86,7 +86,7 @@ const isFrozen=k=>G.frozen.has(k);
 function terAt(px,py){const k=tAt(px,py);if(k<0)return 0;const t=G.map.ter[k];return t===TR.WATER&&isFrozen(k)?TR.ICE:t}
 function tileBlocks(k,e){if(k<0)return !(e.isPlayer&&!G.map.theme);const m=G.map,t=m.ter[k],air=e.fly||e.z>3;if(t===TR.WALL||t===TR.VOID)return true;
  if(m.sol[k]===1)return true;if(m.sol[k]===2&&!(e.z>5||e.fly))return true;const o=m.obj[k];if(o===OB.HEDGE)return !(e.z>5||e.fly);if(o>=OB.BUSH&&!(e.fly&&o<OB.WEB))return true;if(o===OB.CRACK)return true;
- if((t===TR.WATER||t===TR.LAVA)&&!isFrozen(k)&&!air&&!(e.swim&&t===TR.WATER)&&!e.kbz&&!(e.isPlayer&&onCloud(k)))return !(e.isPlayer&&(e.st==='drown'||e.st==='cart'));
+ if((t===TR.WATER||t===TR.LAVA)&&!isFrozen(k)&&!air&&!(e.swim&&t===TR.WATER)&&!e.kbz&&!(e.isPlayer&&(P.plat&&P.plat.raft||onCloud(k))))return !(e.isPlayer&&(e.st==='drown'||e.st==='cart'));
  if(e.swim&&t!==TR.WATER&&t!==TR.SHALLOW)return true;if(t===TR.PIT&&(!e.isPlayer||e.riding)&&!air&&!e.kbz)return true;
  if(!m.theme&&t!==TR.STAIR&&!e.fly){const L=e.lvl||0;if(m.face[k]){if(!(air&&e.jumpUp&&m.face[k]===1))return true}else if(m.hgt[k]>L){if(!(e.onStair||(air&&e.jumpUp&&m.hgt[k]===L+1)))return true}else if(m.hgt[k]<L&&!e.onStair&&!air&&!e.kbz)return true}
  return false}
@@ -132,7 +132,7 @@ function stepFires(){const m=G.map;for(const[k,f]of G.fires){f.t++;const tx=k%m.
   if(f.t%12===0)for(const e of G.ents)if(!e.dead&&e.on&&Math.abs(e.x-x)<13&&Math.abs(e.y-y)<13&&e.enemy)e.on('ember',{dmg:.5,x,y});
   if(f.t%20===10&&Math.abs(P.x-x)<9&&Math.abs(P.y-y)<9&&P.z<4)P.hurt(1,x,y);
   if(f.t>42){const o=m.obj[k];if(o){m.obj[k]=0;if(o===OB.WEB){setF('o:'+m.id+':'+k);openRoad(k)}if(chance(.2))dropAt(x,y)}G.fires.delete(k)}}}
-function freezeTile(k){if(k<0||G.map.ter[k]!==TR.WATER&&G.map.ter[k]!==TR.SHALLOW)return false;if(G.map.ter[k]===TR.SHALLOW)return true;G.frozen.set(k,G.map.theme?720:600);return true}
+function freezeTile(k){if(G.room&&G.room.def&&G.room.def.fast&&G.map.ter[k]===TR.WATER){if(!G.fastT||G.t-G.fastT>300){G.fastT=G.t;toast('Rushing water will not freeze')}return false}if(k<0||G.map.ter[k]!==TR.WATER&&G.map.ter[k]!==TR.SHALLOW)return false;if(G.map.ter[k]===TR.SHALLOW)return true;G.frozen.set(k,G.map.theme?720:600);return true}
 function stepFrozen(){for(const[k,t]of G.frozen){if(t<=0){G.frozen.delete(k);const m=G.map,x=(k%m.w)*T+8,y=fl(k/m.w)*T+8;burst(x,y,4,PAL.ice,{up:.8,life:18})}else G.frozen.set(k,t-1)}}
 // ---------- particles ----------
 function part(o){if(G.parts.length<260)G.parts.push(Object.assign({vx:0,vy:0,g:0,life:20,t:0,s:1,c:'#fff',z:0},o))}
@@ -163,7 +163,7 @@ function unstick(){G.solids=G.ents.filter(e=>e.solid&&!e.dead);const ok=(x,y)=>{
 let MILLK='';
 const evalIf=c=>typeof c==='function'?c():(Array.isArray(c)?c:[c]).every(k=>k[0]==='!'?!F(k.slice(1)):F(k));
 const roomAt=(x,y)=>G.map.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
-function enterRoom(first){G.entry={map:G.map.id,x:P.x,y:P.y,l:P.lvl,rid:G.room&&G.room.id};const r=G.room;G.vis[r.id]=1;if(G.map.def.dungeon){S.vis=S.vis||{};(S.vis[G.map.id]=S.vis[G.map.id]||{})[r.id]=1}for(const e of G.ents)if(e.roomIn&&e.rid===r.id)e.roomIn(first);if(r.def&&r.def.enter)r.def.enter(r);G.clearT=0;P.safe={x:P.x,y:P.y}}
+function enterRoom(first){floorName();G.entry={map:G.map.id,x:P.x,y:P.y,l:P.lvl,rid:G.room&&G.room.id};const r=G.room;G.vis[r.id]=1;if(G.map.def.dungeon){S.vis=S.vis||{};(S.vis[G.map.id]=S.vis[G.map.id]||{})[r.id]=1}for(const e of G.ents)if(e.roomIn&&e.rid===r.id)e.roomIn(first);if(r.def&&r.def.enter)r.def.enter(r);G.clearT=0;P.safe={x:P.x,y:P.y}}
 function camTarget(){const r=G.room||{x:0,y:0,w:G.map.w*T,h:G.map.h*T};const q=P.riding;if(q){G.lkx=lerp(G.lkx||0,clamp((q.mx||0)*q.v*15,-46,46),.045);G.lky=lerp(G.lky||0,clamp((q.my||0)*q.v*10,-26,26),.045)}else if(P.st==='cart'&&P.cart&&P.cart.nx){const n=P.cart.nx;G.lkx=lerp(G.lkx||0,n[2]*52,.07);G.lky=lerp(G.lky||0,n[3]*34,.07)}else{G.lkx=lerp(G.lkx||0,0,.08);G.lky=lerp(G.lky||0,0,.08)}let x=P.x-W/2+G.lkx,y=P.y-H/2-6+G.lky;if(G.camFocus){x=G.camFocus.x-W/2;y=G.camFocus.y-H/2}return{x:r.w<=W?r.x+(r.w-W)/2:clamp(x,r.x,r.x+r.w-W),y:r.h<=H?r.y+(r.h-H)/2:clamp(y,r.y,r.y+r.h-H)}}
 function camSnap(){const c=camTarget();G.cam.x=c.x;G.cam.y=c.y}
 // step across a border: come out at the matching gap on the other side
@@ -196,7 +196,7 @@ function stepWorld(){
   if(s){const c=(s==='n'||s==='s')?P.x/T:P.y/T,L=(m.def.links||[]).filter(l=>l.s===s).map(l=>[l,c<l.a?l.a-c:c>l.b+1?c-l.b-1:0]).filter(q=>q[1]<9).sort((p,q)=>p[1]-q[1]).map(q=>q[0])[0];if(!L){P.y=clamp(P.y,8,h);P.x=clamp(P.x,6,w-6)}else goLink(m.id,L,c)}}
  const c=camTarget();G.cam.x+=(c.x-G.cam.x)*.16;G.cam.y+=(c.y-G.cam.y)*.16;if(Math.abs(c.x-G.cam.x)<.4)G.cam.x=c.x;if(Math.abs(c.y-G.cam.y)<.4)G.cam.y=c.y;
  if(S.mp<S.maxmp&&!(P.mpT>0)&&G.t%(worn('moth')?17:34)===0)S.mp++;charmStep();
- stepWeather();stepCritters();if(G.st>0&&--G.st===0)G.sn=0;
+ stepWeather();stepCritters();fakeStep();if(G.st>0&&--G.st===0)G.sn=0;
 }
 function startScroll(n){const o=G.room;G.room=n;const c=camTarget();const dx=n.x>=o.x+o.w?1:n.x+n.w<=o.x?-1:0,dy=dx?0:n.y>=o.y+o.h?1:-1;const N=26;G.scroll={x0:G.cam.x,y0:G.cam.y,x1:0,y1:0,t:0,n:N,px:dx*19/N,py:dy*(dy>0?26:21)/N};P.x+=dx*19;P.y+=dy*(dy>0?26:21);const c2=camTarget();P.x-=dx*19;P.y-=dy*(dy>0?26:21);G.scroll.x1=c2.x;G.scroll.y1=c2.y;P.st='walk';P.z=0;P.vz=0;G.ents=G.ents.filter(e=>!e.shot)}
 // ---------- weather ----------
@@ -233,6 +233,7 @@ function drawWorld(g){
    else{const h=hash2(tx,ty,31),ph=(G.t*.012+h*7)%3;if(h<.5&&ph<1){const w=2+fl(Math.sin(ph*PI)*6);g.fillStyle=t===TR.LAVA?'#fcd858':m.swamp?'#94c49c':'#8cd8f8';g.fillRect(X+3+fl(h*8),Y+3+fl(h*18),w,1);g.fillRect(X+5+fl(h*8),Y+4+fl(h*18),Math.max(1,w-3),1)}}}
   if(m.rail&&m.rail.has(k))drawRail(g,m,k,tx,ty,X,Y);
   if(G.fires.has(k))list.push([ty*T+15,()=>spr(g,sm('flame',fl(G.t/5)%4),X+8,Y+15)]);
+  if(!o&&m.grate&&m.grate.has(k))g.drawImage(sm('grate'),X,Y);
   if(o){const by=ty*T+15;
    if(o===OB.TALL)list.push([by-3,()=>{const st=P.z<2&&Math.abs(P.x-tx*T-8)<12&&Math.abs(P.y-by)<9;g.drawImage(sm('tall',(tx*3+ty)%4,gp.g),X+(st&&P.moving?(fl(G.t/4)%2):0),Y-2)}]);
    else if(o===OB.BUSH)list.push([by,()=>spr(g,sm('bush',m.pal==='autumn'?'autumn':m.pal==='swamp'?'willow':m.pal==='forest'?'forest':''),X+8,Y+17)]);

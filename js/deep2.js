@@ -4,7 +4,7 @@
 function vets(){if(F('dv2'))return;setF('dv2');for(const[id,...L]of[['hollowroot','b_jaw','shard0'],['cinderdeep','b_kiln','shard1','m_grole'],['rimehold','b_yeti','shard2','m_grey']])if(L.some(F))setF('vet:'+id)}
 // ---- pieces ----
 // something that holds a gate shut: a knot of root, a valve, a frost bell. Deal with every one in the set and the gate opens
-class Knot extends Obj{constructor(s){super(s);this.solid=1;this.sh=10;this.sw=9;this.iw=16;this.sk=0;this.th=G.map.theme;this.verb={root:'Cut',mine:'Turn',ice:'Ring'}[this.th]||'Touch';this.on=k=>['foot','horse','frost'].includes(k)?false:this.go()}
+class Knot extends Obj{constructor(s){super(s);this.solid=1;this.sh=10;this.sw=9;this.iw=16;this.sk=0;this.th={tide:'mine',castle:'mine',loft:'ice'}[G.map.theme]||G.map.theme;this.verb={root:'Cut',mine:'Turn',ice:'Ring'}[this.th]||'Touch';this.on=k=>['foot','horse','frost'].includes(k)?false:this.go()}
  get done(){return F(this.s.f)}get light(){return this.done?16:34}interact(){this.go()}
  go(){if(this.done||this.sk>0)return false;const s=this.s;if(s.on&&!sigOn(s.on,G.map.rooms.find(r=>r.id===this.rid))){this.sk=24;Snd.fx('clink');toast(s.wait||'Not while anything here is still standing');return true}setF(s.f);G.flash=5;shake(14);Snd.jingle('shard');burst(this.x,this.y-12,24,this.th==='ice'?PAL.ice:this.th==='mine'?PAL.brass:PAL.leaf,{up:2,v:2.6,life:40});const K=G.map.def.knots||{},set=(K.sets||[]).find(q=>q.includes(s.f))||[s.f],n=set.filter(f=>F(f)).length;toast(n===set.length?K.all||'Something opens.':(K.one||'It lets go.')+' '+n+' of '+set.length,190);return true}
  update(){this.t++;if(this.sk>0)this.sk--}
