@@ -35,6 +35,7 @@ function human(o,dir,pose='idle'){
  const bw=side?hw-.5:hw,bB=o.dress?hipY-1:hipY+1;
  for(let y=bodyT;y<=bB;y++){const t=(y-bodyT)/(bB-bodyT),ww=bw+(o.dress?t*.8:t*.6)-(y===bodyT?1:0);for(let x=Math.round(cx-ww);x<cx+ww-.4;x++){const q=(x+.5-cx)/ww;p.set(x,y,q<-.45?ct[2]:q>.45?ct[0]:ct[1])}}
  if(tr&&!back&&!o.dress){if(side)p.rect(cx+2,bodyT+1,1,bB-bodyT,tr[2]);else p.rect(cx-1,bodyT+1,2,bB-bodyT,tr[2])}
+ if(o.jeans&&!o.dress){const q=lg,n=o.jeans;for(let y=hipY-n+1;y<by-2;y++){const w0=Math.round(bw);if(walk&&y>hipY+1)continue;for(let x=cx-w0;x<cx+w0;x++){if(!side&&y>hipY-1&&(x===cx||x===cx-1))continue;p.set(x,y,x<cx-w0+2?q[2]:x>cx+w0-3?q[0]:q[1])}}p.rect(cx-Math.round(bw),hipY-n+1,Math.round(bw)*2,1,q[0])}
  if(o.belt){const b=PAL[o.belt];p.rect(cx-Math.round(bw),hipY-1,Math.round(bw)*2,1,b[0]);if(!back)p.set(cx+(side?2:0),hipY-1,PAL.brass[3])}
  if(o.apron&&!back){const a=PAL[o.apron];if(side)p.rect(cx,bodyT+3,3,by-bodyT-6,a[2]);else{p.rect(cx-3,bodyT+2,6,by-bodyT-5,a[2]);p.rect(cx+2,bodyT+3,1,by-bodyT-6,a[1])}}
  if(o.bag){const b=PAL.tan;if(back){p.line(cx-4,bodyT+1,cx+3,hipY-2,b[0]);p.rect(cx+1,hipY-3,5,4,b[1]);p.rect(cx+1,hipY-3,5,1,b[2])}else if(side){p.line(cx+1,bodyT+1,cx-2,hipY-3,b[0]);p.rect(cx-5,hipY-3,5,4,b[1]);p.rect(cx-5,hipY-3,5,1,b[2])}else{p.line(cx+3,bodyT+1,cx-4,hipY-2,b[0]);p.rect(cx-6,hipY-3,4,4,b[1]);p.rect(cx-6,hipY-3,4,1,b[2])}}
