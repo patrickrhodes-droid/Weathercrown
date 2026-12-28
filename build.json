@@ -1,7 +1,7 @@
 {
- "build": 64,
+ "build": 65,
  "files": {
-  "index.html": "3c715810dbff82164a28c3e524d6b16b61082ef700d745c1d5fb9d8aa9816376",
+  "index.html": "9f5d320063e8449ef8afb3ff6a6f01513bdabd69d2eb2c81a95fa6a09ff5acdb",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -24,7 +24,7 @@
   "js/art_land.js": "16e8214fdd29dc4c5a90822918460e121e09c84dad0e49e71d48c7dde44fdd1d",
   "js/art_mobs.js": "87bb9e0debe3fbe6da0f90d811e93552170353a69a150f1c897d9f781fd1af58",
   "js/art_ride.js": "4128f09806cee80aff0912e9acebe707064d0c7ccf345cd24a4bd7d6253bffba",
-  "js/art_rooms.js": "6905c25d1c3cc09b495e73603388a8b480c0f8894918f0b875146328f23fc562",
+  "js/art_rooms.js": "e008ba10f8c21554d11e9ddc78e31808edb278f7bbec85e3e578abf1e00e5b56",
   "js/art_sets.js": "6dac26d003e85661d67e8089807e3e29cecf1fe02005be134ef6fe1c99f9d5a7",
   "js/art_tiles.js": "4808caaa18295344c5a51156cf272540f0f397fb1b7cd62bc04c87bc10e33410",
   "js/audio.js": "e98af16fe3c0fe0e23a69018b43ddaec431e056cb29e9afccc0a6482e38bd036",
@@ -48,7 +48,7 @@
   "js/games.js": "0a0426a3c76f0ddc573b81a7f3bf11dad1702dd68a6a0521af528da40edd23f8",
   "js/greyfang.js": "c04b2690ee24ea802f52ca84140f5ec86c18470177310106c63b994b347650fe",
   "js/guards.js": "7bfd83d7a806d0ef7817daa7263c5a9da8af99d3d11e326c31f88d459715f3fb",
-  "js/homes.js": "fc7ccb9df0f48d74d8bcc8ad74e1da3b5af887f5e6eaee399d1a7271c1902c9b",
+  "js/homes.js": "2d2581a614fde05698e2ee49b80048d27ff8d5352f978b6f277d63a27eda1f51",
   "js/keep2.js": "c844b122c2ae6046901bca6a2fc0d7a1f02b02e86e8b62483997ebed8540c491",
   "js/life.js": "eea1c5a45b98c246e4c1a1a2a121b22ffb2aa731133d9655692d4e1fa940ca9e",
   "js/loft2.js": "e9bd04d11e24bbfa22dd6bb189aabef68eb562b6254b5d9ce22d651849ff2d93",

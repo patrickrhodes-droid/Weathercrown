@@ -64,8 +64,8 @@ function roomBG(q){return pix(240,160,p=>{const W0=RW[q.w]||RW.plaster,wr=q.wc?(
  if(q.dado){const dr=ROOFS[q.dado]||WD;for(let y=WT-13;y<WT;y++)for(let x=10;x<230;x++)p.set(x,y,tone(dr,.56+PLK(8,3,1)(x,y),x,y));p.rect(10,WT-14,220,2,dr[4])}p.rect(10,WT-2,220,2,tr[2]);p.rect(10,6,220,2,tr[1]);p.rect(10,8,220,1,tr[4]);
  if(q.posts)for(const x of[10,64,118,172,225]){p.rect(x,6,5,WT-6,tr[2]);p.rect(x,6,1,WT-6,tr[4])}
  // the roof and the side walls close it in
- const D0=q.dark?C(q.dark):C('#1c1424'),tp=(x,y)=>{p.set(x,y,D0)};for(let y=0;y<160;y++)for(let x=0;x<240;x++){if(y<6||x<10||x>=230||y>=146){const gap=y>=146&&x>=112&&x<128;if(gap)continue;tp(x,y)}}
- p.rect(8,4,224,2,tr[3]);p.rect(8,4,224,1,tr[4]);for(const x of[8,230]){p.rect(x,4,2,143,tr[3]);p.rect(x===8?8:231,4,1,143,tr[4])}p.rect(8,146,104,2,tr[3]);p.rect(128,146,104,2,tr[3]);p.rect(8,146,104,1,tr[4]);p.rect(128,146,104,1,tr[4]);for(let y=146;y<160;y++)for(let x=112;x<128;x++)p.set(x,y,ff(x,y));p.rect(110,146,2,14,tr[2]);p.rect(128,146,2,14,tr[2]);
+ const D0=q.dark?C(q.dark):C('#1c1424'),tp=(x,y)=>{p.set(x,y,D0)};for(let y=0;y<160;y++)for(let x=0;x<240;x++){if(y<6||x<10||x>=230||y>=146){const gap=!q.shut&&y>=146&&x>=112&&x<128;if(gap)continue;tp(x,y)}}
+ p.rect(8,4,224,2,tr[3]);p.rect(8,4,224,1,tr[4]);for(const x of[8,230]){p.rect(x,4,2,143,tr[3]);p.rect(x===8?8:231,4,1,143,tr[4])}p.rect(8,146,104,2,tr[3]);p.rect(128,146,104,2,tr[3]);p.rect(8,146,104,1,tr[4]);p.rect(128,146,104,1,tr[4]);if(q.shut){p.rect(112,146,16,2,tr[3]);p.rect(112,146,16,1,tr[4])}else{for(let y=146;y<160;y++)for(let x=112;x<128;x++)p.set(x,y,ff(x,y));p.rect(110,146,2,14,tr[2]);p.rect(128,146,2,14,tr[2])}
  for(const[on,x0]of[[q.doorL,0],[q.doorR,230]])if(on){for(let y=78;y<98;y++)for(let x=x0;x<x0+10;x++)p.set(x,y,ff(x,y));p.rect(x0,75,10,3,tr[3]);p.rect(x0,75,10,1,tr[4]);p.rect(x0,98,10,2,tr[2])}
  // where the wall throws its shade
  for(let y=WT;y<WT+4;y++)for(let x=10;x<230;x++)p.set(x,y,mix(p.get(x,y),INK,y<WT+2?.4:.18));for(let y=WT;y<146;y++)for(let x=10;x<13;x++)p.set(x,y,mix(p.get(x,y),INK,.25));
