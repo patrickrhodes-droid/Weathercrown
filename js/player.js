@@ -39,7 +39,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   // teeter on the brink before going over: nobody should fall by accident
   if(!air&&!lock&&(tx||ty)&&!this.plat&&ter!==TR.PIT&&ter!==TR.ICE){const pit=(x,y)=>terAt(x,y-3)===TR.PIT&&!G.ents.some(e=>e.isPlat&&!e.dead&&e.under({x,y}));const px=tx&&pit(this.x+tx+sgn(tx)*2,this.y),py=ty&&pit(this.x,this.y+ty+sgn(ty)*2),pd=!px&&!py&&tx&&ty&&pit(this.x+tx,this.y+ty);if(px||py||pd){this.brinkT=(this.brinkT||0)+1;if(this.brinkT<20){if(px||pd)tx=0;if(py||pd)ty=0;this.teet=6;if(this.brinkT%6===1)puff(this.x+sgn(ix)*5,this.y,1)}}else this.brinkT=0}else if(!tx&&!ty)this.brinkT=0;
   this.moving=!!(ix||iy);const ox=this.x,oy=this.y;const hit=(tx||ty)?move(this,tx,ty):0;
-  if(this.moving){this.anim+=air?0:.125*sp/1.3;if(!air&&fl(this.anim*2)!==this.lastStep){this.lastStep=fl(this.anim*2);if(this.lastStep%2)Snd.fx('step');if(ter===TR.SHALLOW)burst(this.x,this.y,3,WAT.slice(3),{up:.8,life:12});else if((ter===TR.PATH||ter===TR.SAND||ter===TR.ASH)&&this.lastStep%2)puff(this.x,this.y,1,['#e4cc9c'])}}else this.anim=0;
+  if(this.moving){this.anim+=air?0:.125*sp/1.3;if(!air&&fl(this.anim*2)!==this.lastStep){this.lastStep=fl(this.anim*2);if(this.lastStep%2)footfall(ter);if(ter===TR.SHALLOW)burst(this.x,this.y,3,WAT.slice(3),{up:.8,life:12});else if((ter===TR.PATH||ter===TR.SAND||ter===TR.ASH)&&this.lastStep%2)puff(this.x,this.y,1,['#e4cc9c'])}}else this.anim=0;
   if(hit&&!lock&&!air)this.bump(hit,ix,iy,ox,oy,sp);else this.pushT=0;
   if(lock)return;this.actions(air)},
  // corner help, pushing blocks, hopping off ledges
