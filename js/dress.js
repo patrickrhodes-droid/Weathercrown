@@ -39,8 +39,8 @@ function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<
   // flowers grow with their own kind
   if(!B&&clump>.6&&hash2(x,y,5)<.6){const fl2=L.filter(q=>['daisy','poppy','blueb','butter','pinks','mixfl','lav','ghostf','skyfl','tulips'].includes(q));if(fl2.length)n=fl2[fl(vnoise(x/9,y/9,m.seed+33)*fl2.length*.999)]}
   m.decals.push([n,x*T+8+fl(hash2(x,y,72)*8-4),y*T+8+fl(hash2(x,y,73)*8-4)]);skip.add(k+1);skip.add(k+m.w)}}
-function binDecals(m){m.dbin=new Map();m.decals.forEach((d,i)=>{const s=decS(d[0]),x0=d[1]-(s.width>>1),y0=d[2]-(s.height>>1);for(let j=fl(y0/CH);j<=fl((y0+s.height)/CH);j++)for(let i2=fl(x0/CH);i2<=fl((x0+s.width)/CH);i2++){const k=j*4096+i2;let b=m.dbin.get(k);if(!b)m.dbin.set(k,b=[]);b.push([s,x0,y0])}})}
-function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y]of b)c.g.drawImage(s,x-i*CH,y-j*CH)}
+function binDecals(m){m.dbin=new Map();m.decals.forEach((d,i)=>{const s=decS(d[0]),x0=d[1]-(s.width>>1),y0=d[2]-(s.height>>1);for(let j=fl(y0/CH);j<=fl((y0+s.height)/CH);j++)for(let i2=fl(x0/CH);i2<=fl((x0+s.width)/CH);i2++){const k=j*4096+i2;let b=m.dbin.get(k);if(!b)m.dbin.set(k,b=[]);b.push([s,x0,y0,d[4]])}})}
+function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y,w]of b){if(m.theme&&w!==1){let ok=true;for(const[a,q]of[[.5,.5],[.1,.5],[.9,.5],[.5,.12],[.5,.88]]){const k=fl((y+s.height*q)/T)*m.w+fl((x+s.width*a)/T);if(m.ter[k]!==TR.FLOOR){ok=false;break}}if(!ok)continue}if(w===2)c.g.globalAlpha=.62;c.g.drawImage(s,x-i*CH,y-j*CH);c.g.globalAlpha=1}}
 // look at a thing: a few words, and something for your trouble the first time
 class Gaze extends Obj{constructor(s){super(s);this.flat=1;this.verb='Look';this.iw=s.iw||14;this.ih=14;this.key='gz:'+G.map.id+':'+s.tx+','+s.ty}interact(){const me=this,s=this.s;Snd.fx('open');run(function*(){const t=typeof s.txt==='function'?s.txt():s.txt;yield*talk(null,Array.isArray(t)?t:[t]);if(s.got&&!F(me.key)){setF(me.key);later(1,()=>getItem(s.got))}})}draw(){}}
 SPAWN.gaze=s=>new Gaze(s);
@@ -114,4 +114,4 @@ longacre(D){
  D.sow(['hay','hayrick','logs','bench','flowerbed','hive'],38,[214,8,96,100],1,9);D.sow(['rune','col','colb','lantree','gossip1','logs'],44,[8,8,118,100],2,9);D.sow(['hay','hayrick','logs','hive','bench','applecart','scare'],54,[300,8,130,100],3,10);D.sow(['wagon'],3,[300,20,120,80],8,30);D.sow(['bench','logs','hay','flowerbed','hive'],36,[130,8,84,100],4,9)}};
 // nobody should be mugged for opening their post
 function calmPost(m){const B=m.spawns.filter(s=>s.t==='postbox');if(B.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||B.every(b=>hyp(b.tx-s.tx,(b.ty-s.ty)*1.15)>8.5))}
-function dressUp(m,id){m.decals=[];if(m.theme)return;const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);litter(m,D);binDecals(m)}
+function dressUp(m,id){m.decals=[];if(m.theme){dressDeep(m,id);binDecals(m);return}const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);litter(m,D);binDecals(m)}

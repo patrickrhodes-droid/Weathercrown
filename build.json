@@ -1,7 +1,7 @@
 {
- "build": 46,
+ "build": 47,
  "files": {
-  "index.html": "adf8c14b047b029f1fa664340f2bd9661484507989e4a3ca37758ad522aa95ad",
+  "index.html": "1048adf7fa8e23e394ab2853928cd3a6ab9fbf39815ae36d469b49abe5cab1e2",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -10,17 +10,20 @@
   "js/ambient.js": "3b56649a5f248fd13ef948f6485d3ff4bea9385e72c30d4850c63eeebcf1750d",
   "js/art_beasts.js": "45fb6bb847940f1b3b075b44714ce79b7cd6b502b7a866063cee4ab23bd9cb88",
   "js/art_big.js": "47e66a8ed0256cbe3de5a79d334e6e30744c166d8f68323ffa04472fe008cfee",
+  "js/art_boss.js": "898071c585702277529eaa84ef499ed117847b6e2d953a8e165f803e29f0d088",
   "js/art_chars.js": "38c80348a916ae48ff39eec58be4053fe0f532e733fd2ae77362e342cd14ff2f",
+  "js/art_deep.js": "d544c0a8fd6a53b1b92bf55eb5c07e5ba0113b2fd6b398f3fe78e496ef26b3e9",
   "js/art_faces.js": "452bebc20c4a94ac6af2d36026c7fff0e4fbba459abc8b51801fa15728b01760",
   "js/art_gates.js": "7cf49f9f08acc48e82d1cd4ae320d6f48c07f6b4851af6d6dacaddaefbc98841",
   "js/art_ground.js": "39c617db4747fe0362f4447059dae2ed45440c32adb6488672f7d3076b42a5b5",
   "js/art_hero.js": "5c6fa31f8938b33e44de1057d55b46e2404f21c10216332bc637e64e2cde407c",
+  "js/art_hold.js": "5f82f6a22b51202d11dca20fa8e7b029c9fb77a8d958b584f81ef1c33e8efb11",
   "js/art_homes.js": "77be5e35e6a5e075185a951f8e016a7922b4dc8e65f221179119c62f5d404035",
   "js/art_land.js": "5cedacca738f90849c903583e5b624ad567ce65a49b510554292d8ca44f42b05",
   "js/art_mobs.js": "87bb9e0debe3fbe6da0f90d811e93552170353a69a150f1c897d9f781fd1af58",
   "js/art_rooms.js": "6905c25d1c3cc09b495e73603388a8b480c0f8894918f0b875146328f23fc562",
   "js/art_sets.js": "6dac26d003e85661d67e8089807e3e29cecf1fe02005be134ef6fe1c99f9d5a7",
-  "js/art_tiles.js": "9336d5893859da7e204ddca2dad720c19a64d79614cff14b13e0e67b93eb369c",
+  "js/art_tiles.js": "de63d4a2923be4b5cc142824dd4853d20792c96602902de5c15585e3635b9efd",
   "js/audio.js": "e98af16fe3c0fe0e23a69018b43ddaec431e056cb29e9afccc0a6482e38bd036",
   "js/bosses.js": "fb219477f708042b43cdebed895f9c010d9cda2932ba24b579c928201c95e820",
   "js/cast.js": "a6c13d636c7a1b2f4dbdbd9baa688342781724e3859cdd354978f994febdc510",
@@ -28,7 +31,7 @@
   "js/core.js": "2d89b03942a1eb89b774844ea962465e3247f802c4ae7eb07e7c365836ae20bb",
   "js/deep.js": "ececa855aa0a22924e0ab28cb4f90f90416823fb44acf56d81ed88bfcbcb528b",
   "js/deep2.js": "9270660d4151fcf77fce8ae62d06ff09cc4829c34b1526db1496c0ada35bad5a",
-  "js/dress.js": "bca98b6142259d23af7cab0acbf0dc47e755841b4b4086161e055c9b4c21080a",
+  "js/dress.js": "0daa05028f3ae4b6fa1d8318da488e270053e694deb1d3241e3904c5a6248143",
   "js/enemies.js": "3a1ea150344368ee9f3d05fe4e03a0a37f85b4f7ae9076469ecf8d41e6e82d3e",
   "js/ents.js": "4451a3fdac71c8f585cef470031535dec7fc2ee47193db7769de3f99d8fb55c3",
   "js/explore.js": "8e79e76c53831b1ed452e5d05f39de7a18b95a19f9b6dc0884a4ca2c59f92398",
@@ -57,6 +60,6 @@
   "js/tide2.js": "6fdbbf02992fb8cb68d78fa4a56caa56adf30f7e3f8a73f9ed123a9d3ac4f8e4",
   "js/tomb2.js": "c75f18008b5df7a679ee1ecc0ce8c86f1667c7c960ab88d6cb4cac1dbb62365a",
   "js/ui.js": "91fca3b17e7577662733062d599b60ff0ab4336d80af92baa506d61e2a1ffc37",
-  "js/world.js": "9f863f950e2c0c0689009dc15d2b8d5bdefe4739127a041cca537f53596737a4"
+  "js/world.js": "d6302fb22864431ed33af23470588e5de54ae78d8bdca1cd360cba3687fea2cc"
  }
 }

@@ -47,7 +47,7 @@ function compileMap(id){
  {const F0=new Set(['gloop','thistle','bat','spitter','burrow','raider','boar','crow','wolf','beetle','shroom','rattler','guard','archer','lancer','imp','wisp','shade']);if(!d.theme)m.spawns=m.spawns.filter(s=>{if(!F0.has(s.t))return true;const k=s.ty*m.w+s.tx;return !(m.sol[k]===1||[4,10,14].includes(m.ter[k])&&s.t!=='bat'&&s.t!=='crow')})}
  // cliffs: the tiles below a raised block are its face
  m.face=new Uint8Array(m.w*m.h);if(!d.theme)for(let x=0;x<m.w;x++)for(let y=1;y<m.h;y++){const h=m.hgt[y*m.w+x];if(m.ter[y*m.w+x]===TR.STAIR)continue;for(let k=1;k<=3&&y-k>=0;k++){const q=(y-k)*m.w+x;if(m.ter[q]===TR.STAIR)break;if(m.hgt[q]-h>=k){m.face[y*m.w+x]=m.hgt[q]-h;m.obj[y*m.w+x]=0;break}}}
- if(!d.theme)dressUp(m,id);
+ dressUp(m,id);
  for(const p of m.props)if(p.door){const x=fl(p.x/T),y=fl((p.y-1)/T),k=y*m.w+x;m.face[k]=0;m.hgt[k]=m.hgt[k+m.w]||0;
   // a doorstep is never blocked: anything set down on it is taken away again
   m.obj[k]=0;for(let j=1;j<3;j++){const q=k+j*m.w;if(q>=m.obj.length)break;if(m.obj[q]>=OB.BUSH)m.obj[q]=0;if(m.sol[q])for(let n=m.props.length-1;n>=0;n--){const o=m.props[n];if(!o.door&&fl(o.x/T)===x&&fl((o.y-1)/T)===y+j&&!o._){m.props.splice(n,1);m.sol[q]=0}}}}

@@ -81,6 +81,19 @@ function chasm(ter,x,y,cx,cy,P,m){const lx=x&15,ly=y&15,pit=(a,b)=>ter(a,b)===TR
  const side=Math.min(dL-j1,dR-j2);if(side<7)return mix(R[1],0xff1a0c12,Math.min(1,.45+side/12+bay(x,y)*.12));
  return vnoise(x/26,y/12,37)+bay(x,y)*.12>.78?0xff2c1a22:0xff1a0c12}
 // ---------- paint a window of the ground (margins feed edges and cliffs) ----------
+// the tops of the walls: every dungeon is cut out of something, and it shows
+const lighter=(a,t)=>mix(a,'#ffffff',t),TOPS={
+ root:(r,x,y)=>{const k=Math.sin((x+vnoise(x/19,y/23,4)*46)*.42+Math.sin(y*.05)*2);return k>.86?lighter(r[2],.1):k>.5?r[2]:k<-.8?r[0]:r[1]},
+ mine:(r,x,y)=>{const a=vnoise(x/9,y/8,6),b=vnoise((x+3)/9,(y+3)/8,6);return hash2(x>>1,y>>1,9)>.992?C('#f0a040'):a-b>.09?lighter(r[2],.08):a-b<-.09?r[0]:a>.6?r[2]:r[1]},
+ ice:(r,x,y)=>{const a=(x+y*2)%34,b=(x*2-y+4000)%46;return a<1||b<1?lighter(r[2],.22):a<3||b<3?r[2]:hash2(x>>2,y>>2,5)>.95?r[2]:r[1]},
+ tide:(r,x,y)=>{const Y=fl(y/8),X=(x+(Y&1)*8)%16-8,d=X*X+((y%8)-1)**2*1.4;return d>46&&d<64?r[2]:d>=64?r[0]:r[1]},
+ castle:(r,x,y)=>{const row=fl(y/12),q=(x+(row&1)*13)%26,v=y%12;return v===11||q===25?r[0]:v===0||q===0?lighter(r[2],.06):hash2(fl((x+(row&1)*13)/26),row,3)>.7?r[2]:r[1]},
+ loft:(r,x,y)=>{const q=y%9,j=(x+fl(y/9)*31)%58;return q===8||j===0?r[0]:q===0?lighter(r[2],.06):r[1+(hash2(fl((x+fl(y/9)*31)/58),fl(y/9),2)>.6?1:0)]},
+ crypt:(r,x,y)=>{const row=fl(y/10),q=(x+(row&1)*9)%18,v=y%10;return v===9||q===17?r[0]:hash2(fl((x+(row&1)*9)/18),row,5)>.8?r[2]:(v===0||q===0)?r[2]:r[1]},
+ tomb:(r,x,y)=>{const row=fl(y/14),q=(x+(row&1)*16)%32,v=y%14;return v===13||q===31?r[0]:v===0||q===0?lighter(r[2],.08):hash2(x>>1,y>>1,6)>.96?r[2]:r[1]},
+ cave:(r,x,y)=>{const a=vnoise(x/10,y/9,16),b=vnoise((x+3)/10,(y+3)/9,16);return a-b>.09?lighter(r[2],.06):a-b<-.09?r[0]:r[1]}};
+// and a border let into the floor, a hand's breadth in from the walls
+const BANDS={ice:['#6c9cd0','#e8fcff',12],tide:['#2c5868','#d8b858',10],castle:['#3c3454','#a87c2c',16],loft:['#94a8d0','#ffffff',14],crypt:['#2c3448','#8ca4b0',18],tomb:['#8c5830','#2c8084',12],mine:['#503040','#c06430',22]};
 function buildGround(m,X0=0,Y0=0,W0=m.w*T,H0=m.h*T){
  const ML=6,MT=Math.min(74,Y0),MB=4,OX=X0-ML,OY=Y0-MT;const w=W0+ML*2,h=H0+MT+MB,PB=GP[m.pal||'meadow'],th=TH[m.theme],ty=new Uint8Array(w*h),hp=new Uint8Array(w*h),out=new Uint32Array(w*h);
  const ter=(x,y)=>m.ter[clamp(y,0,m.h-1)*m.w+clamp(x,0,m.w-1)],hg=(x,y)=>m.hgt[clamp(y,0,m.h-1)*m.w+clamp(x,0,m.w-1)];
@@ -103,7 +116,7 @@ function buildGround(m,X0=0,Y0=0,W0=m.w*T,H0=m.h*T){
    if(face)c=wallCol(th,x,y,y&15,16,cx,cy);
    else{c=th.top[1];const lx=x&15,ly=y&15;const L=ter(cx-1,cy),Rr=ter(cx+1,cy),U=ter(cx,cy-1),fL=L!==TR.WALL&&L!==0||(L===TR.WALL&&cy+1<m.h&&ter(cx-1,cy+1)!==TR.WALL&&ter(cx-1,cy+1)!==0),fR=Rr!==TR.WALL&&Rr!==0||(Rr===TR.WALL&&cy+1<m.h&&ter(cx+1,cy+1)!==TR.WALL&&ter(cx+1,cy+1)!==0);
     const D=cy+1<m.h&&ter(cx,cy+1)===TR.WALL&&cy+2<m.h&&![TR.WALL,TR.VOID].includes(ter(cx,cy+2));
-    if((fL&&lx<3)||(fR&&lx>12)||(U!==TR.WALL&&U!==0&&ly<3)||(D&&ly>12))c=(lx===0&&fL)||(lx===15&&fR)||(ly===0&&U!==TR.WALL)?th.wa[3]:th.wa[1];else if(hash2(x>>2,y>>2,8)>.9)c=th.top[2]}}
+    if((fL&&lx<3)||(fR&&lx>12)||(U!==TR.WALL&&U!==0&&ly<3)||(D&&ly>12))c=(lx===0&&fL)||(lx===15&&fR)||(ly===0&&U!==TR.WALL)?th.wa[3]:th.wa[1];else c=TOPS[m.theme]?TOPS[m.theme](th.top,x,y):hash2(x>>2,y>>2,8)>.9?th.top[2]:c}}
   else if(t===TR.FLOOR)c=th?floorCol(th,x,y,cx,cy):groundCol(TR.COBBLE,x,y,P,m);
   else if(t===TR.CARPET){const a=(th?th.acc:PAL.red),lx=x&15,ly=y&15;const e=(ter(cx-1,cy)!==t&&lx<2)||(ter(cx+1,cy)!==t&&lx>13)||(ter(cx,cy-1)!==t&&ly<2)||(ter(cx,cy+1)!==t&&ly>13);c=e?PAL.brass[2]:((x+y)%8<1||(x-y+800)%8<1)?a[0]:a[1]}
   else if(t===TR.WOOD){const py=y%8,row=fl(y/8);c=py===7?PAL.tan[0]:(x+row*19)%37===0?PAL.tan[0]:py===0?PAL.tan[3]:PAL.tan[2]}
@@ -124,6 +137,7 @@ function buildGround(m,X0=0,Y0=0,W0=m.w*T,H0=m.h*T){
    else if(k){out[i]=k===1?bank[0]:k<5?(k===2?bank[2]:bank[1]):k===5?bank[0]:k===6?w4[4]:w4[3]}
    else{const L=x>0&&!same(ty[i-1])&&!br(ty[i-1]),R2=x<w-1&&!same(ty[i+1])&&!br(ty[i+1]),D=y<h-1&&!same(ty[i+w])&&!br(ty[i+w]);if(L||R2||D)out[i]=w4[4];else if((x>1&&!same(ty[i-2])&&!br(ty[i-2]))||(x<w-2&&!same(ty[i+2])&&!br(ty[i+2]))||(y<h-2&&!same(ty[i+2*w])&&!br(ty[i+2*w])))out[i]=w4[3];
     if(t===TR.WATER&&((x>3&&ty[i-3]===TR.SHALLOW)||(x<w-3&&ty[i+3]===TR.SHALLOW)||(y>2&&ty[i-2*w]===TR.SHALLOW)||(y<h-2&&ty[i+2*w]===TR.SHALLOW))&&(x+OX+y+OY)%2)out[i]=w4[2]}}
+  if(th&&t===TR.FLOOR&&BANDS[m.theme]&&!m.def.home){const B=BANDS[m.theme];let d=99;for(let k=1;k<9&&d>8;k++)if(x>=k&&ty[i-k]===TR.WALL||x+k<w&&ty[i+k]===TR.WALL||y>=k&&ty[i-k*w]===TR.WALL||y+k<h&&ty[i+k*w]===TR.WALL)d=k;if(d===7)out[i]=C(((x+OX+y+OY)%B[2]+B[2])%B[2]<2?B[1]:B[0]);else if(d===6||d===8)out[i]=mix(out[i],C(B[0]),.4)}
   if(th&&t!==TR.WALL&&t!==TR.VOID){const q=up(i,1,x,y),q3=y>=4?ty[i-4*w]:t;if(q===TR.WALL)out[i]=mix(out[i],0xff000000,.45);else if(q3===TR.WALL)out[i]=mix(out[i],0xff000000,.22);else if(x>1&&ty[i-2]===TR.WALL)out[i]=mix(out[i],0xff000000,.22)}}
  // cliffs: extrude raised ground downwards
  if(soft){const r=P.r,d0=(x,y)=>{for(let k=1;k<=4;k++)if(x-k>=0&&hp[y*w+x-k]>0)return true;return false};for(let x=0;x<w;x++){let top=-1,hh=0;for(let y=0;y<h;y++){const i=y*w+x,H=hp[i],st=ty[i]===TR.STAIR;
