@@ -2,7 +2,7 @@
 // ---------- small lives and passing hours ----------
 // time of day: ten minutes from dawn to dawn, and never too dark to see by
 const DAYLEN=36000,HOURS=[[0,[255,255,255]],[.58,[255,255,255]],[.64,[255,206,160]],[.69,[206,150,190]],[.74,[126,134,214]],[.9,[120,132,216]],[.94,[196,168,214]],[.98,[255,226,200]],[1,[255,255,255]]];
-const dayT=()=>((S.play||0)%DAYLEN)/DAYLEN,isNight=()=>{const t=dayT();return t>.7&&t<.93};
+const dayT=()=>(((S.play||0)+(S.f&&S.f.dayo||0))%DAYLEN)/DAYLEN,sleepTill=t=>{const n=((t-dayT())%1+1)%1;S.f.dayo=((S.f.dayo||0)+Math.round(n*DAYLEN))%DAYLEN},isNight=()=>{const t=dayT();return t>.7&&t<.93};
 const openSky=()=>G.map&&!G.map.theme&&!G.map.def.sky&&!G.map.def.dark&&G.map.id!=='yard';
 function hourTint(){const t=dayT();let i=0;while(HOURS[i+1][0]<t)i++;const[a,A]=HOURS[i],[b,B]=HOURS[i+1],k=(t-a)/(b-a);const c=A.map((v,j)=>Math.round(lerp(v,B[j],k)));return c[0]>250&&c[1]>250?null:c}
 const _gl={};function glow(r,c){const k=r+c;if(_gl[k])return _gl[k];const s=mkCanvas(r*2,r*2),q=C(c),im=s.g.createImageData(r*2,r*2);for(let y=0;y<r*2;y++)for(let x=0;x<r*2;x++){const d=hyp(x-r+.5,y-r+.5)/r+bay(x,y)*.14,a=d<.34?.5:d<.62?.3:d<.94?.14:0,i=(y*r*2+x)*4;im.data[i]=q&255;im.data[i+1]=q>>8&255;im.data[i+2]=q>>16&255;im.data[i+3]=a*255}s.g.putImageData(im,0,0);return _gl[k]=s}
@@ -35,7 +35,7 @@ const _gi=getItem;getItem=function(it,s={}){if(it.startsWith('dye:')){const k=it
  if(it==='hat'){setF('hat');run(function*(){P.st='get';P.tm=0;P.dir='down';P.getIcon=icon('strawhat');Snd.jingle('item');yield 26;yield*talk('A straw hat, with ear holes',['It is for *Biscuit*. She will pretend not to care.']);P.st='idle'});return}return _gi(it,s)};
 IC.dye=k=>pix(16,16,p=>{const c=DYES[k][1];p.rect(5,2,6,3,PAL.tan[2]);p.ell(8,10,5.6,5,C(c[0]));p.ell(6.6,8.6,3,2.6,C(c[1]));p.outline(INK)});
 IC.strawhat=()=>pix(18,12,p=>{p.ell(9,8,8,2.6,PAL.mustard);p.ell(9,5,4.6,4,PAL.mustard);p.rect(5,6,9,1,PAL.red[2]);p.outline(INK)});
-{const t=NPCS.f_twill.talk;NPCS.f_twill.talk=function*(n){yield*t.call(this,n);const L=['gold',...Object.keys(S.dyes||{}).filter(k=>k!=='gold')];if(L.length<2)return;const r=yield*ask(n.name,'Shall I change that scarf for you?',[...L.map(k=>DYES[k][0]),'It is fine']);if(r<L.length){S.dye=L[r];Snd.jingle('small')}}}
+{const t=NPCS.f_twill.talk;NPCS.f_twill.talk=function*(n){yield*t.call(this,n);const L=['gold',...Object.keys(S.dyes||{}).filter(k=>k!=='gold')];if(L.length<2)return;for(let p=0;;){const N=L.length>6?5:6,Q=L.slice(p*N,p*N+N),more=L.length>N;const r=yield*ask(n.name,'Shall I change that scarf for you?',[...Q.map(k=>DYES[k][0]),...(more?['More colours']:[]),'It is fine']);if(r<Q.length){S.dye=Q[r];Snd.jingle('small');return}if(more&&r===Q.length){p=(p+1)*N<L.length?p+1:0;continue}return}}}
 // after a delivery, word gets round
 {const d=deliver;deliver=function*(n,id){const r=yield*d(n,id);if(r&&PARCELS[id]){const q=PARCELS[id];later(60,()=>run(function*(){Snd.fx('squawk');yield*talk('Vane',[`Word travels. Somebody has left you a *parcel*, ${q[4]}. I have marked it on the map.`])}))}return r}}
 const parcelOpen=id=>{const q=PARCELS[id];return F('del:'+id)&&!F('e:'+q[0]+':'+q[1]+','+q[2])};
