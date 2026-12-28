@@ -43,7 +43,7 @@ function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<
 function binDecals(m){m.dbin=new Map();m.decals.forEach((d,i)=>{const s=decS(d[0]),x0=d[1]-(s.width>>1),y0=d[2]-(s.height>>1);for(let j=fl(y0/CH);j<=fl((y0+s.height)/CH);j++)for(let i2=fl(x0/CH);i2<=fl((x0+s.width)/CH);i2++){const k=j*4096+i2;let b=m.dbin.get(k);if(!b)m.dbin.set(k,b=[]);b.push([s,x0,y0,d[4]])}})}
 function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y,w]of b){if(m.theme&&w!==1){let ok=true;for(const[a,q]of[[.5,.5],[.1,.5],[.9,.5],[.5,.12],[.5,.88]]){const k=fl((y+s.height*q)/T)*m.w+fl((x+s.width*a)/T);if(m.ter[k]!==TR.FLOOR){ok=false;break}}if(!ok)continue}if(w===2)c.g.globalAlpha=.62;c.g.drawImage(s,x-i*CH,y-j*CH);c.g.globalAlpha=1}}
 // look at a thing: a few words, and something for your trouble the first time
-class Gaze extends Obj{constructor(s){super(s);this.flat=1;this.verb='Look';this.iw=s.iw||14;this.ih=14;this.key='gz:'+G.map.id+':'+s.tx+','+s.ty}interact(){const me=this,s=this.s;Snd.fx('open');run(function*(){const t=typeof s.txt==='function'?s.txt():s.txt;yield*talk(null,Array.isArray(t)?t:[t]);if(s.got&&!F(me.key)){setF(me.key);later(1,()=>getItem(s.got))}})}draw(){}}
+class Gaze extends Obj{constructor(s){super(s);this.flat=1;this.verb='Look';this.iw=s.iw||14;this.ih=14;this.key='gz:'+G.map.id+':'+s.tx+','+s.ty}interact(){const me=this,s=this.s;if(s.txt==='.'){run(wish);return}Snd.fx('open');run(function*(){const t=typeof s.txt==='function'?s.txt():s.txt;yield*talk(null,Array.isArray(t)?t:[t]);if(s.got&&!F(me.key)){setF(me.key);later(1,()=>getItem(s.got))}})}draw(){}}
 SPAWN.gaze=s=>new Gaze(s);
 const m0=(D,t,x,y,o)=>{D.m.spawns.push(Object.assign({t,x:x*T+8,y:y*T+15,tx:x,ty:y},o||{}));D.taken.add(D.k(x,y));D.m.obj[D.k(x,y)]=0};
 const DRESS={
@@ -68,7 +68,7 @@ whisperwood(D){
  D.big('house',54,19,{to:'int_fenn',w:5});D.big('biglog',8,13);
  D.sow(['mush','mush2','mush','lantree','logs'],16,[4,4,36,26],1,5);D.sow(['mush','mush2','rune','lantree'],14,[48,4,38,30],2,5);D.sow(['mush','mush2','logs','lantree'],16,[4,32,80,24],3,5)},
 highmarket(D){
- D.lay('plazaS',45,25.6);D.big('fountain',41,26,{look:['Four stone winds hold the crown up. They take it in turns to look tired.','You fish out a coin somebody else wished on. It did not say *what* they wished for.'],got:'coin20'});
+ D.lay('plazaS',45,25.6);D.big('fountain',41,26,{look:'.',act:1});
  D.mv('leaves',66,12,71,15);D.big('museum',62,13,{to:'int_museum'});D.drop('statue',64,18);D.big('queenstat',63,18,{look:["*QUEEN AUDEN THE FIRST.* She climbed the mountain, argued with the weather for nine days, and came down with a crown.",'The weather is said to have *enjoyed* it.']});
  D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',22,12);D.drop('lamp',56,18);D.drop('lamp',56,45);D.bits([['topiary',18,14],['topiary',23,14],['bench',20,13],['flowerbed',25,14]]);
  for(const[x,y]of[[40,17],[49,17],[40,22],[49,22],[33,29],[56,29]])D.bit('lampp',x,y,{road:1});
