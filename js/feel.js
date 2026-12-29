@@ -1,41 +1,48 @@
 'use strict';
 // ================= THE SWORD TEST: which one feels better, one or two? =================
-// Nothing in here reaches the real game: only a creature carrying .feel behaves differently, and only the test hands those out.
+// Patrick's answers from the test are in the real game: see hitFeel. A creature carrying .feel is one of the test's own and does as the test says.
 // fl flinch, sh shove, big last blow of the three, ko how they go, wt whether heavy things act heavy. All noughts is the game as it stands
 const FEEL0={fl:0,sh:0,big:0,ko:0,wt:0},FLF=[0,7,13,20],SHV=[0,2,3.8,6],BGM=[1,1.6,2.3],KOF=[0,9,15],KOV=[0,4.2,6.6];
-const FWORD={fl:['None','Small','Medium','Large'],sh:['As it is now','Small','Medium','Large'],big:['No','Medium','Huge'],ko:['Pop on the spot','Short throw','Long throw'],wt:['No, all the same','Yes']};
+const FWORD={fl:['None','Small','Medium','Large'],sh:['As it was','Small','Medium','Large'],big:['No','Medium','Huge'],ko:['Pop on the spot','Short throw','Long throw'],wt:['No, all the same','Yes']};
 const FNAME={fl:'Flinch',sh:'Shove',big:'Bigger last hit',ko:'Kills',wt:'Weight you can see'};
 const FWHAT={fl:'How long a hit stops them dead',sh:'How far a hit pushes them',big:'The third swing sends them flying',ko:'What the last blow does to them',wt:'Boars barely rock while little ones fly'};
+// light things as he liked the gloop, middling as the crab, heavy as the boar. Bosses, minibosses, wanted beasts and rooted things stay put
+const FEEL_={light:{fl:3,sh:3,big:1,ko:0,wt:1},mid:{fl:2,sh:2,big:1,ko:0,wt:1},heavy:{fl:3,sh:2,big:1,ko:0,wt:1}};
+const FEELK={Gloop:'light',Thistle:'light',Bat:'light',Imp:'mid',Wisp:'light',Jelly:'light',Shroom:'light',Crow:'light',Shade:'mid',Crab:'mid',Wolf:'mid',Burrow:'mid',Raider:'mid',Rattler:'mid',Archer:'mid',Cowl:'mid',Boar:'heavy',Beetle:'heavy',Guard:'heavy',Lancer:'heavy'};
+const hitFeel=e=>e.boss||e.mini||e.big||e.named?null:FEEL_[FEELK[e.constructor.name]]||null;
 const labOn=()=>!!(G.lab&&G.map&&G.map.id==='lab'&&G.scene==='game');
 const isZero=f=>!f.fl&&!f.sh&&!f.big&&!f.ko&&!f.wt;
-{const F0=Foe.prototype,h0=F0.hit,d0=F0.die,u0=F0.update,dr0=F0.draw,heavy=(e,f)=>f.wt&&(e.mass||1)>=2;
+{const F0=Foe.prototype,h0=F0.hit,d0=F0.die,u0=F0.update,dr0=F0.draw,heavy=(e,f)=>f.wt&&(e.feel?(e.mass||1)>=2:f===FEEL_.heavy);
  // mostly the way you swung, a little the way they were standing
  const way=e=>{const v=DIR[P.dir],a=Math.atan2(e.y-P.y,e.x-P.x);let x=Math.cos(a),y=Math.sin(a);if(P.st==='atk'||P.st==='thrust'){x=v[0]*.85+x*.3;y=v[1]*.85+y*.3}const d=hyp(x,y)||1;return[x/d,y/d]};
- F0.hit=function(d,o,k){const f=this.feel;if(!f||k!=='sword')return h0.call(this,d,o,k);const L=G.lab,u=way(this),m0=this.m,last=P.st!=='atk';this.way_=u;if(L)L.hits[this.no]=(L.hits[this.no]||0)+1;this.ms={x:this.x,y:this.y,u,t:0,st:0};
+ F0.hit=function(d,o,k){const f=this.feel||(this.fe=hitFeel(this));if(!f||k!=='sword')return h0.call(this,d,o,k);const busy=this instanceof Raider&&(this.m==='wind'||this.m==='swing');const L=G.lab,u=way(this),m0=this.m,last=P.st!=='atk';this.way_=u;if(L)L.hits[this.no]=(L.hits[this.no]||0)+1;this.ms={x:this.x,y:this.y,u,t:0,st:0};
   h0.call(this,d,o,k);if(this.dead||this.koT>0||isZero(f))return;const hv=heavy(this,f);
   let v=f.sh?SHV[f.sh]:hyp(this.kx,this.ky),n=FLF[f.fl],fly=0;
-  if(last&&f.big&&!hv){v=(f.sh?SHV[f.sh]:3.8)*BGM[f.big];n=Math.max(Math.round(n*1.3),f.big>1?20:14);fly=1}
-  if(hv){v=Math.min(v,2)*.55;n=Math.min(n,4);if(m0==='go')n=0;P.kx-=u[0]*1.5;P.ky-=u[1]*1.5;G.stop+=1;this.rk=10}
+  if(last&&f.big&&!hv&&!busy){v=(f.sh?SHV[f.sh]:3.8)*BGM[f.big];n=Math.max(Math.round(n*1.3),f.big>1?20:14);fly=this.fly?0:1}
+  if(busy){n=0;v*=.5}if(this.ice>0)n=0;
+  if(hv){v=Math.min(v,2)*.55;n=Math.min(n,4);if(m0==='go')n=0;if(!o.shot){P.kx-=u[0]*1.5;P.ky-=u[1]*1.5}G.stop+=1;this.rk=10}
   this.kx=u[0]*v;this.ky=u[1]*v;
   // three in a row and it has had enough: nobody can be held against a hedge for ever
   if(G.t-(this.gt||-99)>64)this.gn=0;this.gt=G.t;this.gn=(this.gn||0)+1;if(this.gn>3&&!fly){n=0;this.guts=26}
-  if(n&&!hv){if(m0==='leap'||m0==='go'){this.m='';this.c=0}this.z=0;this.sq=8}
+  if(n&&!hv){if(m0==='leap'||m0==='go'){this.m='';this.c=0}if(!this.fly)this.z=0;this.sq=8}
   if(n){this.flT=this.flN=n;this.fly_=fly}this.pop=hv?0:this.pop};
  F0.die=function(){const f=this.feel;if(!f||!f.ko||this.koT===-1||this.dying||!this.way_)return d0.call(this);if(this.koT>0)return;const u=this.way_,v=KOV[f.ko]*(heavy(this,f)?.45:1);this.koT=this.koN=KOF[f.ko];this.flT=0;this.kx=u[0]*v;this.ky=u[1]*v;this.inv=99;this.pop=0;G.stop=Math.max(G.stop,6);shake(2)};
  const slide=e=>{if(!e.kx&&!e.ky)return;const s=hyp(e.kx,e.ky);move(e,e.kx,e.ky);e.kx*=.8;e.ky*=.8;if(s>1.4&&!(e.z>2)&&e.t%2===0)puff(e.x-e.kx,e.y,1,['#d8c8a0','#b8a880']);if(s<.35)e.kx=e.ky=0};
- F0.update=function(){if(!this.feel)return u0.call(this);const M=this.ms;if(M){M.t++;if(this.flT>0)M.st++;if(!M.ok&&G.lab&&!this.dead&&(M.t>=24||M.t>4&&!isZero(this.feel)&&!(this.flT>0)&&!this.kx&&!this.ky)){M.ok=1;G.lab.last={px:Math.round((this.x-M.x)*M.u[0]+(this.y-M.y)*M.u[1]),st:M.st,no:this.no,t:G.t};if(G.lab.mode==='free'){const a=[M.x,M.y],b=[this.x,this.y],c=this.no===1?'#a8b0d8':'#fce060';add(new Fx(0,0,70,(g,_x,_y,k)=>{g.globalAlpha=1-k;g.fillStyle=c;const n=Math.max(2,Math.round(hyp(b[0]-a[0],b[1]-a[1])/3));for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(a[0],b[0],i/n)-G.cam.x),Math.round(lerp(a[1],b[1],i/n)-G.cam.y),i===0||i===n?3:1,i===0||i===n?3:1);g.globalAlpha=1}))}}}
+ F0.update=function(){if(!this.feel&&!this.fe)return u0.call(this);const M=this.ms;if(M){M.t++;if(this.flT>0)M.st++;if(!M.ok&&G.lab&&!this.dead&&(M.t>=24||M.t>4&&!isZero(this.feel||this.fe)&&!(this.flT>0)&&!this.kx&&!this.ky)){M.ok=1;G.lab.last={px:Math.round((this.x-M.x)*M.u[0]+(this.y-M.y)*M.u[1]),st:M.st,no:this.no,t:G.t};if(G.lab.mode==='free'){const a=[M.x,M.y],b=[this.x,this.y],c=this.no===1?'#a8b0d8':'#fce060';add(new Fx(0,0,70,(g,_x,_y,k)=>{g.globalAlpha=1-k;g.fillStyle=c;const n=Math.max(2,Math.round(hyp(b[0]-a[0],b[1]-a[1])/3));for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(a[0],b[0],i/n)-G.cam.x),Math.round(lerp(a[1],b[1],i/n)-G.cam.y),i===0||i===n?3:1,i===0||i===n?3:1);g.globalAlpha=1}))}}}
   if(this.sq>0)this.sq--;if(this.rk>0)this.rk--;if(this.guts>0)this.guts--;
   if(this.koT>0){this.t++;this.fl=this.koT%4<2?6:0;slide(this);this.z=Math.sin((1-this.koT/this.koN)*PI)*(this.koN>10?13:7);if(--this.koT===0){this.z=0;this.koT=-1;this.hp=0;d0.call(this)}return}
   if(this.flT>0&&!(this.ice>0)&&!this.hooked){this.t++;if(this.inv>0)this.inv--;if(this.fl>0)this.fl--;if(this.pop>0)this.pop--;slide(this);this.flT--;if(this.fly_){this.z=Math.sin((1-this.flT/this.flN)*PI)*9;if(!this.flT){this.z=0;this.fly_=0;puff(this.x,this.y,4);Snd.fx('land')}}return}
   u0.call(this)};
- F0.draw=function(g,cx,cy){if(!this.feel)return dr0.call(this,g,cx,cy);const X=Math.round(this.x-cx),Y=Math.round(this.y-cy);g.save();
+ // nobody gets wedged: one that has been hit and lands in something solid goes back to the last clear spot it stood on
+ {const u1=F0.update;F0.update=function(){if(!this.fe||this.ghost||this.fly)return u1.call(this);if(!(this.z>0)&&!boxBlocked(this,this.x,this.y))this.ok_=[this.x,this.y,G.map];u1.call(this);const o=this.ok_;if(!this.dead&&!(this.z>0)&&!this.hooked&&!this.sl&&o&&o[2]===G.map&&hyp(o[0]-this.x,o[1]-this.y)<120&&boxBlocked(this,this.x,this.y)){this.x=o[0];this.y=o[1];this.kx=this.ky=0}}}
+ F0.draw=function(g,cx,cy){if(!this.feel&&!this.fe)return dr0.call(this,g,cx,cy);const X=Math.round(this.x-cx),Y=Math.round(this.y-cy);g.save();
   if(this.sq>0&&!this.fly_){const q=this.sq/8,w=1+.22*Math.sin(q*PI*1.5)*q;g.translate(X,Y);g.scale(w,2-w);g.translate(-X,-Y)}
   if(this.rk>0){const q=Math.sin(this.rk/10*PI)*2;g.translate(Math.round((this.way_?this.way_[0]:0)*q),Math.round((this.way_?this.way_[1]:0)*q))}
   if(this.koT>0||this.fly_&&this.flT>0){const p=this.koT>0?1-this.koT/this.koN:1-this.flT/this.flN,a=(this.way_&&this.way_[0]<0?-1:1)*p*(this.koT>0?1.5:.5),h=Y-8-(this.z||0);g.translate(X,h);g.rotate(a);g.translate(-X,-h)}
   dr0.call(this,g,cx,cy);g.restore()}}
-// a press that lands in the freeze after a blow is kept for when things move again. Only in here, and not for 'as it is now'
-const keepPress=()=>labOn()&&!G.ents.some(e=>e.feel&&!e.dead&&isZero(e.feel));let HELD=null;
-function holdPress(){if(!labOn())return;for(const k of keepPress()?['atk','act','jump','roll','i1','i2','menu','map']:['i1','i2','menu','map'])if(In.hit(k))(HELD=HELD||{})[k]=1}
+// a press that lands in the freeze after a blow is kept for when things move again. The test's 'as it was' still loses them
+const keepPress=()=>!labOn()||!G.ents.some(e=>e.feel&&!e.dead&&isZero(e.feel));let HELD=null;
+function holdPress(){for(const k of keepPress()?['atk','act','jump','roll','i1','i2','menu','map']:['i1','i2','menu','map'])if(In.hit(k))(HELD=HELD||{})[k]=1}
 function givePress(){if(!HELD)return;for(const k in HELD){In.now[k]=true;In.prev[k]=false}HELD=null}
 // ---------- the ring itself ----------
 MAPS.lab={name:'The Sword Test',sub:'One, or two?',pal:'meadow',tree:['oak','blossom'],music:'field',neat:1,L0:PITQ,links:[],rows:['TTTTTTTTTTT','T.........T','T.........T','T.........T','T.........T','T.........T','T.........T','TTTTTTTTTTT']};
@@ -76,7 +83,7 @@ function labAnswer(r){const L=G.lab,Q=LABQ[L.q],pickB=r===2?null:(r===1)!==!!L.f
 // ---------- what you liked, in words you can copy ----------
 function labText(L){const p=L.pick,w=(f,k)=>FWORD[k][p[f][k]],K=['No opinion','Keep','Not sure','Drop'],kp=k=>L.keep[k]?' ('+K[L.keep[k]].toLowerCase()+')':'';const A=['WEATHERCROWN SWORD TEST','Flinch: gloop '+w('gloop','fl').toLowerCase()+', crab '+w('crab','fl').toLowerCase()+', boar '+w('boar','fl').toLowerCase()+kp('fl'),'Shove: gloop '+w('gloop','sh').toLowerCase()+', crab '+w('crab','sh').toLowerCase()+', boar '+w('boar','sh').toLowerCase()+kp('sh'),'Bigger last hit: '+w('crab','big').toLowerCase()+kp('big'),'Kills: '+w('crab','ko').toLowerCase()+kp('ko'),'Weight you can see: '+w('boar','wt').toLowerCase()+kp('wt')];
  if(L.final)A.push('Blind check, now against my picks: '+({pick:'liked MY PICKS better',now:'liked it HOW IT IS NOW',tie:"couldn't tell"})[L.final]);if(L.log&&L.log.length)A.push('Rounds: '+L.log.map(([f,k,a,b,w])=>f+' '+FNAME[k].toLowerCase()+' '+FWORD[k][a].toLowerCase()+' v '+FWORD[k][b].toLowerCase()+' = '+(w<0?"can't tell":FWORD[k][w].toLowerCase())).join('; '));if(L.notes)A.push('Notes: '+L.notes);return A.join('\n')}
-function labCard(){const L=G.lab;if(!L)return;const eye=L.mode==='eye',c=SC.card(eye?'Your results':'Settings and notes',eye?[({pick:'In the last round you liked your own picks better than how the game is now.',now:'In the last round you actually preferred how the game is now. Worth knowing!',tie:"In the last round you couldn't tell your picks from how the game is now."})[L.final]||'You stopped early, so anything not tested yet is set to medium.','Change anything you like, then copy it and send it to Claude.']:['Button 1 is how the game is now. Button 2 is what you set here, for the '+LABFOE[L.foe].toLowerCase()+'.']);
+function labCard(){const L=G.lab;if(!L)return;const eye=L.mode==='eye',c=SC.card(eye?'Your results':'Settings and notes',eye?[({pick:'In the last round you liked your own picks better than how the game was.',now:'In the last round you actually preferred how the game is now. Worth knowing!',tie:"In the last round you couldn't tell your picks from how the game was."})[L.final]||'You stopped early, so anything not tested yet is set to medium.','Change anything you like, then copy it and send it to Claude.']:['Button 1 is how the game used to be. Button 2 is what you set here, for the '+LABFOE[L.foe].toLowerCase()+'.']);
  const el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css;if(txt!==undefined)e.textContent=txt;return e},B='flex:1 1 auto;min-width:52px;padding:9px 8px;margin:0;border:0;border-radius:9px;font:inherit;font-size:13px;line-height:1.15;cursor:pointer;',on='background:#fce088;color:#1d1428;',off='background:#4a3270;color:#fdf3dc;';
  const seg=(opts,get,set,label)=>{const r=el('div','display:flex;gap:5px;margin:4px 0 0');r.setAttribute('role','group');r.setAttribute('aria-label',label);const bs=opts.map(([v,s])=>{const b=el('button',B,s);b.type='button';b.addEventListener('click',()=>{set(v);Snd.unlock();Snd.fx('sel');LAB.save(L);paint()});r.append(b);return[b,v]});const paint=()=>bs.forEach(([b,v])=>{const o=get()===v;b.style.cssText=B+(o?on:off);b.setAttribute('aria-pressed',o)});paint();return r};
  let foe=L.foe;const wrap=el('div','');c.box.append(wrap);const draw=()=>{wrap.textContent='';wrap.append(seg(Object.entries(LABFOE),()=>foe,v=>{foe=L.foe=v;setTimeout(draw)},'Monster'));for(const k in FNAME){const d=el('div','margin:12px 0 0;padding-top:10px;border-top:1px solid #6a5490');d.append(el('div','color:#fce088;font-weight:700',FNAME[k]),el('div','font-size:12.5px;opacity:.8;font-weight:500',FWHAT[k]));const all=k==='big'||k==='ko'||k==='wt';
