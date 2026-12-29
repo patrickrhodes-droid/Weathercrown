@@ -6,7 +6,7 @@ PROP.crag=(k,v)=>pix(54,58,p=>{const r=ramp((GP[k]||GP.meadow).r,6),q=RNG(v*31+7
  autumn:{c:'#5c3420',a:.2,den:.85,k:(h,v)=>h<.12?prop('crag','autumn',v):prop('tree','autumn',v)},snow:{c:'#2c3c74',a:.3,den:.8,k:(h,v)=>h<.2?prop('crag','snow',v):prop('pine','snow',v)},volcano:{c:'#180a18',a:.3,den:.62,k:(h,v)=>h<.62?prop('crag','volcano',v):prop('dead','ash',v)},
  desert:{c:'#6c3c28',a:.2,den:.5,k:(h,v)=>h<.62?prop('crag','desert',v):h<.9?prop('cactus'):prop('palm')},coast:{c:'#1c3a44',a:.2,den:.8,k:(h,v)=>h<.2?prop('crag','coast',v):h<.4?prop('palm'):prop('tree','oak',v)},swamp:{c:'#1c2c2c',a:.24,den:.9,k:(h,v)=>h<.3?prop('dead','d',0):prop('tree','willow',v)},grave:{c:'#141828',a:.3,den:.7,k:(h,v)=>h<.4?prop('crag','grave',v):prop('dead','d',0)}};
 const MP=['meadow','forest','autumn','swamp','coast','desert','snow','volcano','town','grave','moor','gold','heath'];
-const d0=dressUp;dressUp=function(m,id){d0(m,id);if(m.theme||m.def.sky||id==='yard')return;const w=m.w,h=m.h,bad=new Uint8Array(w*h);
+const d0=dressUp;dressUp=function(m,id){d0(m,id);if(m.theme||m.def.sky||YARDS[id])return;const w=m.w,h=m.h,bad=new Uint8Array(w*h);
  // anything you can stand on, or that is already there, keeps its own space
  for(let k=0;k<w*h;k++)if(!m.sol[k]||m.obj[k]||m.face&&m.face[k]||[TR.WATER,TR.SHALLOW,TR.LAVA,TR.VOID,TR.PIT,TR.PATH,TR.COBBLE,TR.STAIR,TR.WOOD,TR.BRIDGE,TR.BRIDGEV].includes(m.ter[k]))bad[k]=1;
  for(const p of m.props){const s=p.s&&p.s.width?p.s:null,W2=Math.ceil((s?s.width:48)/32),H2=Math.ceil((s?s.height:56)/16),X=fl(p.x/16),Y=fl((p.y-1)/16);for(let j=-H2;j<=0;j++)for(let i=-W2;i<=W2;i++){const x=X+i,y=Y+j;if(x>=0&&y>=0&&x<w&&y<h)bad[y*w+x]=1}}

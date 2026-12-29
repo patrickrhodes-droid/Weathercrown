@@ -9,7 +9,7 @@ const EDGE=new WeakMap();function edged(c){let o=EDGE.get(c);if(!o){o=mkCanvas(c
 class Foe extends Ent{
  constructor(s,o){super(s.x,s.y);this.s=s;this.enemy=1;this.hp=1;this.dmg=1;this.xp=1;this.spd=.5;this.hw=6;this.hh=8;this.inv=0;this.stun=0;this.ice=0;this.burn=0;this.dir=s.dir||'down';this.c=rint(0,60);this.m='';Object.assign(this,o);const L=(s.lv||0)+(G.map.def.lv||0);this.hp*=1+.09*L;if(!this.boss&&!this.big&&this.hp<60)this.hp*=[1,1.25,1.45][foeLv()];this.maxhp=this.hp;this.xp=Math.round(this.xp*(1+.25*L));this.hx=s.x;this.hy=s.y;this.lvl=G.map.theme?0:G.map.hgt[tAt(s.x,s.y-3)]||0;this.anim=rnd(4)}
  // out of doors every foe keeps to its own patch. Leave the patch and it gives up and goes home; hit it and it will follow a good deal further
- get wild(){return !G.map.theme&&!this.boss&&!this.mini&&!G.trial&&!G.stage&&G.map.id!=='yard'}
+ get wild(){return !G.map.theme&&!this.boss&&!this.mini&&!G.trial&&!G.stage&&!YARDS[G.map.id]}
  inPatch(){const r=(this.patch||200)*(this.hot&&G.t-this.hot<240&&G.t>=this.hot?1.7:1);return hyp(P.x-this.hx,P.y-this.hy)<r&&hyp(this.x-this.hx,this.y-this.hy)<r}
  giveUp(){this.on_=0;this.agg=0;this.ex=0;this.seen=0;if(hyp(this.x-this.hx,this.y-this.hy)<26){if(this.named)this.hp=this.maxhp;return}this.goHome=1;this.goT=G.t;this.det=0;if(near(this,P,170)&&!this.hidden)add(new Fx(this.x,this.y,44,(g,X,Y,k)=>{if(!this.dead&&this.goHome)Font.draw(g,'?',this.x-G.cam.x,this.y-G.cam.y-(this.bh||18)-14-(this.z||0),k>.75?'#8c84a4':'#e4dcec',{align:'c',ol:UI.ink})}))}
  // the walk back: straight there, stepping round whatever is in the way

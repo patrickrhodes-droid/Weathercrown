@@ -48,10 +48,10 @@ function tick(){
  if(G.cine&&G.cine.attract){stepCine();if(!G.cine){G.t=0;G.idle=0;G.fade=1;G.fadeTo=0;G.fadeSpd=.05;Snd.play('title')}return}if(G.scene==='title')return stepTitle();if(G.scene==='files')return stepFiles();if(G.scene==='reh')return stepReh();
  if(G.credits)return;S.play++;
  if(G.cine){stepCine();if(!G.cine)stepScript();return}if(G.arc){stepArc();return}if(G.over){stepOver();return}if(G.dlg){stepDlg();return}if(G.deco){stepDeco();return}if(G.level){stepLevel();return}if(G.menu){stepMenu();return}
- if(G.shake>0)G.shake--;if(G.stop>0){G.stop--;return}if(G.slow>0&&G.slow--%3)return;
+ if(G.shake>0)G.shake--;if(G.stop>0){G.stop--;holdPress();return}givePress();if(G.slow>0&&G.slow--%3)return;
  if(G.lvPending&&!G.lock&&!G.scroll&&P.st!=='dead'&&!G.fade){levelUp();return}
  if(!G.lock&&!G.scroll&&!G.fade&&P.st!=='dead'){if(In.hit('menu')){openMenu(0);return}if(In.hit('map')){openMenu(1);return}}
- stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();stepAmb();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
+ stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();stepAmb();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();stepLab();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
 const frame=mkCanvas(W,H);
 function render(){const g=frame.g;HOT=[];
  {const t=!!(G.dlg&&!G.dlg.opts&&G.scene==='game');if(t!==G.talk_){G.talk_=t;document.body.classList.toggle('talking',t)}}

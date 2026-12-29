@@ -81,7 +81,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
  atkLen(){return Math.round(14/(SWORDS[S.sword].spd))},
  s_atk(lock){const n=this.atkLen();if(this.tm<7){move(this,this.lx,this.ly);this.lx*=.72;this.ly*=.72}
   if(this.tm>=2&&this.tm<=n*.62)this.slash(1,3,false);
-  if(!lock&&In.hit('atk')&&this.tm>3)this.buf=1;if(!lock&&In.hit('jump')&&this.tm>5&&this.jump())return;if(!lock&&In.hit('act')&&this.tm>7&&(In.vecx||In.vecy)){this.st='idle';this.act();return}
+  if(!lock&&In.hit('atk')&&this.tm>(keepPress()?1:3))this.buf=1;if(!lock&&In.hit('jump')&&this.tm>5&&this.jump())return;if(!lock&&In.hit('act')&&this.tm>7&&(In.vecx||In.vecy)){this.st='idle';this.act();return}
   if(this.tm>=n*.82&&this.buf&&this.combo<2){this.swing(this.combo+1);return}
   if(this.tm>=n+3){this.st='idle';this.chg=In.down('atk')?1:0}},
  // the finisher: draw back, a held breath, then drive the point home and pay for it
