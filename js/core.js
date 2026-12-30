@@ -1,6 +1,18 @@
 'use strict';
 // ---------- constants & helpers ----------
-const W=240,H=160,T=16;
+let W=240,H=160;const T=16;
+// ---------- how much of the country you can see ----------
+// W and H are the size of the picture. While the world moves and is painted they are the size of the VIEW, which outdoors
+// can be wider or narrower than the screen; for menus, hearts and writing they are always 240 by 160
+const ZOOMMAX=480;let VW=240,VH=160,ZV=1,ZK=1,zmap=null;
+const zoomable=()=>G.scene==='game'&&!!G.map&&!G.map.theme;
+const zoomWant=()=>{if(!zoomable()||G.script&&G.camFocus)return 1;const z=clamp((Save.opts.zoom||100)/100,.5,1.5),m=G.map;return z<1?Math.min(1,Math.max(z,240/(m.w*T),160/(m.h*T))):z};
+function sizeView(){if(ZV===1){VW=240;VH=160}else{VW=Math.min(ZOOMMAX,Math.round(120/ZV)*2);VH=Math.round(VW/3)*2}ZK=240/VW}
+function flat(){W=240;H=160}
+function view(){W=VW;H=VH}
+function zoomSnap(){ZV=zoomWant();zmap=G.map;sizeView();view()}
+// it glides from one size to another, holding the middle of the picture still
+function stepZoom(){const t=zoomWant();if(zmap!==G.map){zoomSnap();return}if(ZV===t)return;const w=VW,h=VH;ZV+=(t-ZV)*.14;if(Math.abs(t-ZV)<.012)ZV=t;sizeView();const m=G.map;G.cam.x=clamp(G.cam.x+(w-VW)/2,0,Math.max(0,m.w*T-VW));G.cam.y=clamp(G.cam.y+(h-VH)/2,0,Math.max(0,m.h*T-VH))}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sgn=v=>v>0?1:v<0?-1:0;
 const hyp=Math.hypot, PI=Math.PI, TAU=PI*2, fl=Math.floor;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);

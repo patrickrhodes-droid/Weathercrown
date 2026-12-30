@@ -80,7 +80,7 @@ const CH=128;
 function getMap(id){const m=compileMap(id);if(id==='amberdowns'){const w=m.spawns.find(s=>s.t==='wheel');if(w)MILLK=w.tx+','+w.ty}m.chunks=new Map();m.buckets=new Map();for(const p of m.props){const k=fl(p.y/256)*4096+fl(p.x/256);let b=m.buckets.get(k);if(!b)m.buckets.set(k,b=[]);b.push(p)}return m}
 function chunk(m,i,j,make){const k=j*4096+i;let c=m.chunks.get(k);if(!c&&make){const w=Math.min(CH,m.w*T-i*CH),h=Math.min(CH,m.h*T-j*CH);if(w<=0||h<=0)return null;if(m.fake)for(const k of m.fake.keys())m.ter[k]=TR.WALL;c=buildGround(m,i*CH,j*CH,w,h);drawDecals(m,c,i,j);if(m.def.home)c.g.drawImage(homeBG(m.id),-i*CH,-j*CH);else if(m.theme==='tent')c.g.drawImage(prop('tentbg',(+m.id.replace(/\D/g,'')||0)),-i*CH,-j*CH);if(m.fake)for(const k of m.fake.keys())m.ter[k]=TR.FLOOR;c.u=G.t;m.chunks.set(k,c);if(m.chunks.size>110){let o=null,ot=1e12;for(const[q,v]of m.chunks)if(v.u<ot){ot=v.u;o=q}m.chunks.delete(o)}}if(c)c.u=G.t;return c}
 // paint one tile of ground ahead of the camera each frame, so nothing hitches at a gallop
-function prefetch(){const m=G.map,vx=G.cam.x-(G.lcx??G.cam.x),vy=G.cam.y-(G.lcy??G.cam.y);G.lcx=G.cam.x;G.lcy=G.cam.y;const cx=G.cam.x+120+sgn(Math.abs(vx)>.3?vx:0)*110,cy=G.cam.y+80+sgn(Math.abs(vy)>.3?vy:0)*90;const i0=fl((cx-210)/CH),i1=fl((cx+210)/CH),j0=fl((cy-160)/CH),j1=fl((cy+160)/CH);let best=null,bd=1e9;for(let j=Math.max(0,j0);j<=j1&&j*CH<m.h*T;j++)for(let i=Math.max(0,i0);i<=i1&&i*CH<m.w*T;i++)if(!m.chunks.has(j*4096+i)){const d=hyp(i*CH+64-cx,j*CH+64-cy);if(d<bd){bd=d;best=[i,j]}}if(best)chunk(m,best[0],best[1],true)}
+function prefetch(){const m=G.map,vx=G.cam.x-(G.lcx??G.cam.x),vy=G.cam.y-(G.lcy??G.cam.y);G.lcx=G.cam.x;G.lcy=G.cam.y;const cx=G.cam.x+W/2+sgn(Math.abs(vx)>.3?vx:0)*110,cy=G.cam.y+H/2+sgn(Math.abs(vy)>.3?vy:0)*90;const i0=fl((cx-W/2-90)/CH),i1=fl((cx+W/2+90)/CH),j0=fl((cy-H/2-80)/CH),j1=fl((cy+H/2+80)/CH);let best=null,bd=1e9;for(let j=Math.max(0,j0);j<=j1&&j*CH<m.h*T;j++)for(let i=Math.max(0,i0);i<=i1&&i*CH<m.w*T;i++)if(!m.chunks.has(j*4096+i)){const d=hyp(i*CH+64-cx,j*CH+64-cy);if(d<bd){bd=d;best=[i,j]}}if(best)chunk(m,best[0],best[1],true)}
 // ---------- tile queries ----------
 const tAt=(px,py)=>{const m=G.map,x=fl(px/T),y=fl(py/T);return x<0||y<0||x>=m.w||y>=m.h?-1:y*m.w+x};
 const isFrozen=k=>G.frozen.has(k);
@@ -169,7 +169,7 @@ const evalIf=c=>typeof c==='function'?c():(Array.isArray(c)?c:[c]).every(k=>k[0]
 const roomAt=(x,y)=>G.map.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
 function enterRoom(first){floorName();G.entry={map:G.map.id,x:P.x,y:P.y,l:P.lvl,rid:G.room&&G.room.id};const r=G.room;G.vis[r.id]=1;if(G.map.def.dungeon){S.vis=S.vis||{};(S.vis[G.map.id]=S.vis[G.map.id]||{})[r.id]=1}for(const e of G.ents)if(e.roomIn&&e.rid===r.id)e.roomIn(first);if(r.def&&r.def.enter)r.def.enter(r);G.clearT=0;P.safe={x:P.x,y:P.y}}
 function camTarget(){const r=G.room||{x:0,y:0,w:G.map.w*T,h:G.map.h*T};if(P.st==='kite'&&P.kite)return P.kite.cam(r);const q=P.riding;if(q){G.lkx=lerp(G.lkx||0,clamp((q.mx||0)*q.v*15,-46,46),.045);G.lky=lerp(G.lky||0,clamp((q.my||0)*q.v*10,-26,26),.045)}else if(P.st==='cart'&&P.cart&&P.cart.nx){const n=P.cart.nx;G.lkx=lerp(G.lkx||0,n[2]*52,.07);G.lky=lerp(G.lky||0,n[3]*34,.07)}else{G.lkx=lerp(G.lkx||0,0,.08);G.lky=lerp(G.lky||0,0,.08)}let x=P.x-W/2+G.lkx,y=P.y-H/2-6+G.lky;if(G.camFocus){x=G.camFocus.x-W/2;y=G.camFocus.y-H/2}return{x:r.w<=W?r.x+(r.w-W)/2:clamp(x,r.x,r.x+r.w-W),y:r.h<=H?r.y+(r.h-H)/2:clamp(y,r.y,r.y+r.h-H)}}
-function camSnap(){const c=camTarget();G.cam.x=c.x;G.cam.y=c.y}
+function camSnap(){zoomSnap();const c=camTarget();G.cam.x=c.x;G.cam.y=c.y}
 // step across a border: come out at the matching gap on the other side
 function linkSpot(from,L){const d=MAPS[L.to],q=d.links.find(l=>l.to===from&&(!L.k||l.k===L.k)),R0=mapSize(d);return{q,R0}}
 const mapSize=d=>d.size||(d.size={w:Math.max(...d.rows.map(r=>r.length))*2,h:d.rows.length*2});
@@ -183,9 +183,9 @@ function stepWorld(){
  const m=G.map;G.t++;if(G.secT)G.secT--;
  if(G.scroll){const s=G.scroll;s.t++;const k=s.t/s.n,e=k*k*(3-2*k);G.cam.x=lerp(s.x0,s.x1,e);G.cam.y=lerp(s.y0,s.y1,e);P.x+=s.px;P.y+=s.py;P.anim+=.18;if(s.t>=s.n){G.scroll=null;enterRoom()}return}
  for(let i=G.later.length-1;i>=0;i--){const l=G.later[i];if(--l[0]<=0){G.later.splice(i,1);l[1]()}}
- const big=m.w>120;G.solids=G.ents.filter(e=>e.solid&&!e.dead&&(!big||Math.abs(e.x-P.x)<300&&Math.abs(e.y-P.y)<240));if(G.t%2===0)prefetch();
+ const big=m.w>120,sw=Math.max(300,W/2+180),sh_=Math.max(240,H/2+160);G.solids=G.ents.filter(e=>e.solid&&!e.dead&&(!big||Math.abs(e.x-P.x)<sw&&Math.abs(e.y-P.y)<sh_));if(G.t%2===0)prefetch();
  P.update();if(G.map!==m)return;
- const act=e=>m.theme?(e.rid===undefined||e.rid===G.room.id||e.always):(Math.abs(e.x-P.x)<230&&Math.abs(e.y-P.y)<180)||e.always;
+ const aw=Math.max(230,W/2+110),ah=Math.max(180,H/2+100),act=e=>m.theme?(e.rid===undefined||e.rid===G.room.id||e.always):(Math.abs(e.x-P.x)<aw&&Math.abs(e.y-P.y)<ah)||e.always;
  for(const e of G.ents){if(e.dead||e.sunk||!act(e))continue;try{e.update()}catch(x){e.oops=(e.oops||0)+1;console.error(x);if(e.oops>2){e.dead=true;e.off=true}}if(G.map!==m)return}
  if(G.ents.some(e=>e.dead))G.ents=G.ents.filter(e=>!e.dead);
  stepFires();stepFrozen();
@@ -206,7 +206,7 @@ function startScroll(n){const o=G.room;G.room=n;const c=camTarget();const dx=n.x
 // ---------- weather ----------
 G.wx=[];
 function weatherKind(){const w=G.map.def.weather;return typeof w==='function'?w():w}
-function stepWeather(){const k=weatherKind(),w=G.wx;const n={leaves:14,petals:12,snow:60,blizzard:110,ash:34,rain:90,dust:40,spores:26,flies:14,storm:110}[k]||0;if(G.wxk!==k){w.length=0;G.wxk=k}
+function stepWeather(){const k=weatherKind(),w=G.wx;if(G.wxw!==W){G.wxw=W;w.length=0}const n=(W*H/38400)*{leaves:14,petals:12,snow:60,blizzard:110,ash:34,rain:90,dust:40,spores:26,flies:14,storm:110}[k]||0;if(G.wxk!==k){w.length=0;G.wxk=k}
  while(w.length<n)w.push({x:rnd(W),y:rnd(H),s:rnd(.5,1.4),p:rnd(TAU)});
  const cx=G.cam.x-(G.pcx??G.cam.x),cy=G.cam.y-(G.pcy??G.cam.y);G.pcx=G.cam.x;G.pcy=G.cam.y;
  for(const p of w){p.p+=.04;let vx=0,vy=0;if(k==='leaves'||k==='petals'){vx=.6*p.s;vy=.35*p.s+Math.sin(p.p*2)*.3}else if(k==='snow'){vx=Math.sin(p.p)*.25;vy=.5*p.s}else if(k==='blizzard'){vx=-2.6*p.s;vy=1.1*p.s}else if(k==='ash'){vx=Math.sin(p.p)*.2;vy=-.35*p.s}else if(k==='rain'||k==='storm'){vx=-1.2;vy=5*p.s}else if(k==='dust'){vx=2.2*p.s;vy=Math.sin(p.p)*.2}else{vx=Math.sin(p.p)*.25;vy=Math.cos(p.p*.7)*.2}
@@ -220,7 +220,7 @@ function drawWeather(g){const k=G.wxk;for(const p of G.wx){const x=p.x|0,y=p.y|0
 // ---------- drawing ----------
 const LIGHTS={};
 function lightSprite(r){r=fl(r);if(LIGHTS[r])return LIGHTS[r];const c=mkCanvas(r*2,r*2),im=c.g.createImageData(r*2,r*2);for(let y=0;y<r*2;y++)for(let x=0;x<r*2;x++){const d=hyp(x-r+.5,y-r+.5)/r;let a=d<.5?1:d<.74?.72:d<1?.36:0;const q=d+bay(x,y)*.12;a=q<.5?1:q<.74?.7:q<.96?.34:0;im.data[(y*r*2+x)*4+3]=a*255}c.g.putImageData(im,0,0);return LIGHTS[r]=c}
-const darkCv=mkCanvas(W,H);
+const darkCv=mkCanvas(480,320);
 const spr=(g,s,x,y)=>g.drawImage(s,Math.round(x-s.width/2),Math.round(y-s.height));
 function shadow(g,x,y,w=10){g.fillStyle='rgba(24,12,40,.32)';x=Math.round(x);y=Math.round(y);g.fillRect(x-w/2+1,y-2,w-2,1);g.fillRect(x-w/2,y-1,w,2);g.fillRect(x-w/2+1,y+1,w-2,1)}
 let iceTile=null;

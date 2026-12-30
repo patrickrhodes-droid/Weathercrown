@@ -42,7 +42,7 @@ function newGame(){if(G.reh)G.reh.on=0;clearState();G.noSave=0;G.scene='game';S.
 function startGame(i){if(G.reh)G.reh.on=0;clearState();G.noSave=0;G.slot=i;S=Object.assign(newSave(),JSON.parse(JSON.stringify(Save.get(i))));oldScenes();vets();G.scene='game';G.area=null;const m=MAPS[S.map]||MAPS.larkhill;if(m.dungeon){loadMap(S.map,S.x,S.y,{dir:'up'})}else loadMap(S.map,S.x,S.y,{dir:S.dir});P.safe={x:P.x,y:P.y,l:P.lvl};G.fade=1;G.fadeTo=0;G.fadeSpd=.04;Snd.fx('ok');In.eat();if(SC.due(S))later(260,()=>toast(S.bk?'Last backup: '+SC.ago(S)+'. Worth a new one.':'No backup yet. Worth making one.',240))}
 const withDefaults=s=>Object.assign(newSave(),s);
 // ---------- one tick of everything ----------
-function tick(){
+function tick(){flat();
  In.poll();Snd.tick();if(SC.open){In.latch={};return}
  if(G.fade!==G.fadeTo){const s=G.fadeSpd||.08;G.fade=G.fade<G.fadeTo?Math.min(G.fadeTo,G.fade+s):Math.max(G.fadeTo,G.fade-s);if(G.fade===1&&G.onDark){const f=G.onDark;G.onDark=null;f()}}
  if(G.cine&&G.cine.attract){stepCine();if(!G.cine){G.t=0;G.idle=0;G.fade=1;G.fadeTo=0;G.fadeSpd=.05;Snd.play('title')}return}if(G.scene==='title')return stepTitle();if(G.scene==='files')return stepFiles();if(G.scene==='reh')return stepReh();
@@ -51,16 +51,22 @@ function tick(){
  if(G.shake>0)G.shake--;if(G.stop>0){G.stop--;holdPress();return}givePress();if(G.slow>0&&G.slow--%3)return;
  if(G.lvPending&&!G.lock&&!G.scroll&&P.st!=='dead'&&!G.fade){levelUp();return}
  if(!G.lock&&!G.scroll&&!G.fade&&P.st!=='dead'){if(In.hit('menu')){openMenu(0);return}if(In.hit('map')){openMenu(1);return}}
- stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();stepAmb();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();stepLab();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
-const frame=mkCanvas(W,H);
-function render(){const g=frame.g;HOT=[];
+ stepZoom();view();stepScript();if(G.scene!=='game'||!G.map)return;stepWorld();stepBarks();stepArrive();stepAmb();if(G.trial&&G.trial.step)G.trial.step();if(G.race)stepRace();stepStage();clearCourse();watchdog();rehStep();stepLab();if(G.rehAsk){G.rehAsk=0;openReh('yard')}}
+const frame=mkCanvas(240,160),wide=mkCanvas(480,320);let mid=null;
+// the world, and the things that are pinned to places in it, at whatever size the view is
+function paintWorld(g){view();drawWorld(g);if(G.race)drawRace(g);if((!G.script||G.dlg||G.boss)&&!(G.script&&G.camFocus)&&G.stage&&G.stage.draw)G.stage.draw(g);drawVane(g);drawPop(g);flat()}
+// onto the glass. Whole-number sizes go straight there; the ones in between are blown up past the size and eased down, so every pixel keeps the same width
+function present(){const v=View.cv,c=View.g;if(ZSHOW){const q=v.width/VW,k=Math.ceil(q-.02);if(Math.abs(q-Math.round(q))<.02||ZV!==zoomWant()){c.imageSmoothingEnabled=false;c.drawImage(wide,0,0,VW,VH,0,0,v.width,v.height)}else{if(!mid||mid.width!==VW*k||mid.height!==VH*k)mid=mkCanvas(VW*k,VH*k);mid.g.imageSmoothingEnabled=false;mid.g.drawImage(wide,0,0,VW,VH,0,0,mid.width,mid.height);c.imageSmoothingEnabled=true;c.drawImage(mid,0,0,v.width,v.height)}}
+ c.imageSmoothingEnabled=false;c.drawImage(frame,0,0,v.width,v.height)}
+let ZSHOW=false;
+function render(){flat();const g=frame.g;HOT=[];ZSHOW=false;
  {const t=!!(G.dlg&&!G.dlg.opts&&G.scene==='game');if(t!==G.talk_){G.talk_=t;document.body.classList.toggle('talking',t)}}
  if(G.cine)drawCine(g);else if(G.scene==='title')drawTitle(g);else if(G.scene==='files')drawFiles(g);else if(G.scene==='reh')drawReh(g);
  else if(G.credits)drawCredits(g);
  else if(G.arc)drawArc(g);
- else{drawWorld(g);if(G.race)drawRace(g);if(!G.script||G.dlg||G.boss){if(!(G.script&&G.camFocus)){drawHud(g);if(G.stage||G.express)drawStage(g)}}{const on=G.script&&G.camFocus&&!G.menu;G.bars=clamp((G.bars||0)+(on?.6:-.9),0,11);if(G.bars>0){g.fillStyle='#0c0616';g.fillRect(0,0,W,Math.round(G.bars));g.fillRect(0,H-Math.round(G.bars),W,Math.round(G.bars))}}drawVane(g);drawPop(g);if(!G.menu&&!G.level)drawBubs(g);drawTitles(g);if(G.dlg)drawDlg(g);if(G.deco)drawDeco(g);if(G.level)drawLevel(g);if(G.menu)drawMenu(g);if(G.over)drawOver(g)}
- if(G.fade>0&&!G.credits){g.fillStyle=G.fadeCol;if(G.iris&&G.map&&G.scene==='game'){const r=(1-G.fade)*170,x=P.x-G.cam.x,y=P.y-8-G.cam.y;for(let j=0;j<H;j+=2){const d=j-y,q=r*r-d*d;if(q<=0)g.fillRect(0,j,W,2);else{const s=Math.round(Math.sqrt(q));if(x-s>0)g.fillRect(0,j,x-s,2);if(x+s<W)g.fillRect(x+s,j,W-x-s,2)}}}else{g.globalAlpha=G.fade;g.fillRect(0,0,W,H);g.globalAlpha=1}}
- const v=View.cv,c=View.g;c.imageSmoothingEnabled=false;c.drawImage(frame,0,0,v.width,v.height)}
+ else{if(VW===240)paintWorld(g);else{ZSHOW=true;paintWorld(wide.g);g.clearRect(0,0,W,H)}if(!G.script||G.dlg||G.boss){if(!(G.script&&G.camFocus)){drawHud(g);if(G.stage||G.express)drawStage(g)}}{const on=G.script&&G.camFocus&&!G.menu;G.bars=clamp((G.bars||0)+(on?.6:-.9),0,11);if(G.bars>0){g.fillStyle='#0c0616';g.fillRect(0,0,W,Math.round(G.bars));g.fillRect(0,H-Math.round(G.bars),W,Math.round(G.bars))}}if(!G.menu&&!G.level)drawBubs(g);drawTitles(g);if(G.dlg)drawDlg(g);if(G.deco)drawDeco(g);if(G.level)drawLevel(g);if(G.menu)drawMenu(g);if(G.over)drawOver(g)}
+ if(G.fade>0&&!G.credits){g.fillStyle=G.fadeCol;if(G.iris&&G.map&&G.scene==='game'){const r=(1-G.fade)*170,x=(P.x-G.cam.x)*ZK,y=(P.y-8-G.cam.y)*ZK;for(let j=0;j<H;j+=2){const d=j-y,q=r*r-d*d;if(q<=0)g.fillRect(0,j,W,2);else{const s=Math.round(Math.sqrt(q));if(x-s>0)g.fillRect(0,j,x-s,2);if(x+s<W)g.fillRect(x+s,j,W-x-s,2)}}}else{g.globalAlpha=G.fade;g.fillRect(0,0,W,H);g.globalAlpha=1}}
+ present()}
 // ---------- fitting the screen, touch buttons ----------
 const View={cv:null,g:null,
  init(){this.cv=document.getElementById('screen');this.g=this.cv.getContext('2d',{alpha:false});addEventListener('resize',()=>this.fit());this.coarse=matchMedia('(pointer:coarse)').matches;if(this.coarse)In.lastDevice='touch';this.fit();this.buttons()},
