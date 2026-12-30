@@ -227,6 +227,7 @@ let iceTile=null;
 // is the hero mostly covered by this piece of scenery? Six points on him against the picture itself
 const SOLIDPX=new WeakMap(),pxOf=s=>{let a=SOLIDPX.get(s);if(!a){const c=mkCanvas(s.width,s.height);c.g.drawImage(s,0,0);a=c.g.getImageData(0,0,s.width,s.height).data;SOLIDPX.set(s,a)}return a};
 function buriedIn(p){const s=p.s,w=s.width,h=s.height,L=P.x-p.x+w/2,U=P.y-P.z-p.y+h;if(L<-6||L>w+6||U<4||U>h+20)return false;const a=pxOf(s);let c=0;for(const dy of[4,12,20])for(const dx of[-4,4]){const x=Math.round(L+dx),y=Math.round(U-dy);if(x>=0&&y>=0&&x<w&&y<h&&a[(y*w+x)*4+3]>40)c++}return c>3}
+const HEDGEK={forest:'forest',autumn:'autumn',swamp:'willow',grave:'willow'},hedgeN=(m,k,x,y)=>(y>0&&m.obj[k-m.w]===OB.HEDGE?1:0)|(x<m.w-1&&m.obj[k+1]===OB.HEDGE?2:0)|(y<m.h-1&&m.obj[k+m.w]===OB.HEDGE?4:0)|(x>0&&m.obj[k-1]===OB.HEDGE?8:0);
 function drawWorld(g){
  const m=G.map;let sx=0,sy=0;if(G.shake>0){sx=rint(-1,1)*Math.min(3,G.shake/4);sy=rint(-1,1)*Math.min(3,G.shake/4)}
  const cx=Math.round(G.cam.x+sx),cy=Math.round(G.cam.y+sy);g.fillStyle=m.theme?css(TH[m.theme].top[0]):'#1c1428';g.fillRect(0,0,W,H);for(let j=Math.max(0,fl(cy/CH));j*CH<cy+H&&j*CH<m.h*T;j++)for(let i=Math.max(0,fl(cx/CH));i*CH<cx+W&&i*CH<m.w*T;i++){const c=chunk(m,i,j,true);if(c)g.drawImage(c,i*CH-cx,j*CH-cy)}
@@ -239,12 +240,12 @@ function drawWorld(g){
   if(G.fires.has(k))list.push([ty*T+15,()=>spr(g,sm('flame',fl(G.t/5)%4),X+8,Y+15)]);
   if(!o&&m.grate&&m.grate.has(k))g.drawImage(sm('grate'),X,Y);
   if(o){const by=ty*T+15;
-   if(o===OB.TALL)list.push([by-3,()=>{const st=P.z<2&&Math.abs(P.x-tx*T-8)<12&&Math.abs(P.y-by)<9;g.drawImage(sm('tall',(tx*3+ty)%4,gp.g),X+(st&&P.moving?(fl(G.t/4)%2):0),Y-2)}]);
+   if(o===OB.TALL)list.push([by-3,()=>{const st=P.z<2&&Math.abs(P.x-tx*T-8)<12&&Math.abs(P.y-by)<9;g.drawImage(sm('tall',fl(hash2(tx,ty,12)*4),gp.g),X-2+fl(hash2(tx,ty,13)*3)-1+(st&&P.moving?(fl(G.t/4)%2)*2-1:0),Y-4+fl(hash2(tx,ty,14)*3))}]);
    else if(o===OB.BUSH)list.push([by,()=>spr(g,sm('bush',m.pal==='autumn'?'autumn':m.pal==='swamp'?'willow':m.pal==='forest'?'forest':''),X+8,Y+17)]);
    else if(o===OB.ROCK)list.push([by,()=>spr(g,sm('rock',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+17)]);
    else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',potKind(m,k)||(m.theme==='ice'?'ice':m.theme==='tide'?'tide':'')),X+8,Y+16)]);
    else if(o===OB.WEB)list.push([by,()=>g.drawImage(sm('web'),X,Y)]);else if(o===OB.ICEW)list.push([by,()=>g.drawImage(sm('icewall'),X,Y-8)]);
-   else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.SPOUT)list.push([by,()=>g.drawImage(sm('spout',fl(G.t/6+(k%7)*3)%4),X-1,Y-9)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge'),X,Y-6)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
+   else if(o===OB.FALL)list.push([by,()=>g.drawImage(sm('icefall'),X,Y-14)]);else if(o===OB.SPOUT)list.push([by,()=>g.drawImage(sm('spout',fl(G.t/6+(k%7)*3)%4),X-1,Y-9)]);else if(o===OB.HEDGE)list.push([by,()=>g.drawImage(prop('hedge',hedgeN(m,k,tx,ty),fl(hash2(tx,ty,9)*4),HEDGEK[m.pal]||'oak'),X,Y-8)]);else if(o===OB.CRACK)g.drawImage(sm('crackwall',m.theme||''),X,Y);
    else if(o===OB.BOULD&&m.crag&&m.crag.has(k))list.push([by,()=>spr(g,sm('crag',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+18)]);else if(o===OB.BOULD){const lx=tx%2===0&&ty%2===0;if(lx)list.push([by+16,()=>spr(g,sm('boulder',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+16,Y+33)])}}}
  const near_=[];for(let bj=fl((cy-20)/256);bj<=fl((cy+H+270)/256);bj++)for(let bi=fl((cx-250)/256);bi<=fl((cx+W+250)/256);bi++){const b=m.buckets.get(bj*4096+bi);if(b)near_.push(...b)}
  for(const p of near_){const s=p.s;if(p.x+s.width/2<cx||p.x-s.width/2>cx+W||p.y<cy||p.y-s.height>cy+H)continue;const inDoor=p.door&&P.y<p.y&&P.y>p.y-18&&Math.abs(P.x-p.x)<10,bur=!p.tree&&!inDoor&&P.y<p.y-1&&buriedIn(p);p.fa=(p.fa??1)+((bur?.5:1)-(p.fa??1))*.2;
