@@ -89,6 +89,12 @@ function human(o,dir,pose='idle'){
   if(o.hood)p.ell(cx,hy-.3,8.9,8.4,PAL[o.hood],{clip:(x,y)=>y<hy-4||x<cx-6||x>cx+5});
   if(o.beard){const b=PAL[o.beard];p.ell(cx,hy+6,6.4,4.6,b,{clip:(x,y)=>y>hy+3});p.rect(cx-3,hy+4,6,1,b[3]);p.rect(cx-1,hy+5,2,1,sk[0])}
   if(o.glasses){for(const e of[-5,3]){p.rect(cx+e-1,hy-2,4,1,PAL.brass[2]);p.rect(cx+e-1,hy+4,4,1,PAL.brass[1]);p.rect(cx+e-2,hy-1,1,5,PAL.brass[2]);p.rect(cx+e+3,hy-1,1,5,PAL.brass[1])}p.rect(cx-1,hy,2,1,PAL.brass[1])}}
+ // a proper villain: swept-back hair going grey at the sides, hard brows, hollow cheeks, a pointed beard and a collar of black feathers
+ if(o.vil){const G_=['#8c88a4','#c4c0d4'],K=PAL.black,V=PAL.purple,B_=['#5c5874','#a4a0b8'],col=(X,s,w)=>{p.poly([[X+s*3,bodyT+5],[X+s*w,bodyT-4],[X+s*(w+1),bodyT],[X+s*(w-1),bodyT+5]],V[1]);p.line(X+s*w,bodyT-4,X+s*(w+1),bodyT+1,K[1]);p.line(X+s*(w+1),bodyT+1,X+s*(w-1),bodyT+5,K[1])};
+  if(back){p.poly([[cx-10,bodyT-3],[cx-7,bodyT-1],[cx+6,bodyT-1],[cx+9,bodyT-3],[cx+7,bodyT+4],[cx-8,bodyT+4]],K[1]);p.rect(cx-8,bodyT+4,16,1,K[0]);p.rect(cx-5,bodyT,1,4,K[2])}
+  else if(side){p.poly([[cx-9,bodyT-4],[cx-4,bodyT],[cx+2,bodyT+1],[cx+1,bodyT+5],[cx-7,bodyT+5]],K[1]);p.line(cx-8,bodyT-3,cx-3,bodyT+1,V[2]);p.line(cx-3,bodyT+1,cx+2,bodyT+2,V[2]);p.rect(cx-3,hy-1,3,1,G_[1]);p.rect(cx-5,hy,4,1,G_[0]);p.rect(cx+2,hy+4,2,1,sk[1]);p.line(cx+3,hy-2,cx+7,hy-1,INK);p.rect(cx+4,hy+5,4,1,B_[0]);p.poly([[cx+4,hy+6],[cx+8,hy+6],[cx+8,hy+11]],B_[0]);p.set(cx+6,hy+7,B_[1]);p.set(cx+7,hy+8,B_[1])}
+  else{for(const s of[-1,1]){const X=s<0?cx:cx-1;col(X,s,10);p.rect(X+(s<0?-7:6),hy-1,2,1,G_[1]);p.rect(X+(s<0?-8:7),hy,2,2,G_[0]);const e=s<0?cx-5:cx+3;p.rect(e,hy-1,2,2,sk[2]);p.line(e+(s<0?-2:3),hy-2,e+(s<0?2:-1),hy,INK);p.rect(e,hy+1,2,2,INK);p.set(e+(s<0?1:0),hy+1,eye);p.set(e+(s<0?1:0),hy+2,eye);p.rect(e,hy+3,2,1,sk[1]);p.rect(X+(s<0?-7:6),hy+4,2,1,sk[1])}
+   p.poly([[cx-3,hy-4],[cx+2,hy-4],[cx-.5,hy-2]],hr[1]);p.rect(cx-3,hy+4,5,1,B_[0]);p.rect(cx-1,hy+5,2,1,INK);p.poly([[cx-3,hy+6],[cx+2,hy+6],[cx-.5,hy+12]],B_[0]);p.rect(cx-1,hy+6,1,4,B_[1])}}
  // hats
  if(o.hat){const h=PAL[o.hatc||'red'];
   if(o.hat==='cap'){p.ell(cx,hy-4,8.6,5.6,h,{clip:(x,y)=>y<hy-2});p.rect(cx-8,hy-3,16,1,h[0]);if(!back)side?(p.rect(cx+4,hy-3,8,1,h[1]),p.rect(cx+4,hy-2,8,1,h[0])):p.rect(cx-6,hy-2,12,1,h[0]);p.rect(cx-1,hy-10,2,1,h[3])}

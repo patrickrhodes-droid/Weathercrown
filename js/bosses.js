@@ -76,7 +76,8 @@ class Baron extends Boss{constructor(s){super(s,{hp:36,dmg:2,bw:26,bh:46,hw:24,h
  won(x,y){dropShard(3,x,y)}}
 let _bb;const bubSpr=()=>_bb||(_bb=pix(14,14,p=>{p.ell(7,7,5.6,5.6,PAL.ice[2]);p.ell(7.5,7.5,4,4,PAL.ice[3]);p.rect(4,4,2,2,PAL.white[3]);p.outline(PAL.ice[0])}).cv());
 // 5 ---------------- Corvane, first as a man and then as the storm
-const CORV={skin:3,hair:'black',style:'long',coat:'black',trim:'purple',legs:'black',cape:'purple',hat:'crown',hatc:'brass',tall:5,scarf:'black',eye:C('#8058d8')};
+PAL.skin.push(R('80687c b09aa4 d8c6c6 f0e6e0'));
+const CORV={skin:PAL.skin.length-1,hair:'black',style:'slick',vil:1,coat:'black',trim:'purple',legs:'black',cape:'purple',hat:'crown',hatc:'brass',tall:5,eye:C('#8058d8')};
 class Corvane extends Boss{constructor(s){super(s,{hp:42,dmg:2,bw:9,bh:30,hw:7,hh:9,ink:PAL.purple});this.name='Corvane';this.sub='Weatherwright, Crown-thief';this.music='final';this.L=humanSet('corvane',CORV);this.first='idle';this.nodie=1}
  guard(k,o){if(this.m==='tired'||this.m==='dash2')return false;if(o.shot)return false;if(k==='sword'||k==='ring'){Snd.fx('parry');G.stop=4;P.kx=sgn(P.x-this.x)*3;P.ky=sgn(P.y-this.y)*2;if(this.m==='idle')this.c+=30;return true}return false}
  tele(x,y){puff(this.x,this.y-10,12,['#b884d8','#5e3488','#1c1826']);Snd.fx('tele');this.x=x;this.y=y;puff(x,y-10,12,['#b884d8','#5e3488','#1c1826'])}
