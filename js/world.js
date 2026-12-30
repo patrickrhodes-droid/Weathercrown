@@ -108,6 +108,9 @@ const roomKey=(s,r=G.room)=>(r?r.id:0)+':'+s;
 const sig1=(s,r)=>s[0]==='f'&&s[1]===':'?F(s.slice(2)):!!G.sig[roomKey(s,r)];
 const sigOn=(s,r)=>Array.isArray(s)?s.every(q=>sig1(q,r)):sig1(s,r);
 const shake=n=>{if(Save.opts.shake)G.shake=Math.max(G.shake,n)};
+// while a boss is up, the room is all there is: a jump or a hard knock will not carry you over the shut door
+function holdIn(){const r=G.room;if(!r||P.st==='dead'||G.warping||!G.ents.some(e=>(e.boss||e.mini)&&!e.dead&&e.rid===r.id&&e.m!=='wait'))return false;const x0=r.x+21,x1=r.x+r.w-21,y0=r.y+27,y1=r.y+r.h-18;if(P.x>=x0&&P.x<=x1&&P.y>=y0&&P.y<=y1)return true;
+ P.x=clamp(P.x,r.x+6,r.x+r.w-6);P.y=clamp(P.y,r.y+10,r.y+r.h-3);const n=G.script||G.lock?0:2.4;P.x+=clamp(clamp(P.x,x0,x1)-P.x,-n,n);P.y+=clamp(clamp(P.y,y0,y1)-P.y,-n,n);return true}
 // ---------- breaking tiles ----------
 // what a pot is painted with is what it holds. Bomb pots are plain ones until you own poppers
 const potKind=(m,k)=>m.hearts&&m.hearts.has(k)?'heart':m.bombs&&m.bombs.has(k)&&S&&S.items.bomb?'bomb':'';
@@ -192,7 +195,7 @@ function stepWorld(){
  if(foes.length)G.hadFoes=G.room.id;G.sig[ck]=foes.length===0;
  for(const[t,k,on]of[['torch','torch',e=>e.lit],['plate','plate',e=>e.down],['wheel','wheel',e=>e.done],['coil','coil',e=>e.done],['stake','stake',e=>e.done],['eye','eye',e=>e.done],['crys','crys',e=>e.done],['lens','lens',e=>e.done]]){const L=G.ents.filter(e=>e.kind===t&&e.rid===(m.theme?G.room.id:undefined));if(L.length)G.sig[roomKey(k)]=L.every(on)}
  // rooms and map edges
- if(m.theme){const r=G.room;if(!inRoom({x:P.x,y:P.y-3},r)){const n=roomAt(P.x,P.y-3);if(n&&n!==r)startScroll(n);else if(!n){P.x=clamp(P.x,r.x+4,r.x+r.w-4);P.y=clamp(P.y,r.y+6,r.y+r.h-1)}}}
+ if(m.theme&&holdIn()){}else if(m.theme){const r=G.room;if(!inRoom({x:P.x,y:P.y-3},r)){const n=roomAt(P.x,P.y-3);if(n&&n!==r)startScroll(n);else if(!n){P.x=clamp(P.x,r.x+4,r.x+r.w-4);P.y=clamp(P.y,r.y+6,r.y+r.h-1)}}}
  else if(!G.warping){const w=m.w*T,h=m.h*T,E=m.def.edges||{};let s=null;if(P.y<7)s='n';else if(P.y>h+2)s='s';else if(P.x<3)s='w';else if(P.x>w-3)s='e';
   if(s){const c=(s==='n'||s==='s')?P.x/T:P.y/T,L=(m.def.links||[]).filter(l=>l.s===s).map(l=>[l,c<l.a?l.a-c:c>l.b+1?c-l.b-1:0]).filter(q=>q[1]<9).sort((p,q)=>p[1]-q[1]).map(q=>q[0])[0];if(!L){P.y=clamp(P.y,8,h);P.x=clamp(P.x,6,w-6)}else goLink(m.id,L,c)}}
  const c=camTarget();G.cam.x+=(c.x-G.cam.x)*.16;G.cam.y+=(c.y-G.cam.y)*.16;if(Math.abs(c.x-G.cam.x)<.4)G.cam.x=c.x;if(Math.abs(c.y-G.cam.y)<.4)G.cam.y=c.y;

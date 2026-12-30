@@ -132,7 +132,31 @@ B_('gatehouse',{w:19,h:2,gap:(i)=>i>6&&i<12},()=>pix(312,148,p=>{const by=144,cx
 B_('twall',{w:4,h:1},()=>pix(68,58,p=>{wall(p,2,16,64,40,CST,BR(13,7,3),u=>.62-u*.04);crenel(p,2,16,64,CST,{s:9,h:7});p.rect(2,42,64,2,CST[1]);p.rect(2,44,64,1,CST[5]);p.outline(INK,{noBottom:1})}));
 B_('ttower',{w:3,h:2},()=>pix(60,116,p=>{const x=30,by=112;drum(p,x-19,54,38,by-54,CST,BR(13,7,5),{curve:3});p.rect(x-22,51,44,3,CST[1]);wall(p,x-22,45,44,7,CST,FLAT_,u=>roundL(u));crenel(p,x-22,45,44,CST,{s:7,h:5});cone(p,x,44,46,38,CRF,SHG(7,5,3),{flare:1.12});p.rect(x-1,0,2,10,CTR[2]);win(p,x-3,70,7,14,{f:CST[0]});p.outline(INK,{noBottom:1})}));
 B_('bunting',{w:8,h:0,free:1,air:1},()=>pix(130,34,p=>{for(let x=0;x<130;x++){const y=4+Math.sin(x/129*PI)*16;p.set(x,y,PLS[2]);if(x%12===4){const c=[PAL.red,PAL.blue,PAL.mustard,PAL.teal,PAL.plum][fl(x/12)%5];p.poly([[x-4,y+1],[x+4,y+1],[x,y+10]],X=>c[X<x?3:2])}}}));
-B_('queenstat',{w:3,h:2},()=>pix(56,104,p=>{const by=100,cx=28,s=R('5c3408 8c5814 c08824 e4b848 fce088 fffbd0');wall(p,cx-20,by-26,40,26,CST,BR(12,7,2),u=>.66-u*.2);p.rect(cx-23,by-28,46,4,CST[5]);p.rect(cx-14,by-18,28,9,CTR[2]);for(let i=0;i<5;i++)p.rect(cx-11+i*5,by-15,3,1,CTR[0]);for(let y=38;y<by-28;y++){const t=(y-38)/(by-66),w=6+t*11;for(let k=-w;k<=w;k++)p.set(cx+k,y,tone(s,roundL((k+w)/w/2)+Math.sin(k+t*3)*.08,cx+k,y))}p.ell(cx,30,7,8,s);p.ell(cx,27,8,6,s.slice(0,4));p.poly([[cx-7,22],[cx+7,22],[cx+8,13],[cx+4,18],[cx,11],[cx-4,18],[cx-8,13]],s[4]);p.limb(cx-7,44,cx-14,58,2.6,2.2,s);p.limb(cx+7,44,cx+15,28,2.6,2.2,s);p.ell(cx+16,24,5,5,s);p.rect(cx+15,14,2,8,s[4]);p.outline(INK,{noBottom:1})}));
+// Queen Auden, who argued with the weather for nine days: a hand on her hip, and her umbrella planted like a sword
+B_('queenstat',{w:3,h:2},()=>pix(60,108,p=>{const by=104,cx=30,s=R('4a2a10 7c4c18 b07c28 d8a840 f4d070 fff2b8'),V=R('2c4c44 3c6c5c 5c9480'),dk=s[0],F=by-28;
+ wall(p,cx-20,by-24,40,24,CST,BR(12,7,2),u=>.66-u*.2);p.rect(cx-24,by-27,48,4,CST[5]);p.rect(cx-24,by-24,48,1,CST[2]);p.rect(cx-22,by-3,44,3,CST[3]);p.rect(cx-14,by-18,28,10,CTR[2]);p.rect(cx-14,by-18,28,1,CTR[4]||CTR[3]);p.rect(cx-14,by-9,28,1,CTR[0]);for(const[x,w]of[[-10,5],[-3,8],[7,3]])p.rect(cx+x,by-15,w,1,CTR[0]);p.rect(cx-6,by-12,12,1,CTR[0]);
+ // the cloak behind her, blown a little to one side
+ p.poly([[cx-9,40],[cx+9,40],[cx+17,58],[cx+22,F],[cx-15,F]],(x,y)=>tone(s,.3-(x-cx)/90+Math.sin(x*.55+y*.08)*.1,x,y));
+ // the gown: tight at the waist, then a great many folds
+ for(let y=52;y<F;y++){const t=(y-52)/(F-52),w=6+Math.pow(t,.7)*10.5;for(let k=-w;k<=w;k++){const u=k/w,f=Math.sin(u*7.5+.6);p.set(cx+k,y,tone(s,.62-u*.26+f*.17-(t>.93?.18:0),cx+k,y));if(f<-.93&&t>.45&&hash2(fl(k),y>>2)>.45)p.set(cx+k,y,V[1])}}
+ for(let k=-16;k<=16;k++)p.set(cx+k,F-3,s[4]);
+ // bodice, belt, collar
+ p.poly([[cx-8,40],[cx+8,40],[cx+6,53],[cx-6,53]],(x,y)=>tone(s,.7-(x-cx)/22-(y-40)/60,x,y));p.line(cx,42,cx,51,s[1]);for(let y=43;y<51;y+=3)p.set(cx,y,s[5]);p.rect(cx-6,52,13,2,s[1]);p.rect(cx-1,51,3,4,s[5]);
+ // her hair first, down past the shoulders
+ p.ell(cx,26,11,12,[s[0],s[1],s[1],s[2]]);for(const q of[-1,1]){p.poly([[cx+q*6,24],[cx+q*11,26],[cx+q*12,38],[cx+q*9,45],[cx+q*6,40]],(x,y)=>(x+y*.6)%4<1.3?s[2]:s[1])}
+ p.rect(cx-5,33,11,9,s[2]);p.rect(cx-5,34,11,2,s[1]);p.rect(cx-6,40,13,2,s[4]);
+ // a face you would not argue with twice
+ p.ell(cx,27,8,8.6,[s[2],s[3],s[4],s[4]]);p.poly([[cx-8,25],[cx-8,20],[cx-3,17],[cx+4,17],[cx+8,20],[cx+8,25],[cx+5,21],[cx,20],[cx-4,21]],(x,y)=>(x+cx)%3?s[2]:s[1]);
+ for(const q of[-1,1]){const x=cx+q*4-(q<0?1:0);p.line(x-1,q<0?23:24,x+1,q<0?24:23,dk);p.rect(x-1,26,3,1,dk);p.rect(x-(q<0?0:0),27,2,2,dk);p.set(x-1,30,s[2]);p.set(x+1,30,s[2])}p.set(cx,29,s[2]);p.set(cx,30,s[1]);p.line(cx-2,33,cx+1,33,dk);p.set(cx+2,32,dk);p.rect(cx-1,35,3,1,s[2]);
+ // the crown
+ p.poly([[cx-9,18],[cx-10,8],[cx-6,12],[cx-3,5],[cx,11],[cx+3,5],[cx+6,12],[cx+10,8],[cx+9,18]],(x,y)=>tone(s,.86-(x-cx+9)/50,x,y));p.rect(cx-9,16,19,2,s[2]);for(const x of[-10,-3,3,10])p.ell(cx+x,x*x>50?7:4,1.3,1.3,s[5]);for(const x of[-5,0,5])p.set(cx+x,16,s[5]);
+ // hand on hip
+ p.limb(cx+8,43,cx+15,50,3.2,2.6,s);p.limb(cx+15,50,cx+8,55,2.5,2,s);p.ell(cx+7,55,2.2,2,s[4]);
+ // the other on the umbrella: crook, folded cloth, point
+ p.limb(cx-8,43,cx-14,51,3.2,2.5,s);p.poly([[cx-19,55],[cx-13,55],[cx-14,69],[cx-16,F-1],[cx-18,69]],(x,y)=>(x-y*.35)%3<1?s[1]:s[3]);p.line(cx-16,46,cx-16,56,s[4],2);p.line(cx-16,46,cx-17,44,s[4],2);p.line(cx-18,44,cx-20,46,s[4],2);p.set(cx-20,48,s[4]);p.rect(cx-19,60,6,1,s[5]);p.ell(cx-15,51,2.8,2.4,s[4]);
+ // where the rain runs
+ for(const[x,y,l]of[[-7,40,3],[8,42,4],[-9,46,3],[-12,66,6],[13,64,7]])for(let k=0;k<l;k++)p.set(cx+x,y+k,V[1+(k&1)]);
+ p.outline(INK,{noBottom:1})}));
 B_('museum',{w:9,h:4,door:1},()=>pix(180,170,p=>{const by=166,cx=90,s=R('4c3c30 7c6448 b09468 d8c094 f0e0b8 fffbe0'),gr=R('1c4438 2c6c54 4c9c78 84c8a0 bce8c8 e8fce8');wall(p,20,84,140,82,s,BR(14,8,4),u=>.7-u*.18);p.rect(14,78,152,7,s[4]);p.rect(14,78,152,1,s[5]);p.rect(14,84,152,2,s[1]);for(const x of[26,146]){p.rect(x-5,66,20,12,s[3]);p.ell(x+5,60,8,8,gr);p.rect(x+4,48,2,6,CTR[3])}
  // a green dome, streaked by rain
  for(let Y=0;Y<44;Y++)for(let X=-44;X<=44;X++){const q=(X/44)**2+((44-Y)/44)**2;if(q>1)continue;const u=(X/Math.sqrt(1-((44-Y)/44)**2+.001)/44+1)/2;p.set(cx+X,30+Y,tone(gr,roundL(u)*1.02+(Math.abs(((u*9)%1)-.5)>.42?-.2:0),X+99,Y))}p.rect(cx-48,73,96,6,s[4]);p.rect(cx-9,18,18,14,s[3]);p.rect(cx-9,18,18,1,s[5]);p.ell(cx,17,9,7,gr);p.rect(cx-1,4,2,9,CTR[3]);

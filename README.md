@@ -21,7 +21,7 @@ Saves stay in the browser you play in. To keep a copy or move to another device,
 
 ## How it is made
 
-Plain JavaScript and one canvas, with nothing to install or build. All the art, music and sound is made in code when the game starts. Open `index.html` through any local web server to run it yourself.
+Plain JavaScript and one canvas, with nothing to install or build. All the art and music, and most of the sounds, are made in code when the game starts. The animals, thunder, doors and crockery are real recordings, all CC0 (public domain), by [Kenney](https://kenney.nl) and contributors to [OpenGameArt](https://opengameart.org) and [Freesound](https://freesound.org), collected in [game-sfx](https://github.com/ChrisWu132/game-sfx). Open `index.html` through any local web server to run it yourself.
 
 ## Made with AI
 
