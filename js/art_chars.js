@@ -99,7 +99,7 @@ function human(o,dir,pose='idle'){
  if(o.hat){const h=PAL[o.hatc||'red'];
   if(o.hat==='cap'){p.ell(cx,hy-4,8.6,5.6,h,{clip:(x,y)=>y<hy-2});p.rect(cx-8,hy-3,16,1,h[0]);if(!back)side?(p.rect(cx+4,hy-3,8,1,h[1]),p.rect(cx+4,hy-2,8,1,h[0])):p.rect(cx-6,hy-2,12,1,h[0]);p.rect(cx-1,hy-10,2,1,h[3])}
   if(o.hat==='wide'){p.ell(cx,hy-4,12.4,3,h);p.ell(cx,hy-7,6.6,5,h);p.rect(cx-6,hy-5,13,1,h[0])}
-  if(o.hat==='helm'){p.ell(cx,hy-2,9,7.6,h,{clip:(x,y)=>y<hy-2||(!side&&(x<cx-6||x>cx+5)&&y<hy+3)||(side&&x<cx-3&&y<hy+4)});if(!back)side?p.rect(cx+6,hy-3,2,4,h[1]):p.rect(cx-1,hy-3,2,4,h[2]);p.rect(cx-8,hy-3,16,1,h[0]);p.limb(cx-1,hy-11,cx-3,hy-13,2,1.4,PAL[o.plume||'red'])}
+  if(o.hat==='helm'){p.ell(cx,hy-2,9,7.6,h,{clip:(x,y)=>y<hy-2||(!side&&(x<cx-7||x>cx+6)&&y<hy+5)||(side&&x<cx-1&&y<hy+6)});if(!back)side?p.rect(cx+6,hy-3,2,4,h[1]):p.rect(cx-1,hy-3,2,4,h[2]);p.rect(cx-8,hy-3,16,1,h[0]);p.limb(cx-1,hy-11,cx-3,hy-13,2,1.4,PAL[o.plume||'red'])}
   if(o.hat==='band'){p.rect(cx-8,hy-4,16,2,h[2]);p.rect(cx-8,hy-3,16,1,h[1])}
   if(o.hat==='crown'){p.rect(cx-6,hy-9,12,4,h[2]);p.rect(cx-6,hy-6,12,1,h[1]);for(const i of[-6,-3,-1,2,5]){p.set(cx+i,hy-10,h[3]);p.set(cx+i,hy-11,h[3])}p.set(cx-1,hy-7,PAL.red[2]);p.set(cx,hy-7,PAL.red[2])}
   if(o.hat==='chef'){p.ell(cx,hy-10,8,5,PAL.white);p.rect(cx-6,hy-7,12,3,PAL.white[2])}

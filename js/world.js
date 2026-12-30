@@ -15,7 +15,7 @@ function compileMap(id){
  const addEnt=(x,y,o)=>m.spawns.push(Object.assign({x:x*T+8,y:y*T+15,tx:x,ty:y},o));
  const alloc=(w,h)=>{m.w=w;m.h=h;m.ter=new Uint8Array(w*h);m.hgt=new Uint8Array(w*h);m.obj=new Uint8Array(w*h);m.sol=new Uint8Array(w*h)};
  if(!d.theme){ // outdoors: one letter is a 2x2 block of tiles
-  const R0=d.rows,cw=R0[0].length,ch=R0.length;alloc(cw*2,ch*2);const tk=d.tree||'oak',tr=(X,Y)=>{const s=fl(hash2(X,Y,3)*4);const kind=Array.isArray(tk)?tk[fl(hash2(X,Y,8)*tk.length)]:tk;const spr=kind==='pine'?prop('pine','pine',s):kind==='snow'?prop('pine','snow',s):kind==='dead'?prop('dead','d',0):kind==='ash'?prop('dead','ash',0):kind==='palm'?prop('palm'):kind==='cactus'?prop('cactus'):prop('tree',kind,s);return spr};
+  const R0=d.rows,cw=R0[0].length,ch=R0.length;alloc(cw*2,ch*2);const tk=d.tree||'oak',tr=(X,Y)=>{const s=fl(hash2(X,Y,3)*4);const kind=Array.isArray(tk)?tk[clamp(fl((vnoise(X/9,Y/7,m.seed||8)*1.5-.25)*tk.length),0,tk.length-1)]:tk;const spr=kind==='pine'?prop('pine','pine',s):kind==='snow'?prop('pine','snow',s):kind==='dead'?prop('dead','d',0):kind==='ash'?prop('dead','ash',0):kind==='palm'?prop('palm'):kind==='cactus'?prop('cactus'):prop('tree',kind,s);return spr};
   for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){let c=R0[j][i];let q=(d.L&&d.L[c])||(d.L0&&d.L0[c])||OL[c];if(!q){console.error('legend',id,c,i,j);q=OL['.']}let ex=q[2],ents=null;if(ex&&typeof ex==='object'){ents=Array.isArray(ex)?ex:[ex];ex=q[3]}
    let ter=q[0];if(d.base&&ter===1)ter=d.base;if(d.pathT&&ter===2)ter=d.pathT;
    for(let b=0;b<2;b++)for(let a=0;a<2;a++){const x=i*2+a,y=j*2+b,k=y*m.w+x;m.ter[k]=ter;m.hgt[k]=q[1]||0;const h=hash2(x,y,21);
@@ -241,7 +241,7 @@ function drawWorld(g){
   if(!o&&m.grate&&m.grate.has(k))g.drawImage(sm('grate'),X,Y);
   if(o){const by=ty*T+15;
    if(o===OB.TALL)list.push([by-3,()=>{const st=P.z<2&&Math.abs(P.x-tx*T-8)<12&&Math.abs(P.y-by)<9;g.drawImage(sm('tall',fl(hash2(tx,ty,12)*4),gp.g),X-2+fl(hash2(tx,ty,13)*3)-1+(st&&P.moving?(fl(G.t/4)%2)*2-1:0),Y-4+fl(hash2(tx,ty,14)*3))}]);
-   else if(o===OB.BUSH)list.push([by,()=>spr(g,sm('bush',m.pal==='autumn'?'autumn':m.pal==='swamp'?'willow':m.pal==='forest'?'forest':''),X+8,Y+17)]);
+   else if(o===OB.BUSH)list.push([by,()=>{g.globalAlpha=.3;g.fillStyle='#141c48';g.fillRect(X+5,Y+14,16,2);g.fillRect(X+7,Y+16,12,1);g.globalAlpha=1;spr(g,sm('bush',m.pal==='autumn'?'autumn':m.pal==='swamp'?'willow':m.pal==='forest'?'forest':''),X+8,Y+17)}]);
    else if(o===OB.ROCK)list.push([by,()=>spr(g,sm('rock',m.pal==='desert'?'sand':m.pal==='volcano'?'ash':''),X+8,Y+17)]);
    else if(o===OB.POT)list.push([by,()=>spr(g,sm('pot',potKind(m,k)||(m.theme==='ice'?'ice':m.theme==='tide'?'tide':'')),X+8,Y+16)]);
    else if(o===OB.WEB)list.push([by,()=>g.drawImage(sm('web'),X,Y)]);else if(o===OB.ICEW)list.push([by,()=>g.drawImage(sm('icewall'),X,Y-8)]);

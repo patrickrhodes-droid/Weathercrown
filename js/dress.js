@@ -14,6 +14,8 @@ class Dresser{
   for(let j=0;j<B.h;j++)for(let i=0;i<B.w;i++){if(B.arch&&i&&i<B.w-1||B.gap&&B.gap(i,j))continue;const k=this.k(X+i,y-j);if(k<0)continue;m.obj[k]=0;if(this.taken.has(k)&&!B.free)DLOG.push(this.id+' '+n+' covers something at '+(X+i)+','+(y-j))}
   if(!B.free)for(let i=m.spawns.length-1;i>=0;i--){const s=m.spawns[i];if(FOES.has(s.t)&&s.tx>=X-1&&s.tx<=X+B.w&&s.ty>=y-B.h&&s.ty<=y+1)m.spawns.splice(i,1)}
   placeProp(m,n,x,y,a);if(!B.free&&!B.arch)for(let j=1;j<4;j++)for(let i=0;i<B.w;i++)this.taken.add(this.k(X+i,y+j));if(a.look&&!a.lx)this.fell(X,y+.5,B.w,2.6);if(a.look)this.look(a.lx??X+(B.w-1)/2,a.ly??y,a.look,a.lx?14:B.w*8,a.got);return m.props[m.props.length-1]}
+ // flowers come up in drifts, not one at a time
+ drift(n,x0,y0,w,h){const m=this.m,L=[],cx=(x0+w/2)*T,cy=(y0+h/2)*T,rx=w*T/2+6,ry=h*T/2+6,N=Math.max(3,Math.round(rx*ry/72));for(let i=0;i<N;i++){const a=i*2.39996+x0,r=Math.sqrt((i+.5)/N)*(.86+.28*hash2(i,x0+y0*5,51)),X=fl(cx+Math.cos(a)*r*rx),Y=fl(cy+Math.sin(a)*r*ry),bad=[-9,0,9].some(d=>[-5,5].some(e=>{const z=this.k(fl((X+d)/T),fl((Y+e)/T));return z<0||m.ter[z]!==TR.GRASS||m.sol[z]||m.obj[z]||m.face[z]}));if(!bad)L.push([n,X,Y])}L.sort((a,b)=>a[2]-b[2]);m.decals.push(...L)}
  // something small: only where there is plenty of room
  bit(n,x,y,a={}){const B=BIGP[n]||{w:1,h:1},h=this.m.hgt[this.k(x,y)];if(a.sown){delete a.sown;const Q=this.m.paved;if(n!=='scare'&&n!=='hay')for(let j=0;j<=B.h;j++)for(let i=0;i<B.w;i++)if(this.m.ter[this.k(x+i,y-j)]===TR.FARM)return false;if(Q)for(let j=0;j<=B.h;j++)for(let i=0;i<B.w;i++)if(Q.has(this.k(x+i,y-j)))return false}for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if(!this.free(x+i,y-j,h)||this.m.obj[this.k(x+i,y-j)])return false;const q=this.m;for(let j=-1;j<=B.h;j++)for(let i=-1;i<=B.w;i++)if([TR.PATH].includes(q.ter[this.k(x+i,y-j)])&&!a.road)return false;
   {const im=B.s?B.s(a,q):prop(n);if(!this.clear(im,x*T+B.w*8,y*T+T))return false}
@@ -33,15 +35,15 @@ class Dresser{
 const LITTER={meadow:['tuft0','tuft1','tuft2','daisy','daisy','butter','mixfl','clover','clover','pebs','toads','pinks','twig','poppy'],town:['tuft0','tuft1','daisy','tulips','tulips','pinks','clover','petals','butter'],forest:['fern','ferns','fern','ftuft0','ftuft1','ftuft2','toads','browncap','glowcap','twig','pebs','clover','blueb','mossc','stones'],autumn:['leafpile','leaves','leaves','leaves','atuft0','atuft1','atuft2','acorns','conkers','browncap','stub','twig','poppy','pebs'],swamp:['stuft0','stuft1','stuft2','reeds','skunk','mudpud','purpcap','glowcap','bones','fern','twig','ftuft1'],grave:['gtuft0','gtuft1','gtuft2','ghostf','ghostf','skull','bones','cob','candles','crack','pebs','purpcap'],coast:['tuft0','tuft1','tuft2','daisy','lav','lav','pebs','butter','clover','stones'],sky:['skyfl','skyfl','puff','puff','stard','snowdrop'],moor:['lav','lav','lav','gtuft1','ftuft0','stones','crack','twig','gtuft0','ghostf'],gold:['atuft0','atuft1','stub','butter','butter','poppy','pebs','twig','stones','leaves'],volcano:['obsid','cinder','crack'],snow:['snowdrop'],desert:['crock']};
 const BYTER={[TR.SAND]:{coast:['shells','shells','star','weed','drift','crabh','pebs','rope'],'':['rip','rip','rip','rip','crock','cactb','scor','bones','skull','pebs']},[TR.SNOW]:{'':['driftS','driftS','snowb','ftwig','icech','snowdrop','snowdrop','prints','paws','pebs']},[TR.ASH]:{'':['ember','ember','ember','cinder','cinder','obsid','bones','crack','pebs']},[TR.COBBLE]:{'':['mossc','mossc','drain','straw','petals','puddle']},[TR.PATH]:{desert:['pebs','pebs','ruts','skull'],snow:['pebs','prints','ruts','snowb'],grave:['pebs','crack','bones','gtuft0'],volcano:['pebs','cinder','crack'],sky:['petals','stard'],autumn:['leaves','leaves','pebs','ruts','puddle'],swamp:['mudpud','pebs','mossc','puddle'],forest:['fern','leaves','pebs','puddle','mossc'],'':['pebs','pebs','ruts','puddle','daisy','mossc']},[TR.WATER]:{coast:['foam','foam','fishs','kelp','kelp'],swamp:['lily','lily','lily2','lily2','fishs'],'':['lily','lily2','lily2','fishs','fishs']},[TR.MUD]:{'':['mudpud','mudpud','stuft1','bones','skunk']},[TR.ICE]:{'':['crack']}};
 const HOWMANY={[TR.GRASS]:.185,[TR.SAND]:.1,[TR.SNOW]:.12,[TR.ASH]:.13,[TR.COBBLE]:.035,[TR.PATH]:.05,[TR.WATER]:.05,[TR.MUD]:.2,[TR.ICE]:.02};
-function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const k=y*m.w+x,t=m.ter[k];if(!HOWMANY[t]||m.paved&&m.paved.has(k)||m.face[k]||m.sol[k]||m.obj[k]>1||skip.has(k))continue;const clump=vnoise(x/5,y/5,m.seed+9),h=hash2(x,y,m.seed+70);if(h>HOWMANY[t]*(.35+clump*1.5))continue;
+function litter(m,D){const skip=new Set();for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const k=y*m.w+x,t=m.ter[k];if(!HOWMANY[t]||m.paved&&m.paved.has(k)||m.face[k]||m.sol[k]||m.obj[k]>1||skip.has(k))continue;const clump=vnoise(x/5,y/5,m.seed+9),h=hash2(x,y,m.seed+70);if(m.def.tidy&&t===TR.WATER&&h>.035)continue;if(m.def.tidy&&(t===TR.SAND?h>.045:t!==TR.WATER&&(t!==TR.GRASS||clump<.66||h>.3)))continue;if(!m.def.tidy&&h>HOWMANY[t]*(t===TR.GRASS?clump<.45?.1:.2+clump*1.2:.2+clump))continue;
   // the shapes are wider than a tile, so what is next door matters
   const same=(a,b)=>{const q=D.k(x+a,y+b);return q>=0&&m.ter[q]===t&&!m.face[q]&&m.hgt[q]===m.hgt[k]&&m.sol[q]!==1};if(!same(1,0)||!same(-1,0)||!same(0,-1))continue;if(t===TR.WATER&&!same(0,1))continue;
-  let pal=m.pal;if(m.palAt){const p=m.palAt(x,y);pal=p===GP.moor?'moor':p===GP.gold?'gold':'meadow'}const B=BYTER[t],L=B?B[pal]||B['']:LITTER[pal]||LITTER.meadow;let n=L[fl(hash2(x,y,m.seed+71)*L.length)];
+  let pal=m.pal;if(m.palAt){const p=m.palAt(x,y);pal=p===GP.moor?'moor':p===GP.gold?'gold':'meadow'}const B=BYTER[t],L=B?B[pal]||B['']:LITTER[pal]||LITTER.meadow;let n=L[fl(hash2(x,y,m.seed+71)*L.length)];if(m.def.tidy&&t===TR.GRASS)n=['daisy','tuft0','daisy','clover','tuft1'][fl(hash2(x,y,m.seed+71)*5)];
   // flowers grow with their own kind
   if(!B&&clump>.6&&hash2(x,y,5)<.6){const fl2=L.filter(q=>['daisy','poppy','blueb','butter','pinks','mixfl','lav','ghostf','skyfl','tulips'].includes(q));if(fl2.length)n=fl2[fl(vnoise(x/9,y/9,m.seed+33)*fl2.length*.999)]}
   m.decals.push([n,x*T+8+fl(hash2(x,y,72)*8-4),y*T+8+fl(hash2(x,y,73)*8-4)]);skip.add(k+1);skip.add(k+m.w)}}
 function binDecals(m){m.dbin=new Map();m.decals.forEach((d,i)=>{const s=decS(d[0]),x0=d[1]-(s.width>>1),y0=d[2]-(s.height>>1);for(let j=fl(y0/CH);j<=fl((y0+s.height)/CH);j++)for(let i2=fl(x0/CH);i2<=fl((x0+s.width)/CH);i2++){const k=j*4096+i2;let b=m.dbin.get(k);if(!b)m.dbin.set(k,b=[]);b.push([s,x0,y0,d[4]])}})}
-function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y,w]of b){if(m.theme&&w!==1){let ok=true;for(const[a,q]of[[.5,.5],[.1,.5],[.9,.5],[.5,.12],[.5,.88]]){const k=fl((y+s.height*q)/T)*m.w+fl((x+s.width*a)/T);if(m.ter[k]!==TR.FLOOR){ok=false;break}}if(!ok)continue}if(w===2)c.g.globalAlpha=.62;c.g.drawImage(s,x-i*CH,y-j*CH);c.g.globalAlpha=1}}
+function drawDecals(m,c,i,j){if(!m.dbin)return;const b=m.dbin.get(j*4096+i);if(b)for(const[s,x,y,w]of b){if(m.theme&&w!==1){let ok=true;for(const[a,q]of[[.5,.5],[.1,.5],[.9,.5],[.5,.12],[.5,.88]]){const k=fl((y+s.height*q)/T)*m.w+fl((x+s.width*a)/T);if(m.ter[k]!==TR.FLOOR){ok=false;break}}if(!ok)continue}if(w===2)c.g.globalAlpha=.62;if(w===3)c.g.globalAlpha=.3;c.g.drawImage(s,x-i*CH,y-j*CH);c.g.globalAlpha=1}}
 // look at a thing: a few words, and something for your trouble the first time
 class Gaze extends Obj{constructor(s){super(s);this.flat=1;this.verb='Look';this.iw=s.iw||14;this.ih=14;this.key='gz:'+G.map.id+':'+s.tx+','+s.ty}interact(){const me=this,s=this.s;if(s.txt==='.'){run(wish);return}Snd.fx('open');run(function*(){const t=typeof s.txt==='function'?s.txt():s.txt;yield*talk(null,Array.isArray(t)?t:[t]);if(s.got&&!F(me.key)){setF(me.key);later(1,()=>getItem(s.got))}})}draw(){}}
 SPAWN.gaze=s=>new Gaze(s);
@@ -70,11 +72,14 @@ whisperwood(D){
 highmarket(D){
  D.lay('plazaS',45,25.6);D.big('fountain',41,26,{look:'.',act:1});
  D.mv('leaves',66,12,71,15);D.big('museum',62,13,{to:'int_museum'});D.drop('statue',64,18);D.big('queenstat',63,18,{look:["*QUEEN AUDEN THE FIRST.* She climbed the mountain, argued with the weather for nine days, and came down with a crown.",'The weather is said to have *enjoyed* it.']});
- D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',22,12);D.drop('lamp',56,18);D.drop('lamp',56,45);D.bits([['topiary',18,14],['topiary',23,14],['bench',20,13],['flowerbed',25,14]]);
- for(const[x,y]of[[40,17],[49,17],[40,22],[49,22],[33,29],[56,29]])D.bit('lampp',x,y,{road:1});
- for(const[x,y]of[[36,17],[51,17],[36,14],[51,14]])D.bit('flowerbed',x,y,{road:1});for(const[x,y]of[[39,15],[50,15]])D.bit('topiary',x,y,{road:1});
- for(const[x,y]of[[29,49],[37,49],[45,49],[53,49],[41,33],[41,38]])D.big('bunting',x,y);
- D.bits([['bench',33,47],['bench',42,47],['flowerbed',29,47],]);D.sow(['bench','flowerbed','topiary'],9,[14,8,64,48],1,6);D.sow(['bench','flowerbed','topiary','barrow1'],8,[14,30,64,24],7,6)},
+ D.big('ttower',34,57);D.big('ttower',54,57);D.big('cherry',22,12);
+ // everything in pairs, either side of the great avenue: this is a city that likes a parade
+ for(const y of[17,37,45])for(const x of[41,48])D.big('lampp',x,y);for(const x of[30,60])D.big('lampp',x,27);
+ for(const x of[36,51])for(const y of[14,17])D.bit('flowerbed',x,y,{road:1});for(const x of[39,50,33,56])D.bit('topiary',x,15,{road:1});
+ for(const x of[21,30,56,66])D.bit('bench',x,31,{road:1});for(const x of[31,35,52,56])D.bit('bench',x,47);
+ for(const x of[29,52,60,68])D.bit('flowerbed',x,51);for(const[x,y]of[[13,38],[13,44],[77,38],[77,44],[14,50],[76,50],[79,23],[12,33]])D.big('tree',x,y,{k:'oak'});for(const[x,y]of[[18,14],[23,14],[41,48],[48,48]])D.bit('topiary',x,y,{road:1});D.bit('barrow1',52,29,{road:1});D.bit('bench',26,13);
+ for(const[x,y]of[[29,49],[53,49],[41,33],[41,38]])D.big('bunting',x,y);
+ for(const[n,x,y,w,h]of[['tulips',21,27.4,3,1],['tulips',50.5,24.4,2.5,1],['tulips',70,24.4,2,1],['tulips',20.5,43,9,1],['daisy',30,43,7,1],['tulips',51,43,3,1],['tulips',63,43,7,1],['mixfl',29,46.6,9,1],['mixfl',53,46.4,8,1],['daisy',16,24,2,4],['daisy',77,26,2,4],['pinks',19,10,8,2],['mixfl',62,13.6,9,1],['daisy',14,40,3,3],['daisy',76,40,3,3]])D.drift(n,x,y,w,h)},
 amberdowns(D){
  D.big('strawking',28,21,{look:["The *Straw King*. He is put up every harvest and burned every winter, and every spring he is *back*.","His pockets are full of offerings. One for the road?"],got:'coin50'});
  D.big('bigoak',23,11,{c:'autumn'});D.big('applecart',7,31);D.big('applecart',61,28);D.big('wagon',44,21);
@@ -87,8 +92,16 @@ mirefen(D){
  D.sow(['mush','mush2','lantree','mush'],11,[6,4,24,40],1,5);D.sow(['mush2','lantree','mush','mush'],13,[56,4,28,50],2,5);D.sow(['mush','lantree','mush2'],12,[20,28,38,28],3,5)},
 larkhill(D){
  D.drop('lamp',38,13);D.big('house',48,16,{to:'int_home',w:5,need:'home',why:'It is locked. *FOR SALE*, says the sign. Ask Aunt Maud, next door.'});m0(D,'forsale',46,18);D.big('cherry',49,42,{look:['A swing, on a cherry tree. The rope is worn exactly where *your* hands go.','There is a coin in the grass that fell out of your pocket when you were *seven*.'],got:'coin20'});
- D.bits([['bench',47,20],['bench',63,27],['flowerbed',54,20],['signpost3',41,31],['wash',68,14],['hive',28,10],['hive',30,20],['scare',20,9],['hay',21,34],['logs',10,34],['wagon',25,20],['hayrick',26,14],['lampp',41,19],['lampp',47,30],['flowerbed',53,22]]);
- D.sow(['flowerbed','bench','logs','hay'],12,[8,14,72,12],1,7);D.sow(['hay','logs','flowerbed','hive'],10,[8,40,38,16],2,6);D.sow(['bench','flowerbed','logs'],8,[46,30,34,26],3,6)},
+ // one of everything a village needs, near whoever needs it
+ D.bits([['signpost3',41,31],['wagon',25,20],['hayrick',26,14]]);D.bits([['scare',17,9],['hive',28,6],['hive',28,10]]);
+ // the orchard, which is what the bees are for
+ for(const[x,y]of[[31,7],[31,11],[69,7],[73,8],[77,7],[71,11],[75,12],[57,6],[61,5]])D.big('tree',x,y,{k:x<50?'oak':'blossom'});
+ for(const[x,y]of[[41,13],[47,20],[41,26],[49,32],[41,42],[48,47]])D.bit('lampp',x,y,{road:1});
+ // the green: a well, seats round it, and the flowers everybody pretends not to pick
+ for(const[x,y]of[[51,20],[55,20],[36,24],[57,31],[68,31],[72,41]])D.bit('bench',x,y);for(const[x,y]of[[35,19],[49,26],[57,26],[57,45]])D.bit('flowerbed',x,y);
+ // Tobit's corner, and Wilmot's
+ D.bits([['hay',18,18],['logs',20,38],['barrow1',25,8]]);for(let x=10;x<24;x++)D.big('fence',x,5);
+ for(const[n,x,y,w,h]of[['daisy',35,16.4,6,.6],['mixfl',49,21,9,2],['mixfl',49,25,3,2],['pinks',30,24.4,6,1],['daisy',55,44.4,14,1],['blueb',54,31.6,14,.8],['butter',28,15.5,3,3],['pinks',47,44,7,1.4],['mixfl',64,17.4,7,1],['daisy',17,32,4,3],['poppy',9,14.4,14,1],['daisy',36,48,4,3],['blueb',60,9,8,2],['butter',27,50,4,2]])D.drift(n,x,y,w,h)},
 sunscar(D){
  D.big('colossus',12,14,{look:["An enormous face, up to its chin in sand. One eye is shut. He looks as though he is *listening*.","A small brass plate: *I TOLD YOU IT WOULD BE HOT.*"],got:'coin50'});
  D.big('tent',61,37,{to:'int_silk',c:'teal'});D.lay('sundial',68.5,44.5);D.bits([['col',63,42],['col',63,47],['colb',74,47],['camel',74,38],['rugs',66,35],['jars',69,38],['jars',61,44]]);
@@ -99,8 +112,11 @@ barrow(D){
  D.bits([['lantree',30,28],['lantree',22,15],['lampp',22,12],['lampp',28,20]]);D.sow(['lantree','mush','col','colb'],12,[4,4,40,24],1,6);D.sow(['lantree','colb','mush'],12,[46,10,38,34],2,6);D.sow(['colb','lantree','mush'],9,[4,34,60,20],3,6)},
 gullhaven(D){
  D.mv('leaves',20,2,24,4);D.big('tallship',18,45,{lx:34,ly:37,look:['The *Second Class*, flagship of the royal post. She has *never* been late. She has also never left.'],got:'coin50'});D.big('crane',45,37);D.big('whalearch',39,8);
- D.bits([['net',12,25],['net',36,25],['anch',22,25],['stallfish',50,24],['bench',48,19],['net',52,27],['anch',70,26],['lampp',38,14],['lampp',47,19],['lampp',22,14],['lampp',63,14]]);
- D.sow(['net','logs','logs'],6,[4,20,76,9],1,8);D.sow(['bench','flowerbed','logs'],9,[8,10,74,12],2,6);D.sow(['net','logs'],2,[4,36,14,10],3,4)},
+ // the front: lamps along the road, seats that look at the sea, and the working end kept to itself
+ for(const x of[22,38,50,63])D.bit('lampp',x,14);D.bit('lampp',38,28,{road:1});
+ D.bits([['stallfish',50,24],['net',18,24],['net',26,24],['anch',22,25],['logs',30,26]]);
+ for(const[x,y]of[[8,22],[33,21],[60,20],[72,21],[78,21]])D.bit('bench',x,y);for(const[x,y]of[[18,14],[53,14],[73,12],[11,12]])D.bit('flowerbed',x,y);
+ for(const[n,x,y,w,h]of[['daisy',5,14,7,1.4],['mixfl',17,19,8,1.4],['pinks',33,18.6,6,1],['daisy',47,18.6,5,1],['mixfl',59,18.8,7,1],['pinks',72,14,6,1.6],['daisy',71,19,8,1.2],['blueb',72,6,6,2],['butter',8,8,6,2]])D.drift(n,x,y,w,h)},
 gannet(D){
  D.big('wreck',33,38,{lx:32,ly:36,look:["The *Third Class*. She was late *once*.",'A few coins are still wedged between the boards.'],got:'coin50'});D.big('stonehand',73,9,{look:['A stone hand, waving at the sea. Or *stopping* it. A gull has moved in.']});
  D.bits([['net',22,33],['anch',57,34],['net',66,33],['lampp',52,16],['bench',58,20],['gossip0',30,21],['gossip1',27,20],['gossip2',33,23]]);
@@ -117,4 +133,15 @@ longacre(D){D.drop('lamp',368,61);
 function calmPost(m){const B=m.spawns.filter(s=>s.t==='postbox');if(B.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||B.every(b=>hyp(b.tx-s.tx,(b.ty-s.ty)*1.15)>8.5))}
 // nor just inside a region's gates: you should be able to look about before anything looks at you
 function calmGate(m,id){if(id==='longacre')return;const G_=[],ok=(x,y)=>{const k=y*m.w+x;if(!m.sol[k]&&[TR.PATH,TR.COBBLE].includes(m.ter[k]))G_.push([x,y])};for(let x=0;x<m.w;x++){ok(x,0);ok(x,m.h-1)}for(let y=0;y<m.h;y++){ok(0,y);ok(m.w-1,y)}if(G_.length)m.spawns=m.spawns.filter(s=>!FOES.has(s.t)||s.grp||s.on||G_.every(([x,y])=>hyp(x-s.tx,y-s.ty)>(s.t==='bat'||s.t==='crow'?14:9.5)))}
-function dressUp(m,id){m.decals=[];if(m.theme){dressDeep(m,id);binDecals(m);return}const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);calmGate(m,id);litter(m,D);binDecals(m)}
+// long grass grows in clumps, so take the square corners off it
+function ragged(m){const off=[],is=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.obj[y*m.w+x]===OB.TALL;for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(is(x,y)){const l=is(x-1,y),r=is(x+1,y),u=is(x,y-1),d=is(x,y+1),n=l+r+u+d;if(n===2&&l!==r&&u!==d&&hash2(x,y,61)<.8||n===3&&hash2(x,y,62)<.2)off.push(y*m.w+x)}for(const k of off)m.obj[k]=0}
+function dressUp(m,id){m.decals=[];if(m.theme){dressDeep(m,id);binDecals(m);return}ragged(m);const D=new Dresser(m,id);if(DRESS[id])DRESS[id](D);calmPost(m);calmGate(m,id);litter(m,D);groundShade(m);binDecals(m)}
+// ---------- everything that stands up throws a shadow, down and to the right, and it is painted into the ground ----------
+const SHC='#141c48';
+DEC.shade=()=>pix(1,1,p=>p.set(0,0,SHC));
+const shDec=(k,w,h)=>{const n='sh'+k+w+'x'+h;if(!DEC[n])DEC[n]=k==='e'?()=>pix(w,h,p=>p.ell(w/2,h/2,w/2,h/2,SHC)):k==='b'?()=>pix(w,h,p=>{const wd=w-9;p.poly([[0,h-5],[wd,h-5],[wd,0],[wd+3,4],[wd+8,12],[wd+8,h-4],[wd+4,h],[4,h],[0,h-3]],SHC)}):()=>pix(w,h,p=>{p.rect(0,0,w,h,SHC);if(w>4&&h>4){p.set(w-1,h-1,0)}});return n};
+function groundShade(m){if(m.def.sky)return;const L=[],put=(n,x,y)=>L.push([n,Math.round(x),Math.round(y),0,3]);const isHouse=p=>/house|museum|crypt|tower|mill|castle|tent|guild|chapel/.test(p.n||'')||(p.fw||1)>=4&&!p.tree&&!/cherry|wagon|cart|straw|oak|tree|idol|statue|coloss|hand|log|hearse|angel|fountain/.test(p.n||'');
+ for(const p of m.props){if(p.air||p.far||!p.s||p.if||p.when)continue;const w=p.s.width,h=p.s.height;if(p.tree)put(shDec('e',Math.min(46,fl(w*.7)),12),p.x+6,p.y-3);else if(/bunting|plaza|bridge|arch|gate|puddle|fall|ship|wreck|boat|bones|flowerline/.test(p.n||''))continue;else if(isHouse(p)){const W_=fl(w*.84),H_=fl(Math.min(h*.5,64));put(shDec('b',W_+9,H_),p.x+5,p.y+3-H_/2)}else if(w>90)put(shDec('e',fl(w*.42),18),p.x+8,p.y-4);else put(shDec('e',Math.max(10,fl(w*.92)),Math.max(5,Math.min(11,fl(w*.3)))),p.x+3,p.y-2)}
+ for(const s of m.spawns)if(['postbox','way','sign'].includes(s.t))put(shDec('e',22,7),s.x+3,s.y-1);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const k=y*m.w+x;if(m.obj[k]===OB.HEDGE){const r=x<m.w-1&&m.obj[k+1]===OB.HEDGE,b=y<m.h-1&&m.obj[k+m.w]===OB.HEDGE;if(!r)put(shDec('r',6,16),x*T+19,y*T+10);if(!b)put(shDec('r',r?16:20,5),x*T+(r?10:12),y*T+18)}}
+ m.decals.push(...L)}

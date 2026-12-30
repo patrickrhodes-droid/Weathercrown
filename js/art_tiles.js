@@ -1,7 +1,7 @@
 'use strict';
 // ---------- terrain ----------
 const TR={VOID:0,GRASS:1,PATH:2,SAND:3,WATER:4,SHALLOW:5,SNOW:6,ICE:7,MUD:8,ASH:9,LAVA:10,COBBLE:11,WOOD:12,FLOOR:13,PIT:14,WALL:15,FARM:16,CARPET:17,BRIDGE:18,BRIDGEV:19,STAIR:20,ROCK:21};
-const SOFT=new Set([1,2,3,4,5,6,8,9,10,16,21,7]);
+const SOFT=new Set([1,2,3,4,5,6,8,9,10,16,21,7,11]);
 const GP={
  meadow:{g:R('3a8a3c 5cb048 86cc58 b4e474'),p:R('8a5c34 b8854c dcb06c f0d090'),r:R('4a3c50 7a6470 a89080 d4bc98')},
  forest:{g:R('1c5440 2c744a 489452 7cbc60'),p:R('5c4030 846044 a88458 c8a870'),r:R('2c3448 4c5464 747c80 a0a89c')},
@@ -22,18 +22,24 @@ const WAT=R('1c4a94 2c74c4 48a4e4 8cd8f8 e8fcff'),WAT2=R('2a5c50 3c7c64 5c9c78 9
 // a leafy, pebbled or bouldered colour for each kind of ground
 function boulder(x,y,r,s=0,sx=11,sy=9){const gx=fl(x/sx),gy=fl(y/sy);let d1=99,d2=99,bx=0,by=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const cx=(gx+i+.2+.6*hash2(gx+i,gy+j,s+1))*sx,cy=(gy+j+.2+.6*hash2(gx+i,gy+j,s+2))*sy;const d=hyp((x-cx),(y-cy)*1.15);if(d<d1){d2=d1;d1=d;bx=cx;by=cy}else if(d<d2)d2=d}
  if(d2-d1<1.3)return r[0];const l=((bx-x)*.5+(by-y)*.8)/6+bay(x,y)*.25;return l>.42?r[3]:l>-.25?r[2]:r[1]}
-function grassCol(x,y,g){const n=vnoise(x/26,y/20,3)+vnoise(x/7,y/7,9)*.25;let c=n>.86?g[2]:g[1];const cx=x>>3,cy=y>>3,h=hash2(cx,cy,5);if(h<.3){const ox=(cx<<3)+1+fl(h*13),oy=(cy<<3)+3,dx=x-ox,dy=y-oy;if((dy===0&&(dx===0||dx===3))||(dy===1&&(dx===1||dx===2)))c=g[0];else if((dy===-1&&(dx===0||dx===3))||(dy===0&&(dx===1)))c=g[3]}return c}
+const GS_=new Map();const calm3=g=>{let q=GS_.get(g);if(!q)GS_.set(g,q=[mix(g[1],g[2],.42),mix(g[1],g[0],.5),mix(g[2],g[3],.25),mix(g[1],g[0],.16)]);return q};
+function grassCol(x,y,g){const q=calm3(g),n=vnoise(x/46,y/30,3)+vnoise(x/13,y/10,9)*.16,big=n>.8,low=n<.2;let c=big?q[0]:low?q[3]:g[1];const cx=x>>4,cy=fl(y/12),h=hash2(cx,cy,5);if(h<.34){const ox=(cx<<4)+2+fl(h*29),oy=cy*12+4,dx=x-ox,dy=y-oy;if((dy===0&&(dx===0||dx===4))||(dy===1&&(dx===1||dx===3))||dy===2&&dx===2)c=q[1];else if((dy===-1&&(dx===0||dx===4))||(dy===0&&(dx===1||dx===3))||dy===1&&dx===2)c=q[2]}return c}
+const SO_=new Map();const calmR=(r,k)=>{let q=SO_.get(r);if(!q)SO_.set(r,q={p:[mix(r[2],r[1],.3),mix(r[2],r[3],.4),mix(r[2],r[1],.62)],c:[mix(r[1],r[0],.35),mix(r[2],r[1],.42),r[2],mix(r[2],r[3],.55)]});return q[k]};
+// setts: the joints a shade darker, the stones nearly one colour, a little light on the shoulder of each
+function setts(x,y,r,s,sx,sy){const c=calmR(r,'c'),gx=fl(x/sx),gy=fl(y/sy);let d1=99,d2=99,bx=0,by=0,id=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=(gx+i+.28+.44*hash2(gx+i,gy+j,s+1)+((gy+j)&1)*.5-.25)*sx,Y=(gy+j+.36+.28*hash2(gx+i,gy+j,s+2))*sy,d=hyp(x-X,(y-Y)*1.25);if(d<d1){d2=d1;d1=d;bx=X;by=Y;id=hash2(gx+i,gy+j,s+3)}else if(d<d2)d2=d}if(d2-d1<1.15)return c[0];const l=(bx-x)*.5+(by-y)*.9;return l>2.5?c[3]:l<-2.7?c[1]:id>.82?mix(c[2],c[3],.4):id<.14?mix(c[2],c[1],.5):c[2]}
+// dressed flags for the parts of town that people process down
+function flags_(x,y,r){const c=calmR(r,'c'),row=fl(y/12),o=(row&1)*12,q=((x+o)%24+24)%24,v=y-row*12,id=hash2(fl((x+o)/24),row,41);if(v===11||q===23)return mix(c[2],c[0],.55);if(v===0||q===0)return mix(c[3],r[3],.7);return id>.7?r[3]:id<.25?mix(c[3],c[2],.4):mix(c[3],r[3],.4)}
 function groundCol(t,x,y,P,m){switch(t){
  case TR.GRASS:return grassCol(x,y,P.g);
- case TR.PATH:{const h=hash2(x>>1,y>>1,7),n=vnoise(x/12,y/9,4);return h>.965?P.p[0]:h>.94?P.p[3]:n>.62?P.p[3]:n<.25&&h>.4?P.p[1]:P.p[2]}
- case TR.SAND:{const h=hash2(x,y,8),w=Math.sin((x+vnoise(x/20,y/20)*20)/9+y/3.2);return h>.985?SANDR[0]:w>.9?SANDR[3]:w<-.93?SANDR[1]:SANDR[2]}
- case TR.WATER:case TR.SHALLOW:{const w=m.swamp?WAT2:WAT,s=t===TR.SHALLOW?1:0,u=x+Math.sin(y/9)*5,v=y+Math.sin(x/13)*4,a=Math.sin(u/9.5)+Math.sin(v/6.2+u/31),b=Math.sin(u/7.3+v/12+2)+Math.sin(v/8.1-u/17);const hi=w._h||(w._h=[mix(w[1],w[2],.34),mix(w[2],w[3],.4)]),lo=w._l||(w._l=[mix(w[1],w[0],.3),mix(w[2],w[1],.3)]);return Math.abs(a)<.1&&b>-.4?hi[s]:b<-1.35?lo[s]:w[1+s]}
+ case TR.PATH:{const q=calmR(P.p,'p'),n=vnoise(x/30,y/15,4)+vnoise(x/9,y/6,14)*.14,cx=fl(x/11),cy=fl(y/8),h=hash2(cx,cy,7);if(h>.8){const dx=x-cx*11-2-fl((h-.8)*30),dy=y-cy*8-3;if(dy===0&&dx>=0&&dx<3)return q[2];if(dy===-1&&dx>=0&&dx<2)return q[1]}return n>.72?q[1]:n<.24?q[0]:P.p[2]}
+ case TR.SAND:{const h=hash2(x,y,8),w=Math.sin((x+vnoise(x/20,y/20)*20)/9+y/3.2);const q=calmR(SANDR,'p');return h>.994?SANDR[1]:w>.94?q[1]:w<-.94?q[0]:SANDR[2]}
+ case TR.WATER:case TR.SHALLOW:{const w=m.swamp?WAT2:WAT,s=t===TR.SHALLOW?1:0,u=x+Math.sin(y/9)*5,v=y+Math.sin(x/13)*4,a=Math.sin(u/9.5)+Math.sin(v/6.2+u/31),b=Math.sin(u/7.3+v/12+2)+Math.sin(v/8.1-u/17);const hi=w._h||(w._h=[mix(w[1],w[2],.34),mix(w[2],w[3],.4)]),lo=w._l||(w._l=[mix(w[1],w[0],.15),mix(w[2],w[1],.16)]);return Math.abs(a)<.1&&b>-.4?hi[s]:b<-1.35?lo[s]:w[1+s]}
  case TR.SNOW:{const n=vnoise(x/18,y/14,6);const h=hash2(x,y,2);return h>.99?P0snow[3]:n>.7?P0snow[2]:n<.2?P0snow[1]:P0snow[2]}
  case TR.ICE:{const d=(x+y*1.4+vnoise(x/9,y/9)*12)%34;return d<2?ICER[3]:d<5?ICER[2]:hash2(x>>3,y>>3)>.93?ICER[0]:ICER[1]}
  case TR.MUD:{const n=vnoise(x/9,y/7,3);return n>.72?P.p[2]:n<.28?P.p[0]:P.p[1]}
  case TR.ASH:{const n=vnoise(x/15,y/11,6),h=hash2(x>>1,y>>1,3);return h>.97?P.g[3]:h<.02?LAVR[1]:n>.6?P.g[2]:n<.25?P.g[0]:P.g[1]}
  case TR.LAVA:{const n=vnoise(x/21,y/14,2)+vnoise(x/8,y/6,3)*.26,q=vnoise(x/30+9,y/20,6);return n<.3?LAVR[0]:n<.34?LAVR[3]:n<.4?LAVR[2]:q>.72&&n>.62?LAVR[2]:n>1.02?LAVR[3]:LAVR[1]}
- case TR.COBBLE:{const r=m.cob||COB;return boulder(x,y,r,4,9,7)}
+ case TR.COBBLE:{const r=m.cob||COB,A=m.def&&m.def.ave;if(A)for(const[a,b,c,d]of A)if(x>=a&&x<c&&y>=b&&y<d)return x-a<2||c-x<=2||y-b<2||d-y<=2?((x-a<1||c-x<=1||y-b<1||d-y<=1)?calmR(r,'c')[0]:r[3]):flags_(x,y,r);return setts(x,y,r,4,11,8)}
  case TR.FARM:{const f=y%8;return f<2?P.p[0]:f<4?P.p[1]:hash2(x,y>>3,3)>.9?P.p[2]:P.p[1]}
  case TR.ROCK:return vnoise(x/14,y/10,8)>.62?P.r[2]:hash2(x>>1,y>>1,4)>.96?P.r[0]:P.r[1];
  }return 0xff000000}
@@ -104,7 +110,7 @@ function buildGround(m,X0=0,Y0=0,W0=m.w*T,H0=m.h*T){
    if(!soft||!SOFT.has(own)){ty[i]=own;hp[i]=hg(cx,cy);continue}
    const a=ter(ix,iy),b=ter(ix+1,iy),c=ter(ix,iy+1),d=ter(ix+1,iy+1);let t=own;
    const ha=hg(ix,iy),hb=hg(ix+1,iy),hc=hg(ix,iy+1),hd=hg(ix+1,iy+1);
-   const nz=((a!==b||a!==c||a!==d)||(ha!==hb||ha!==hc||ha!==hd))?(vnoise(X/5,Y/5,1)-.5)*.34:0;
+   const nz=a===TR.COBBLE||b===TR.COBBLE||c===TR.COBBLE||d===TR.COBBLE?0:((a!==b||a!==c||a!==d)||(ha!==hb||ha!==hc||ha!==hd))?(vnoise(X/5,Y/5,1)-.5)*.34:0;
    const wa=(1-rx)*(1-ry),wb=rx*(1-ry),wc=(1-rx)*ry,wd=rx*ry;
    if(a!==b||a!==c||a!==d){let best=-1;for(const q of[own,a,b,c,d]){if(!SOFT.has(q))continue;let s=(a===q?wa:0)+(b===q?wb:0)+(c===q?wc:0)+(d===q?wd:0);s+=q===TR.GRASS||q===TR.SNOW?nz:-nz*.4;if(s>best+1e-6){best=s;t=q}}}
    ty[i]=t;let H=0;if(ha||hb||hc||hd){for(let k=1;k<=4;k++){const s=(ha>=k?wa:0)+(hb>=k?wb:0)+(hc>=k?wc:0)+(hd>=k?wd:0);if(s+nz*.25>=.5)H=k}}hp[i]=H}}
@@ -128,7 +134,8 @@ function buildGround(m,X0=0,Y0=0,W0=m.w*T,H0=m.h*T){
  // edges, banks and shadows
  const up=(i,k,x,y)=>y-k>=0?ty[i-k*w]:ty[i];
  P=PA(X0+W0/2,Y0+H0/2);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,t=ty[i];
-  if(isLow(t)){const r=P.p;if(isG(up(i,1,x,y)))out[i]=r[0];else if(isG(up(i,2,x,y)))out[i]=r[1];else if((x>0&&isG(ty[i-1]))||(x<w-1&&isG(ty[i+1])))out[i]=r[1];else if(y<h-1&&isG(ty[i+w]))out[i]=r[3]}
+  if(t===TR.COBBLE){let k=9;for(let j=1;j<5&&k===9;j++)if(isG(up(i,j,x,y))||x>=j&&isG(ty[i-j])||x+j<w&&isG(ty[i+j])||y+j<h&&isG(ty[i+j*w]))k=j;if(k<9){const c=calmR(m.cob||COB,'c'),r=m.cob||COB,v=(x+OX+((y+OY)>>4)*5)%13===0&&k>1&&k<4;out[i]=k===1?mix(r[0],0xff301828,.25):k===4?c[0]:v?c[1]:k===2?r[3]:mix(r[3],r[2],.4)}}
+  else if(isLow(t)){const r=P.p;if(isG(up(i,1,x,y)))out[i]=r[0];else if(isG(up(i,2,x,y)))out[i]=r[1];else if((x>0&&isG(ty[i-1]))||(x<w-1&&isG(ty[i+1])))out[i]=r[1];else if(y<h-1&&isG(ty[i+w]))out[i]=r[3]}
   else if(t===TR.GRASS){if(y<h-1&&(isLow(ty[i+w])||ty[i+w]===TR.SAND))out[i]=P.g[0];else if(y<h-2&&isLow(ty[i+2*w])&&((x+OX)&3)<2)out[i]=P.g[0]}
   else if(t===TR.SNOW){if(y<h-1&&ty[i+w]!==t&&ty[i+w]!==TR.WALL)out[i]=P0snow[0];else if(y>0&&ty[i-w]!==t)out[i]=P0snow[3]}
   else if(isW(t)||t===TR.LAVA||t===TR.PIT){let k=0;const same=q=>t===TR.PIT?q===TR.PIT:isW(t)?isW(q):q===t,br=q=>q===TR.BRIDGE||q===TR.BRIDGEV;for(let j=1;j<=8;j++){const q=up(i,j,x,y);if(!same(q)){if(!br(q))k=j;break}}
@@ -210,7 +217,9 @@ const PROP={
 };
 const SIGN={post(p,x,y){p.rect(x,y+2,10,6,PAL.white[3]);p.line(x,y+2,x+5,y+5,PAL.red[1]);p.line(x+9,y+2,x+5,y+5,PAL.red[1])},shop(p,x,y){p.ell(x+5,y+5,4,4,PAL.brass)},bomb(p,x,y){p.ell(x+5,y+6,3.6,3.6,PAL.black);p.line(x+7,y+3,x+9,y+1,PAL.orange[2])},sword(p,x,y){p.line(x+1,y+8,x+8,y+1,PAL.steel[2],2);p.line(x+1,y+5,x+4,y+8,PAL.brown[1])},boot(p,x,y){p.rect(x+2,y+1,4,7,PAL.brown[2]);p.rect(x+2,y+6,7,3,PAL.brown[1])},inn(p,x,y){p.rect(x,y+5,10,3,PAL.blue[2]);p.rect(x,y+3,3,2,PAL.white[3])},horse(p,x,y){p.ell(x+5,y+5,4,4,PAL.steel[1]);p.ell(x+5,y+6,2,3.4,PAL.cream[2])},star(p,x,y){p.ell(x+5,y+5,3,3,PAL.mustard)}};
 const _pr={};
-function prop(name,...a){const k=name+JSON.stringify(a);return _pr[k]||(_pr[k]=PROP[name](...a).cv())}
+const HARD=new Set(['face','roombg','dec','tentbg','myhome','sails']);
+function softEdge(p){const d=p.d.slice(),w=p.w,h=p.h,NV=C('#1a1836');for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(d[i]!==INK)continue;let out=0,ink=0,r=0,g=0,b=0,n=0;for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=x+a,Y=y+c;if(X<0||Y<0||X>=w||Y>=h){out=1;continue}const q=d[Y*w+X];if(!q){out=1;continue}if(q===INK){if(!a||!c)ink++;continue}r+=q&255;g+=q>>8&255;b+=q>>16&255;n++}if(!n||!out&&ink>2)continue;const m_=(0xff000000|(fl(b/n)<<16)|(fl(g/n)<<8)|fl(r/n))>>>0;p.d[i]=mix(m_,NV,out?.66:.6)}return p}
+function prop(name,...a){const k=name+JSON.stringify(a);if(_pr[k])return _pr[k];const p=PROP[name](...a);if(!p.cv)return _pr[k]=p;return _pr[k]=(HARD.has(name)?p:softEdge(p)).cv()}
 // ---------- small tile things ----------
 const SM={
  tall(s,P){return pix(16,18,p=>{const g=P||GP.meadow.g,c=[mix(g[0],INK,.25),g[0],g[1],g[3]];for(let i=0;i<9;i++){const x=1+i*1.7,h=8+hash2(i,s)*6;p.line(x,17,x+(hash2(i,s,2)-.5)*5,17-h,c[i%3+(i%2?1:0)]);p.set(x+(hash2(i,s,2)-.5)*5,17-h,c[3])}p.rect(1,16,14,2,c[1]);p.outline(mix(g[0],INK,.55),{})})},

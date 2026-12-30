@@ -111,7 +111,17 @@ SM.way=o=>pix(22,30,p=>{const r=STN,G_=R('14503c 2c9070 6cdca0 e0fff0');p.poly([
 PROP.pillar=k=>pix(22,42,p=>{const r=k==='sand'?STONE.sand:k==='ice'?R('2c4c84 4878b0 74a8d4 a4d0ec d0ecfc ffffff'):STN;for(let x=4;x<18;x++){const u=(x-4)/13,l=[4,5,4,3,2,3,3,2,1,2,2,1,1,2][x-4];for(let y=8;y<35;y++)p.set(x,y,r[clamp(l-(y<11?1:0),0,5)])}for(const[y,x,w,h]of[[2,2,18,4],[6,3,16,2]]){p.rect(x,y,w,h,r[3]);p.rect(x,y,w,1,r[5]);p.rect(x+w-5,y+1,5,h-1,r[2]);p.rect(x,y+h-1,w,1,r[1])}p.rect(3,34,16,2,r[3]);p.rect(3,34,16,1,r[4]);p.rect(2,36,18,4,r[2]);p.rect(2,36,18,1,r[5]);p.rect(15,37,5,3,r[1]);p.rect(2,39,18,1,r[1]);p.line(7,17,9,21,r[1]);p.line(9,21,8,24,r[1]);p.set(10,21,r[5]);p.outline(INK)});
 SM.torch=()=>pix(16,22,p=>{const r=STN,b=PAL.brass;p.rect(6,9,4,9,r[2]);p.rect(6,9,1,9,r[4]);p.rect(9,9,1,9,r[1]);p.rect(3,17,10,4,r[2]);p.rect(3,17,10,1,r[4]);p.rect(10,18,3,3,r[1]);p.poly([[1,3],[15,3],[12,10],[4,10]],(x,y)=>r[x<4?4:x>11?1:3]);p.rect(1,3,14,2,b[2]);p.rect(1,3,14,1,b[3]);p.rect(11,4,4,1,b[1]);p.rect(3,2,10,2,C('#241018'));for(const x of[4,7,10])p.rect(x,2,2,1,C('#7c3c28'));p.rect(5,13,6,1,b[1]);p.outline(INK)});
 // ---------- wood, brass and paint ----------
-SM.chest=(o,big)=>{const w=big?30:22,h=big?26:21;return pix(w,h,p=>{const W2=w-2,b=big?R('3c0c20 6c1828 a02c34 cc4c40 ec7c58 ffb488'):WD,m=R('5c3408 9c6414 d89c2c f8d050 fff4b0'),lid=big?11:9,by=h-2,mid=w/2;
+SM.chest=(o,big)=>o?chestOpen(big):chestShut(0,big);
+// open: the same front, a black gap you can see into, and the lid standing up behind it on its hinges
+const chestOpen=big=>{const w=big?30:22,h=big?32:26;return pix(w,h,p=>{const W2=w-2,b=big?R('3c0c20 6c1828 a02c34 cc4c40 ec7c58 ffb488'):WD,m=R('5c3408 9c6414 d89c2c f8d050 fff4b0'),mid=w/2,by=h-2,L=big?11:9,f=L+(big?6:5);
+ const arch=(y,g=0)=>{const t=(y-1)/L;return (t<.14?4:t<.3?2:t<.5?1:0)+g};
+ for(let y=1;y<=L;y++)for(let x=1+arch(y);x<w-1-arch(y);x++)p.set(x,y,m[y===1?3:x<w/2?2:1]);
+ for(let y=3;y<=L;y++)for(let x=3+arch(y);x<w-3-arch(y);x++)p.set(x,y,(x-1)%5===4?C('#2a1420'):y===3?b[0]:b[1]);
+ p.rect(1,L+1,W2,f-L-1,C('#0e0814'));p.rect(1,L+1,2,f-L-1,b[2]);p.rect(w-3,L+1,2,f-L-1,b[1]);p.rect(3,f-2,w-6,1,C('#241226'));
+ for(let y=f+1;y<by;y++)for(let x=1;x<w-1;x++){const q=(x-1)%5;p.set(x,y,b[q===4?1:q===0?4:x>w-6?2:3])}p.rect(1,by-2,W2,1,b[4]);p.rect(1,by-1,W2,1,b[1]);p.rect(1,f-1,W2,1,m[3]);p.rect(1,f,W2,1,m[1]);
+ for(const x of[big?4:3,w-(big?8:6)]){const ww=big?4:3;p.rect(x,f-1,ww,by-f+1,m[2]);p.rect(x,f-1,1,by-f+1,m[3]);p.rect(x+ww-1,f-1,1,by-f+1,m[1]);p.set(x+1,by-3,m[4]);p.set(x+1,by-2,m[0])}
+ const lw=big?6:4;p.rect(mid-lw/2,f,lw,3,m[2]);p.rect(mid-lw/2,f,lw,1,m[4]);p.rect(mid-1,f+1,2,2,INK);p.outline(INK)})};
+const chestShut=(o,big)=>{const w=big?30:22,h=big?26:21;return pix(w,h,p=>{const W2=w-2,b=big?R('3c0c20 6c1828 a02c34 cc4c40 ec7c58 ffb488'):WD,m=R('5c3408 9c6414 d89c2c f8d050 fff4b0'),lid=big?11:9,by=h-2,mid=w/2;
  if(o){// thrown open: the lining, the dark, and no treasure any more
   const v=R('2c1040 502068 7c3c98');p.poly([[2,lid],[3,2],[5,1],[w-6,1],[w-4,2],[w-3,lid]],b[1]);p.poly([[4,lid],[5,3],[w-6,3],[w-5,lid]],(x,y)=>v[y<5?0:x<mid-3?2:1]);p.rect(3,1,w-6,1,m[2]);p.rect(1,lid,W2,4,C('#120a18'));p.rect(3,lid+3,w-6,1,C('#2c1830'));for(const x of[5,w-8]){p.rect(x,1,3,2,m[3]);p.rect(x+2,1,1,2,m[1])}}
  else{for(let y=1;y<=lid+1;y++){const t=y/(lid+1),in_=t<.16?3:t<.32?1:0,l=t<.18?4:t<.36?5:t<.56?4:t<.78?3:2;for(let x=1+in_;x<w-1-in_;x++)p.set(x,y,b[clamp(l-(x>w-5?1:0),0,5)])}p.rect(2,big?5:4,w-4,1,b[2]);p.rect(1,big?8:7,W2,1,b[2])}
