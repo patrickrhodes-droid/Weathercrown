@@ -80,7 +80,7 @@ const P={glN:0,airN:0,isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'id
  s_hurt(){if(this.tm>12)this.st='idle'},s_toss(){if(this.tm>9)this.st='idle'},s_get(){},s_glide(){},s_cart(){},s_kite(){if(this.kite)this.kite.fly()},s_cast(){if(this.tm>14)this.st='idle'},s_burst(){if(this.tm>18)this.st='idle'},
  // --- blade work ---
  swing(c){if(this.cdA>0)return;this.st=c===2?'thrust':'atk';this.tm=0;this.combo=c;this.hitSet.clear();this.buf=0;const[ix,iy]=[In.vecx,In.vecy];if(ix&&!iy)this.dir=ix<0?'left':'right';else if(iy&&!ix)this.dir=iy<0?'up':'down';const v=DIR[this.dir];if(c<2)Snd.fx(['swing','swing2'][c]);else Snd.fx('wind');this.lx=v[0]*1.25;this.ly=v[1]*1.25;
-  if(S.sword===3&&S.hp>=S.maxhp&&c===2)later(7,()=>{const f=this.front(16);add(new Shot(f.x,f.y+4,v[0]*3.8,v[1]*3.8,{friendly:1,kind:'sword',dmg:this.swordDmg()*.6,spr:()=>swordSprite(3,ANG[this.dir]),life:36,pierce:1}))})},
+  if((S.sword===3&&S.hp>=S.maxhp||S.tech.m_day)&&c===2)later(7,()=>{const f=this.front(16);add(new Shot(f.x,f.y+4,v[0]*3.8,v[1]*3.8,{friendly:1,kind:'sword',dmg:this.swordDmg()*.6,spr:()=>swordSprite(S.sword,ANG[this.dir]),life:S.tech.m_day?50:36,pierce:1}))})},
  swingAng(){const n=this.atkLen(),t=clamp(this.tm/(n*.58),0,1),e=1-Math.pow(1-t,2.6),b=ANG[this.dir];return this.combo===0?b-1.9+e*3:b+1.6-e*3.1},
  atkLen(){return Math.round(14/(SWORDS[S.sword].spd))},
  s_atk(lock){const n=this.atkLen();if(this.tm<7){move(this,this.lx,this.ly);this.lx*=.72;this.ly*=.72}
