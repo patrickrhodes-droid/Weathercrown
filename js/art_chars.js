@@ -10,6 +10,19 @@ const PAL={
  leaf:R('16402c 246438 3e9040 78bc4c'),ice:R('3a62a8 5c9cd8 9cd8f4 e4fcff'),fire:R('9c1c18 e04c1c fc9c30 fcec88'),storm:R('4a2c94 8058d8 c0a0fc f4f0ff'),wind:R('1c6c5c 38a884 84e0b0 e0fcdc')
 };
 // ---------- the walking-people rig ----------
+// ---------- hats. They go round a head, so: a crown with a lit side, and a brim that bends down in front of the face ----------
+const tnH=(r,v)=>r[clamp(Math.round(v*(r.length-1)),0,r.length-1)];
+// the crown, from its top row to the row it sits on. sq: how square. fn(u,v) may choose another colour
+function hatDome(p,cx,rx,top,base,r,sq=2.3,fn){for(let Y=top;Y<=base;Y++){const v=(base-Y+.3)/(base-top+.8),w=rx*Math.pow(1-Math.pow(clamp(v,0,1),sq),1/sq);for(let X=Math.ceil(cx-w-.5);X<cx+w-.5+.01;X++){const u=(X+.5-cx)/rx,k=.56-u*.42+(v-.45)*.42;p.set(X,Y,fn&&fn(u,v,k,X,Y)||tnH(r,clamp(k,.12,1)))}}}
+// the near half of a brim, in front of the crown. dr: how far it dips in the middle. back: seen from behind it dips the same
+function hatBrim(p,cx,rx,y,r,dr=2.4,th=2,l=0,rr=0){for(let X=Math.ceil(cx-rx-.5);X<cx+rx-.49;X++){const u=(X+.5-cx)/rx,c=Math.sqrt(Math.max(0,1-u*u)),y0=Math.round(y+(u<0?l:rr)*u*u+c*dr*.35),y1=Math.round(y+(u<0?l:rr)*u*u+c*dr+th*(.45+.55*c));for(let Y=y0;Y<=y1;Y++)p.set(X,Y,Y===y1?r[1]:Y===y0?tnH(r,.95-Math.abs(u+.35)*.3):tnH(r,.72-u*.22))}}
+function hatBand(p,cx,rx,y,h,r,dr=1){for(let X=Math.ceil(cx-rx-.5);X<cx+rx-.49;X++){const u=(X+.5-cx)/rx,y0=Math.round(y+Math.sqrt(Math.max(0,1-u*u))*dr);for(let j=0;j<h;j++)p.set(X,y0+j,tnH(r,clamp(.78-u*.34-j*.18,.1,1)))}}
+// a feather with a quill and a curl to it. s: which way it sweeps
+function hatPlume(p,x,y,s,r,n=12,lift=8){for(let i=0;i<=n;i++){const t=i/n,X=x+s*(t*n*.78),Y=y-Math.sin(t*2.1)*lift,w=1+Math.sin(Math.min(1,t*1.12)*PI)*1.9;for(let j=-w;j<=w*.8;j+=.5)p.set(Math.round(X),Math.round(Y+j),j<-w*.3?r[r.length-1]:j<w*.35?r[r.length-2]:r[Math.max(1,r.length-3)])}}
+// soft trim: a light top, a shaded edge, and tufts along the bottom
+function hatFur(p,x,y,w,r,dr=0){for(let i=0;i<w;i++){const u=(i+.5)/w*2-1,Y=y+Math.round(Math.sqrt(1-u*u)*dr),b=(i%4===1||i%4===2)?1:0;p.set(x+i,Y,r[r.length-1]);p.set(x+i,Y+1,i%4===3?r[r.length-2]:r[r.length-1]);p.set(x+i,Y+2,r[r.length-2]);if(b)p.set(x+i,Y+3,r[Math.max(0,r.length-3)])}}
+// a hood: all round the head, open at the face
+function hatHood(p,d,hx,y,r,edge){const sd=d==='right',X0=hx+(sd?9.5:10.5);for(let Y=y-3;Y<y+18;Y++)for(let X=hx-3;X<hx+25;X++){const u=(X+.5-X0)/(sd?11:11.6),v=(Y+.5-y-8)/11;if(u*u+v*v>1&&!(Y>y+9&&Y<y+17&&Math.abs(X+.5-X0)<10))continue;let on=d==='up',e=0;if(d==='up')on=Y<y+17;else if(sd){const q=((X+.5-hx-20)/10.6)**2+((Y+.5-y-12)/8.2)**2;on=q>1&&Y<y+17;e=q<1.32}else{const q=((X+.5-hx-10.5)/8.7)**2+((Y+.5-y-11.5)/6.9)**2;on=q>1&&Y<y+17;e=q<1.3}if(on)p.set(X,Y,e?edge:tnH(r,clamp(.52-u*.4-v*.34,.1,1)))}}
 // o: skin,hair,style,coat,trim,legs,boots,hat,scarf,beard,dress,apron,glasses,tall,fat,cape
 function human(o,dir,pose='idle'){
  const p=new Pix(30,42),cx=15,by=40,tl=o.tall||0,fat=o.fat||0;
@@ -98,13 +111,13 @@ function human(o,dir,pose='idle'){
  // hats
  if(o.hat){const h=PAL[o.hatc||'red'];
   if(o.hat==='cap'){p.ell(cx,hy-4,8.6,5.6,h,{clip:(x,y)=>y<hy-2});p.rect(cx-8,hy-3,16,1,h[0]);if(!back)side?(p.rect(cx+4,hy-3,8,1,h[1]),p.rect(cx+4,hy-2,8,1,h[0])):p.rect(cx-6,hy-2,12,1,h[0]);p.rect(cx-1,hy-10,2,1,h[3])}
-  if(o.hat==='wide'){p.ell(cx,hy-4,12.4,3,h);p.ell(cx,hy-7,6.6,5,h);p.rect(cx-6,hy-5,13,1,h[0])}
-  if(o.hat==='helm'){p.ell(cx,hy-2,9,7.6,h,{clip:(x,y)=>y<hy-2||(!side&&(x<cx-7||x>cx+6)&&y<hy+5)||(side&&x<cx-1&&y<hy+6)});if(!back)side?p.rect(cx+6,hy-3,2,4,h[1]):p.rect(cx-1,hy-3,2,4,h[2]);p.rect(cx-8,hy-3,16,1,h[0]);p.limb(cx-1,hy-11,cx-3,hy-13,2,1.4,PAL[o.plume||'red'])}
+  if(o.hat==='wide'){hatDome(p,cx,6.8,hy-12,hy-4,h);hatBand(p,cx,6.8,hy-6,2,[h[0],h[0],h[1]],1);hatBrim(p,cx,12,hy-5,h,2.2,1.4)}
+  if(o.hat==='helm'){hatDome(p,cx,9,hy-10,back?hy+5:hy-2,h,2.5);if(!back)for(let Y=hy-2;Y<hy+6;Y++)for(let X=cx-9;X<cx+9;X++)if(side?X<cx-1-(Y>hy+3?1:0)&&!(Y===hy+5&&X<cx-7):Y<hy+5&&(X<cx-7||X>cx+6))p.set(X,Y,h[X<cx-6?2:1]);if(!back)side?p.rect(cx+6,hy-3,2,4,h[1]):p.rect(cx-1,hy-3,2,4,h[2]);else p.rect(cx-8,hy+4,16,1,h[3]);p.rect(cx-9,hy-3,18,1,h[0]);p.rect(cx-9,hy-4,18,1,h[3]);hatPlume(p,cx-1,hy-10,side?-1:back?-1:1,PAL[o.plume||'red'],9,4)}
   if(o.hat==='band'){p.rect(cx-8,hy-4,16,2,h[2]);p.rect(cx-8,hy-3,16,1,h[1])}
   if(o.hat==='crown'){p.rect(cx-6,hy-9,12,4,h[2]);p.rect(cx-6,hy-6,12,1,h[1]);for(const i of[-6,-3,-1,2,5]){p.set(cx+i,hy-10,h[3]);p.set(cx+i,hy-11,h[3])}p.set(cx-1,hy-7,PAL.red[2]);p.set(cx,hy-7,PAL.red[2])}
   if(o.hat==='chef'){p.ell(cx,hy-10,8,5,PAL.white);p.rect(cx-6,hy-7,12,3,PAL.white[2])}
-  if(o.hat==='feather'){p.ell(cx,hy-4,9.4,4.6,h,{clip:(x,y)=>y<hy-2});p.rect(cx-9,hy-3,18,1,h[0]);p.line(cx+4,hy-6,cx+9,hy-14,PAL[o.plume||'white'][2],2);p.line(cx+5,hy-7,cx+10,hy-13,PAL[o.plume||'white'][3])}
-  if(o.hat==='pointy'){p.ell(cx,hy-4,11.4,2.8,h);p.poly([[cx-6,hy-4],[cx+6,hy-4],[cx+(side?-6:5),hy-17]],(x,y)=>x<cx-1?h[2]:x>cx+3?h[0]:h[1]);p.rect(cx-6,hy-6,12,1,h[0])}}
+  if(o.hat==='feather'){hatDome(p,cx,9.4,hy-10,hy-4,h,2.1);hatBand(p,cx,9.4,hy-5,2,[h[0],h[0],h[1]],1);hatPlume(p,cx+(side?-2:back?-4:4),hy-6,side||back?-1:1,PAL[o.plume||'white'],13,9)}
+  if(o.hat==='pointy'){for(let Y=hy-18;Y<=hy-5;Y++){const t=(Y-hy+18)/13,w=.8+t*5.9,b=(1-t)*(1-t)*(side?-6:back?-5:5);for(let X=Math.ceil(cx+b-w-.5);X<cx+b+w-.49;X++){const u=(X+.5-cx-b)/w;p.set(X,Y,tnH(h,clamp(.6-u*.45+(Y%5===0&&t>.3?-.14:0),.1,1)))}}hatBand(p,cx,6.7,hy-7,2,[h[0],h[0],h[1]],1);hatBrim(p,cx,11.6,hy-5,h,2.2,1.4)}}
  if(up)arms();
  p.outline(INK);
  if(dir==='left'){return p.flip()}return p;
