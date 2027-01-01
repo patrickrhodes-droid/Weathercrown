@@ -1,7 +1,7 @@
 {
- "build": 77,
+ "build": 78,
  "files": {
-  "index.html": "d88d0493141a4fc1356aa954e5b022628c04823ef7cddce7eed84fb067628686",
+  "index.html": "fabadbf1a1dc2c9be3c78c9d9c06782eb1f5f233f97be6dd5c07e28101227ba4",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -56,7 +56,7 @@
   "js/life.js": "38ba10775b0ec01ff9a2da99bbce6982e0b8b112b83d82549cd110719eaa0d19",
   "js/lifts.js": "ec61f0244ec4ee31d21ad603c086a6f8a728c18c544caa62e52dea39403e36aa",
   "js/loft2.js": "e9bd04d11e24bbfa22dd6bb189aabef68eb562b6254b5d9ce22d651849ff2d93",
-  "js/main.js": "5aa04c0a1e8afd1963723b90ca4ac2be78c33ed85c57570f127770eff8fb97f0",
+  "js/main.js": "44d78bed7e5df76b8a02c069969e6a40462ed26be8931ba5c48ca9315d88e1c2",
   "js/maps_in.js": "fbd75eda1fdd0bbb7eba8b129a8ddd9d04a85a65c83b6dc4825dc0e94c2c09c4",
   "js/maps_over.js": "f328e99b2d24f0ed6146df8b3c214016755741021ae6426b1b6c58069af9e426",
   "js/moments.js": "9c664fcc0062485ce9b4ac86b25e2089d94880ff5a1b16910e2a9391630c063b",
@@ -76,10 +76,11 @@
   "js/setp.js": "8015929c7e5cfc0a50e8804515e7585daa110543c6ffaecc18c1006bd52c26ae",
   "js/story.js": "a26878ffa91cab2c56de0cb4700c5086d6ee7e327edf3f23c711683b3d17657b",
   "js/tales.js": "9d2890ffb756793f28208c7d632a2f7ab940e36871b1e9a83a9f4226dff5b58f",
+  "js/thumbs.js": "e31e9e958ead413c43e434265d857e763601fb1c0bcc942eaad9812859a3897f",
   "js/tide2.js": "2f578856e93c2390d6bbc005585ac7fca194be11e8cfd39cda0c6de84747468c",
   "js/title.js": "a2fa9e2c17548dc48df4d5bc2f45f3d8d8fa519e34ac9e3a52458e2886aeeac7",
   "js/tomb2.js": "c75f18008b5df7a679ee1ecc0ce8c86f1667c7c960ab88d6cb4cac1dbb62365a",
-  "js/ui.js": "ca048cbdf4266a0b9f16a1a8e776ae5dbcb616b58df2142f416684ae93ae23ba",
+  "js/ui.js": "a170c0872a10fccf6851dd5b09c719b901ba43e4aa164a60956e77895ac57ebd",
   "js/vista.js": "a941d19f6c27b0e575266b13f9d1bc6a167f7887b45deeb1a18f57af82d4b4e4",
   "js/water.js": "04d16be4324e095e39b0c067c3c4c06a0e7ebc2dc36241f7886696a66d394343",
   "js/world.js": "cf344b56c14ad7a821ab3e6e996f7869a8e6d39eb3e8d2fa81d027abc3de9086"

@@ -98,7 +98,7 @@ const View={cv:null,g:null,
   if(In.lastDevice==='pad'&&!this.padded){this.padded=true;this.fit()}
   {const b=document.body.classList,mn=!!G.menu&&G.scene==='game'||G.scene==='reh';if(this._mn!==mn){this._mn=mn;b.toggle('inmenu',mn);document.querySelector('[data-k=menu]').textContent=mn?'Close':'Menu'}const gr=mn&&!!G.menu&&G.menu.tab===0;if(this._gr!==gr){this._gr=gr;b.toggle('ingear',gr)}}
   if(!this.touch||!S)return;for(const k of['i1','i2']){const id=G.scene==='game'?S[k]:null;if(this['_'+k]===id)continue;this['_'+k]=id;const b=document.querySelector('[data-k='+k+'] canvas');const g=b.getContext('2d');g.clearRect(0,0,16,16);if(id){const I=ITEMS[id];g.drawImage(icon(I.icon,...(I.a?[I.a]:[])),0,0)}}
-  const j=G.scene==='game'&&(S.items.boots||P.riding);if(this._j!==j){this._j=j;document.querySelector('[data-k=jump]').classList.toggle('dim',!j)}}};
+  }};
 let last=0,acc=0;
 // one broken thing must never freeze the whole game: note it, drop what was half-finished, carry on
 function oops(e){G.oops=(G.oops||0)+1;if(G.oops<20)console.error(e);if(G.oops%8===0&&G.scene==='game'&&G.map){clearState();G.fade=G.fadeTo=0;G.warping=0;if(P.st!=='dead')P.st='idle'}}
