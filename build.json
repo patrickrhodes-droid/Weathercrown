@@ -1,7 +1,7 @@
 {
  "build": 77,
  "files": {
-  "index.html": "ad795a4d3bd791e160ab1af11d5e988743c2f1cdde1590dd05cd1cca8c92e23c",
+  "index.html": "d88d0493141a4fc1356aa954e5b022628c04823ef7cddce7eed84fb067628686",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -51,7 +51,7 @@
   "js/games.js": "343e2b151b029a42ccbf47924e4b7fe00f4eb5e18d0c2b673c03fbfc5bc7a72f",
   "js/greyfang.js": "32650c08eafa31540d8997c2b4c8d261f1730190da6f354b181eda7d480817bc",
   "js/guards.js": "7bfd83d7a806d0ef7817daa7263c5a9da8af99d3d11e326c31f88d459715f3fb",
-  "js/homes.js": "4ed8a3e8ecfdbdaed8e1a18087769b9086ede0b883aabc8b0e418644c662546d",
+  "js/homes.js": "87b48a51c4f125578e410d1dc51b4e5761f0d237999b90bbc0d9710e0fee7337",
   "js/keep2.js": "88b1e01546f3d5ad9b3743fd64a43c5fc47b49ac33a11c9948752773ed7bb455",
   "js/life.js": "38ba10775b0ec01ff9a2da99bbce6982e0b8b112b83d82549cd110719eaa0d19",
   "js/lifts.js": "ec61f0244ec4ee31d21ad603c086a6f8a728c18c544caa62e52dea39403e36aa",

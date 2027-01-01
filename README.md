@@ -2,7 +2,7 @@
 
 A little adventure about a big storm. Sword fights, a horse, six dungeons and far too many mini-games.
 
-**Play it: https://patrickrhodes-droid.github.io/Weathercrown/**
+**Play it: https://weathercrown.github.io/Weathercrown/**
 
 It runs in any modern browser with a keyboard, a controller or touch. Turn a phone sideways for the best view.
 
