@@ -52,3 +52,9 @@ const WEAR={
  if(busy){calm=0;return}if(++calm<50)return;calm=0;const d=G.map.spawns.find(s=>s.to===W_.to);setF(W_.f);if(P.riding)P.riding.v=0;Snd.fx('squawk');const at=d?way8(d.tx*T+8-P.x,d.ty*T-P.y):'up the hill';run(function*(){yield*talk('Vane',W_.say(at))})}}
 LTXT.fenn.push("Oh, and see my brother *Bracken*, in the tree house behind me. He makes the *greens* we wear. Things take longer to *notice* you in them.");
 {const c=NPCS.fenn,t0=c.talk;c.talk=function*(n){if(letterFor('fenn')){setF('tip:greens');yield*t0.call(this,n);return}if(F('del:fenn')&&!F('tip:greens')&&!owns('ranger')){setF('tip:greens');yield*talk(n.name,["You are going about in *that*? They can see you coming from Gullhaven.","My brother *Bracken* is in the tree house behind me. He makes the *greens* we wear. Things take longer to *notice* you in them."]);return}yield*t0.call(this,n)}}
+
+// ================= "PUT THEM BACK" =================
+// Call for Vane in a room full of blocks you have made a mess of, and he will see to it
+{const mine=()=>G.ents.filter(e=>e.push&&e.roomIn&&!e.dead&&G.room&&e.rid===G.room.id),messy=()=>G.map&&G.map.theme&&G.ents.some(e=>e.kind==='plate'&&e.rid===G.room.id)&&!sigOn('plate')&&mine().some(b=>b.sunk!==undefined||Math.hypot(b.x-b.x0,b.y-b.y0)>4);
+ const h0=hintKey;hintKey=function(){if(G.lock||G.dlg||G.script||P.riding||P.carry||P.z>0||!messy())return h0();Snd.fx('squawk');run(function*(){const r=yield*ask('Vane','Made a *mess* of it? I can have them all put back.',['Put them back','Leave them'],1,1);if(r!==0)return;yield*fade(1,.08);for(const b of mine()){b.moving=null;b.keepPos=0;b.roomIn()}const e=G.entry;if(e&&e.map===G.map.id&&e.rid===G.room.id){P.x=e.x;P.y=e.y;P.lvl=e.l;P.st='idle';unstick()}Snd.fx('push');yield 8;yield*fade(0,.08)})};
+ const w0=thumbWords;thumbWords=function(){const w=w0();if(w.hint==='Vane'&&messy())w.hint='Undo';return w}}
