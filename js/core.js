@@ -47,7 +47,7 @@ const In={
    for(const[b,k0]of this.pads){const on=gp.buttons[b]&&gp.buttons[b].pressed;let k=k0;if(k0==='A'){const q=this.aIs=this.aIs||{};if(on)k=q[gp.index]=q[gp.index]||this.padA();else q[gp.index]=null}else if(k0==='LB')k=jumpOnA()?'atk':'jump';else if(k0==='RB')k=jumpOnA()?'roll':'atk';else if(k0==='L')k=jumpOnA()?'roll':'jump';else if(k0==='R')k=jumpOnA()?'roll':'act';if(on){n[k]=true;this.lastDevice='pad'}}
    const ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(hyp(ax,ay)>.35){vx=ax;vy=ay;this.lastDevice='pad'}}
   if(this.script){const s=this.script();for(const k in s)n[k]=s[k]}
-  if(vx||vy){const a=Math.round(Math.atan2(vy,vx)/(PI/4));const dx=[1,1,0,-1,-1,-1,0,1][(a+8)%8],dy=[0,1,1,1,0,-1,-1,-1][(a+8)%8];
+  this.raw=[vx,vy];if(vx||vy){const a=Math.round(Math.atan2(vy,vx)/(PI/4));const dx=[1,1,0,-1,-1,-1,0,1][(a+8)%8],dy=[0,1,1,1,0,-1,-1,-1][(a+8)%8];
    if(dx>0)n.right=true;if(dx<0)n.left=true;if(dy>0)n.down=true;if(dy<0)n.up=true}
   this.now=n;this.anyHit=this.all.some(k=>n[k]&&!this.prev[k]);
   this.vecx=(n.right?1:0)-(n.left?1:0);this.vecy=(n.down?1:0)-(n.up?1:0);
@@ -86,6 +86,8 @@ const Save={
     if(c&&(!l||(c.t||0)>(l.t||0))){if(G.slot!==i||G.scene==='title'||G.scene==='files'){this.mem[i]=cd;try{cd?localStorage.setItem(this.key+i,JSON.stringify(cd)):localStorage.removeItem(this.key+i)}catch(e){}}}
     else if(l&&(!c||(l.t||0)>(c.t||0))){this.cloud=db;this.push(i,l)}}
    await db.doc('data/users/'+id+'/probe').set({t:Date.now()});this.cloud=db;this.cloudState='on'}catch(e){this.cloud=null;this.cloudState='err'}finally{this.tried=1}},
+ // the automatic copy, if it is further on than the one you made yourself
+ auto(i){const a=this.get('a'+i),f=this.get(i);return a&&f&&(a.t||0)>(f.t||0)?a:null},
  opts:{music:7,sfx:8,shake:1,speed:1,pad:0},
  loadOpts(){try{Object.assign(this.opts,JSON.parse(localStorage.getItem('weathercrown.opts')||'{}'))}catch(e){}},
  saveOpts(){try{localStorage.setItem('weathercrown.opts',JSON.stringify(this.opts))}catch(e){}}

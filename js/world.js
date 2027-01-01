@@ -177,7 +177,9 @@ function goLink(from,L,c){const{q,R0}=linkSpot(from,L),t=clamp((c-L.a)/Math.max(
 // go somewhere with a fade; cb runs while the screen is dark
 function warpTo(id,px,py,o={}){if(G.warping)return;G.warping=1;P.auto=o.auto||null;G.lock++;if(G.fade>=1)G.fade=.99;G.fadeTo=1;G.fadeSpd=o.slow?.03:.085;G.iris=1;if(o.sfx)Snd.fx(o.sfx);
  G.onDark=()=>{loadMap(id,px,py,o);if(o.cb)o.cb();G.fadeTo=0;G.lock--;G.warping=0;P.auto=o.after||null}}
-function autosave(){if(!S||G.noSave||G.slot>2)return;S.t=Date.now();S.x=P.x;S.y=P.y;S.dir=P.dir;S.hp=Math.max(2,S.hp);Save.put(G.slot,JSON.parse(JSON.stringify(S)))}
+// Two copies for each rider. The save proper is the one you make: a post box, a night's sleep, Save now. The other is kept for you as you go,
+// and neither ever writes over the other (real: you asked for it)
+function autosave(real){if(!S||G.noSave||G.slot>2||!real&&G.holdAuto)return;const q=real===true||!Save.get(G.slot);S.t=Date.now();S.x=P.x;S.y=P.y;S.dir=P.dir;S.hp=Math.max(2,S.hp);Save.put(q?G.slot:'a'+G.slot,JSON.parse(JSON.stringify(S)));if(!q)G.savT=70}
 // ---------- one frame of the world ----------
 function stepWorld(){
  const m=G.map;G.t++;if(G.secT)G.secT--;

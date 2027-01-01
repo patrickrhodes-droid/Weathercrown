@@ -71,11 +71,18 @@ class Puffer extends Foe{constructor(s){super(s,{hp:4,xp:7,fly:1,ghost:1,ink:PAL
 Object.assign(SPAWN,{campfire:s=>new Campfire(s),spring:s=>new Spring(s),coinpick:s=>new CoinPick(s),sheep:s=>new Sheep(s),scope:s=>new Scope(s),updraft:s=>new Updraft(s),archer:s=>new Archer(s),lancer:s=>new Lancer(s),shade:s=>new Shade(s),puffer:s=>new Puffer(s)});
 // ---------- the wind cape: balloon silk, with a gust in it ----------
 IC.brolly=()=>pix(16,16,p=>{const r=R('1c6058 2c8c74 54c898 a8f0c8');for(let y=2;y<15;y++){const w=2+(y-2)*.46,s=Math.sin(y*.7)*.8;for(let x=0;x<16;x++){const d=(x-8-s)/w;if(Math.abs(d)>1)continue;p.set(x,y,r[clamp(fl(2.4-d*1.1+Math.sin(x*1.7+y*.3)*.7),0,3)])}}for(let x=3;x<14;x++)if(x%3)p.set(x,14,PAL.brass[2]);p.ell(8,2.6,3,1.8,PAL.brass);p.set(8,2,PAL.red[2]);p.outline(INK)});
-// four frames of it filling and slackening, seen from in front; the hero's hands have the top corners
-const _cp={};const capeSpr=(f,side)=>_cp[f+side]||(_cp[f+side]=pix(54,34,p=>{const r=R('18504c 2c8c74 54c898 a8f0c8 e8fff0'),b=[0,1.4,2.4,1.2][f];
- for(let x=0;x<54;x++){const u=(x-26.5)/25.5;if(Math.abs(u)>1)continue;const k=Math.sqrt(1-u*u*.86),top=side?3+Math.abs(u+.25)*7:2+u*u*9-k*b*.5,bot=side?13+k*(13+b)-u*5:10+k*(13+b)+Math.sin(u*9)*1.6;for(let y=fl(top);y<=bot&&y<33;y++){if(y<0)continue;const v=(y-top)/(bot-top),rib=Math.abs(((u+1)*3.5)%1-.5);let c=3.3-v*2.1-(rib<.1?1.1:0)+(rib>.38?.5:0)-Math.abs(u)*.5;if(v>.9)p.set(x,y,(x%4<2?PAL.brass[2]:PAL.brass[1]));else p.set(x,y,r[clamp(fl(c),0,4)])}}p.outline(INK)}).cv());
-// it fills behind you, and from behind it is all you can see
-function capeDraw(g,X,by,d){const f=[0,1,2,3][fl(G.t/5)%4],side=d==='left'||d==='right',s=capeSpr(f,side?1:0),x=Math.round(X-27+(d==='left'?7:d==='right'?-7:0)),y=Math.round(by-38);if(d==='left'){g.save();g.translate(x+54,y);g.scale(-1,1);g.drawImage(s,0,0);g.restore()}else g.drawImage(s,x,y)}
+// It hangs from the shoulders. Standing, it is a cape; walking, it swings; in the air it fills and streams out behind.
+// k: rest, walk or fly. A strip of cloth from neck to hem: where its middle runs, how wide it is, and how the folds catch the light
+const _cp={};const capeSpr=(k,d,f)=>_cp[k+d+f]||(_cp[k+d+f]=pix(64,56,p=>{const r=R('123c40 1c6460 2c8c74 54c898 a8f0c8'),side=d==='side',q=f*PI/2,X=30,Y=46;let C,w,lift=0;
+ if(k==='fly'&&side){C=s=>[X-4-25*s,Y-15-5*s+Math.sin(s*4.6-q)*2.6*s];w=s=>2.2+6.6*Math.pow(s,.7)}
+ else if(k==='fly'){C=s=>[X+Math.sin(s*3-q)*1.2*s,Y-16+17*s];w=s=>5+12.5*Math.pow(s,.75);lift=7}
+ else if(side){const o=k==='walk'?[4,7,9,6][f]:2;C=s=>[X-5-o*s*s-2.5*s,Y-15+12*s-(k==='walk'?o*.3*s:0)];w=s=>2.4+2.8*s}
+ else{const o=k==='walk'?[-1.6,0,1.6,0][f]:0;C=s=>[X+o*s*s,Y-16+14*s];w=s=>6+4.4*s}
+ for(let s=0;s<=1;s+=.018){const[a,b]=C(s),[a2,b2]=C(Math.min(1,s+.02)),[a1,b1]=C(Math.max(0,s-.02)),n=hyp(a2-a1,b2-b1)||1,nx=-(b2-b1)/n,ny=(a2-a1)/n,W_=w(s);for(let t=-1;t<=1;t+=.5/W_){const fold=Math.sin(t*PI*(side?1.6:2.6)+s*2+q*.6),x=a+nx*W_*t,y=b+ny*W_*t-lift*s*t*t+(s>.9?Math.sin(t*9+q)*.8:0);let c=2.1+fold*1.05-(side?0:Math.abs(t)*.5)-(1-s)*.5;p.set(Math.round(x),Math.round(y),s>.93?(fold>0?PAL.brass[3]:PAL.brass[2]):r[clamp(Math.round(c),0,4)])}}
+ if(!side||k!=='fly')p.rect(X-(side?5:4),Y-17,side?3:8,2,PAL.brass[2]);p.outline(INK)}).cv());
+function capeDraw(g,X,by,d,k='fly'){const side=d==='left'||d==='right',f=k==='rest'?0:fl(G.t/(k==='fly'?5:7))%4,s=capeSpr(k,side?'side':'front',f);if(d==='left'){g.save();g.translate(Math.round(X)+30,Math.round(by)-45);g.scale(-1,1);g.drawImage(s,0,0);g.restore()}else g.drawImage(s,Math.round(X)-30,Math.round(by)-45)}
+// worn all the time once you have it, except over the outfits that come with one
+const capeOn=()=>!!S.items.brolly&&!P.hidden;
 // ---------- borders, doors and post boxes on the map page ----------
 Object.assign(REG,{});
 
