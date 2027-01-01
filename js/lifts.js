@@ -12,7 +12,7 @@ const swirl=(g,X,Y,t)=>{for(let a=0;a<3;a++)for(let i=0;i<9;i++){const r=2+i*1.1
 {const col=(o,dn)=>{if(!o.col_)o.col_=add(new LiftCol(o,dn))};
  // up a floor, on foot or on the wing: step on and press the button, or just jump into it
  const u0=Shaft.prototype.update;Shaft.prototype.update=function(){col(this,0);this.quiet=1;this.iw=17;this.ih=15;u0.call(this)};
- Shaft.prototype.interact=function(){if(this.up||P.z>0||G.lock||G.warping||P.carry||hyp(P.x-this.x,P.y-this.y)>30)return;P.z=.5;P.vz=4.1;P.vented=20;P.air2=0;P.jumpUp=1;this.up=1;Snd.fx('gust')};
+ Shaft.prototype.interact=function(){if(this.up||P.z>0||G.lock||G.warping||P.carry||hyp(P.x-this.x,P.y-this.y)>30)return;P.z=.5;P.vz=4.1;P.vented=20;P.air2=0;P.glN=GLIDE_V;P.jumpUp=1;this.up=1;Snd.fx('gust')};
  Shaft.prototype.draw=function(g,cx,cy){const X=Math.round(this.x-cx),Y=Math.round(this.y-cy-7);g.drawImage(liftRing(0),X-20,Y-14);swirl(g,X,Y,this.t)};
  const d0=Drop.prototype.update;Drop.prototype.update=function(){col(this,1);d0.call(this)};
  Drop.prototype.draw=function(g,cx,cy){const m=G.map,k=this.s.ty*m.w+this.s.tx;if([1,-1,m.w,-m.w].some(q=>m.ter[k+q]===TR.PIT))return;g.drawImage(liftRing(1),Math.round(this.x-cx)-20,Math.round(this.y-cy)-21)};

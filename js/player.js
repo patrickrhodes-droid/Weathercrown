@@ -1,6 +1,8 @@
 'use strict';
 const ANG={right:0,down:PI/2,left:PI,up:-PI/2};
-const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:0,anim:0,moving:false,lvl:0,vx:0,vy:0,kx:0,ky:0,combo:0,chg:0,hitSet:new Set(),carry:null,riding:null,auto:null,pushT:0,safeT:0,hidden:false,air2:0,
+// how long the cape holds the air, in ticks: a plain jump, and off a vent. HOP2 is the whole of a double jump
+const GLIDE=21,GLIDE_V=190,HOP2=36;
+const P={glN:0,airN:0,isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:0,anim:0,moving:false,lvl:0,vx:0,vy:0,kx:0,ky:0,combo:0,chg:0,hitSet:new Set(),carry:null,riding:null,auto:null,pushT:0,safeT:0,hidden:false,air2:0,
  place(x,y){Object.assign(this,{x,y,z:0,vz:0,st:'idle',tm:0,kx:0,ky:0,vx:0,vy:0,carry:null,chg:0,inv:40,pushT:0,hidden:false,plat:null,buf:0});if(this.riding){this.riding.x=x;this.riding.y=y;G.later.push([1,()=>{if(this.riding&&!G.ents.includes(this.riding)){this.riding.dead=false;add(this.riding)}}])}},
  look:{get:(d,q)=>heroSpr(d,q)},
  swordDmg(){return S.sword<0?.5:SWORDS[S.sword].dmg},
@@ -18,7 +20,7 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   if(this.inv>0)this.inv--;if(this.rip>0)this.rip--;if(this.cdA>0)this.cdA--;if(this.cdC>0)this.cdC--;if(this.mpT>0)this.mpT--;this.scarfStep();if(this.edgeT>0){this.edgeT--;if(this.edgeT%6===0&&!this.hidden){const c={ember:PAL.fire,frost:PAL.ice,storm:PAL.storm,gust:PAL.wind}[this.edge],a=ANG[this.dir];part({x:this.x+Math.cos(a)*9+rnd(-4,4),y:this.y-9+Math.sin(a)*9+rnd(-4,4),vy:-.3,life:14,c:css(pick(c)),s:2})}}this.tm++;const lock=G.lock>0||this.st==='dead';
   if(this.riding)return this.ride(lock);
   // jumping
-  this.glide=false;if(S.items.brolly&&this.z>0&&this.vz<0&&In.down('jump')&&!G.lock&&!['plunge','dash','hook','fall'].includes(this.st)){this.vz=Math.max(this.vz,-.42);this.glide=true;if(G.t%9===0)part({x:this.x+rnd(-14,14),y:this.y-this.z-30,vy:-.6,life:14,c:'#e0fcdc',s:1})}if(this.z>0||this.vz>0){this.z+=this.vz;this.vz-=this.glide?.04:worn('feather')?.165:.185;if(this.z<=0){this.z=0;this.vz=0;this.land()}}
+  this.glide=false;if(this.z>0)this.airN++;else this.airN=0;if(S.items.brolly&&this.glN>0&&this.z>0&&this.vz<0&&In.down('jump')&&!G.lock&&!['plunge','dash','hook','fall'].includes(this.st)&&!soaked()){this.glN--;this.vz=Math.max(this.vz,this.glN>GLIDE?-.31:-.34);this.glide=true;if(G.t%9===0)part({x:this.x+rnd(-14,14),y:this.y-this.z-30,vy:-.6,life:14,c:'#e0fcdc',s:1})}if(this.z>0||this.vz>0){this.z+=this.vz;this.vz-=this.glide?.04:worn('feather')?.165:.185;if(this.z<=0){this.z=0;this.vz=0;this.land()}}
   if(this.plat){if(this.z<=0){this.x+=this.plat.vx;this.y+=this.plat.vy}if(!this.plat.under(this)&&this.z<=0)this.plat=null}
   if(this.kx||this.ky){move(this,this.kx,this.ky);this.kx*=.82;this.ky*=.82;if(hyp(this.kx,this.ky)<.3)this.kx=this.ky=0}
   const f=this['s_'+this.st];
@@ -61,8 +63,10 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   if(In.hit('i1')){this.use(S.i1);return}if(In.hit('i2')){this.use(S.i2);return}
   if(In.hit('roll')){this.rollGo();return}if(In.hit('act'))this.act();
   if(In.hit('hint'))hintKey()},
- jump(){if(S.items.boots&&this.z<=0&&!this.carry){this.vz=this.plat&&this.plat.bounce?3.95:2.62;this.z=.1;this.jumpUp=1;this.air2=0;this.plat=null;Snd.fx('jump');puff(this.x,this.y,3);this.st='walk';this.chg=0;return true}return false},
- s_dash(){this.vz=Math.max(this.vz,0);if(this.tm<11){move(this,this.rv[0]*3.6,this.rv[1]*3.6);this.inv=Math.max(this.inv,2);part({x:this.x,y:this.y-this.z-8,life:12,c:'#e0fcdc',r:3})}else this.st='walk'},
+ jump(){if(this.z>0)return this.hop2();if(S.items.boots&&this.z<=0&&!this.carry){this.glN=GLIDE;this.airN=0;this.vz=this.plat&&this.plat.bounce?3.95:2.62;this.z=.1;this.jumpUp=1;this.air2=0;this.plat=null;Snd.fx('jump');puff(this.x,this.y,3);this.st='walk';this.chg=0;return true}return false},
+ // the second hop, once you carry the wind. Pressed early or late it comes to much the same distance: three tiles with room to spare, and four if you are very good
+ hop2(){if(!S.items.gust||this.air2||this.carry||!this.jumpUp||G.lock||!['idle','walk'].includes(this.st))return false;this.air2=1;const T=Math.max(1,HOP2-this.airN),gr=worn('feather')?.165:.185;this.vz=this.z>26?Math.max(this.vz,1.9):clamp((gr*T*T/2-this.z)/T,.95,3.1);this.glide=false;Snd.fx('gust');puff(this.x,this.y-this.z*.6,8,['#e0fcdc','#84e0b0','#fff']);for(let i=0;i<10;i++){const a=i/10*TAU;part({x:this.x+Math.cos(a)*5,y:this.y-this.z+Math.sin(a)*3,vx:Math.cos(a)*1.5,vy:Math.sin(a)*.8+.3,life:14,c:i%2?'#e0fcdc':'#84e0b0',s:2})}setF('dj');return true},
+ s_dash(){this.vz=Math.max(this.vz,0);if(this.tm<11){move(this,this.rv[0]*3.2,this.rv[1]*3.2);this.inv=Math.max(this.inv,2);part({x:this.x,y:this.y-this.z-8,life:12,c:'#e0fcdc',r:3})}else this.st='walk'},
  land(){this.jumpUp=0;this.dashed=0;Snd.fx('land');puff(this.x,this.y,3);const m=G.map;if(m.theme)return;let k=tAt(this.x,this.y-3);if(k>=0&&m.face[k]){for(const d of[-8,-12,-16,8,12,16,20]){const q=tAt(this.x,this.y+d-3);if(q>=0&&!m.face[q]&&!boxBlocked({x:this.x,y:this.y+d,hw:5,hh:8,lvl:m.hgt[q],z:0,isPlayer:1},this.x,this.y+d)){this.y+=d;k=q;break}}}
   if(k>=0)this.lvl=m.hgt[k];if(boxBlocked(this,this.x,this.y)){for(let r=2;r<20;r+=2)for(const[dx,dy]of[[0,-r],[0,r],[-r,0],[r,0],[r,r],[-r,r],[r,-r],[-r,-r]]){const q=tAt(this.x+dx,this.y+dy-3);if(q<0)continue;this.lvl=m.hgt[q];if(!m.face[q]&&!boxBlocked(this,this.x+dx,this.y+dy)){this.x+=dx;this.y+=dy;return}}this.x=this.safe.x;this.y=this.safe.y}},
  // what is under our feet
@@ -154,9 +158,8 @@ const P={isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'idle',tm:0,inv:
   const sw=()=>{if(this.st==='atk'){const a=this.swingAng();if(this.tm<this.atkLen()*.86)this.blade(g,X,by-11,a,this.tm<this.atkLen()*.66)}else if(this.st==='thrust'){const v=DIR[d],t=this.tm-W0,o=t<0?-3+Math.round(this.tm*.2):t<9?13:Math.max(4,13-(t-9)*1.4);const s=swordSprite(S.sword,ANG[d]);if(t>=0&&t<10){for(let i=0;i<5;i++){g.fillStyle=i%2?'#e4eef4':'#ffffff';g.globalAlpha=.8-t*.07;const u=(i-2)*4,q=14+i*5%9;if(v[0])g.fillRect(Math.round(X+v[0]*(o+8)-(v[0]>0?q+14:-14)),Math.round(by-11+u),q+8,1);else g.fillRect(Math.round(X+u),Math.round(by-11+v[1]*(o+8)-(v[1]>0?q+14:-14)),1,q+8)}g.globalAlpha=1}g.drawImage(t<0&&this.tm>4?tinted(s,'#ffffff',.55):s,Math.round(X-24+v[0]*o),Math.round(by-33+v[1]*o))}else if(this.st==='spin'){const a=ANG[this.dir]+this.tm/24*TAU*1.15;this.blade(g,X,by-10,a,true,1)}else if(this.st==='lunge')g.drawImage(swordSprite(S.sword,ANG[d]),Math.round(X-24+DIR[d][0]*7),Math.round(by-34+DIR[d][1]*7));else if(this.st==='plunge')g.drawImage(swordSprite(S.sword,PI/2),Math.round(X-24),Math.round(by-32));else if(this.chg>10){g.drawImage(this.chg>34&&this.chg%6<3?tinted(swordSprite(S.sword,ANG[d]),'#fff',.8):swordSprite(S.sword,ANG[d]),Math.round(X-24+DIR[d][0]*3),Math.round(by-34+DIR[d][1]*3))}
    else if(this.st==='anchor'){const a=this.tm<12?-PI/2:lerp(-PI/2,ANG[d]===-PI/2?-PI/2:ANG[d],Math.min(1,(this.tm-11)/2)),r=this.tm<12?20:16;const s=icon('anchor');g.save();g.translate(Math.round(X+Math.cos(a)*r),Math.round(by-14+Math.sin(a)*r+(this.tm<12?-6:4)));g.rotate(Math.round((a+PI/2)/(PI/2))*(PI/2));g.scale(1.75,1.75);g.drawImage(s,-8,-10);g.restore()}};
   if(d!=='up')this.scarfDraw(g,cx,cy);if(d==='up'||(this.st==='atk'&&Math.sin(this.swingAng())<-.5))sw();
-  spr(g,L.get(d,pose),X,by+1);if(d==='up')this.scarfDraw(g,cx,cy);
+  const cp=this.glide||this.st==='glide';if(cp&&d!=='up')capeDraw(g,X,by,d);spr(g,L.get(d,pose),X,by+1);if(cp&&d==='up')capeDraw(g,X,by,d);if(d==='up')this.scarfDraw(g,cx,cy);
   if(!(d==='up'||(this.st==='atk'&&Math.sin(this.swingAng())<-.5)))sw();
-  if(this.glide||this.st==='glide')spr(g,brollySpr(),X,by-28);
   if(this.carry){const s=this.carry.spr;if(this.carry.draw)this.carry.draw(g,X,by-30);else spr(g,s,X,by-27)}
   if(this.st==='get'&&this.getIcon){const s=this.getIcon,k=Math.min(1,this.tm/10);spr(g,s,X,by-31-k*3);if(this.tm%10<5){g.fillStyle='#fff';g.fillRect(Math.round(X-12+(this.tm*7)%24),Math.round(by-46+(this.tm*5)%16),1,1)}}
  },
@@ -170,14 +173,14 @@ function strike(box,kind,o){let n=0;for(const e of G.ents){if(e.dead||!e.on||e.h
 // ---------- what you can carry in the two item slots ----------
 const ITEMS={
  seed:{name:'Cloudseed',icon:'seed',mp:3,desc:'Swells into a small cloud. Stands over anything, and springs you up when you jump from it. Works in mid-air.',air:1,use(v){if(!P.cost(3))return;const L=G.ents.filter(e=>e instanceof Cloud&&!e.dead);if(L.length>1)L[0].t=9999;const a=this.z>0;add(new Cloud(this.x+(a?0:v[0]*25),this.y-3+(a?4:v[1]*24)));Snd.fx('gust');if(!a)this.castPose()}},
- brolly:{name:'Storm Brolly',icon:'brolly',passive:1,desc:'Hold {jump} in the air to glide. Vents and updraughts will carry you.'},
+ brolly:{name:'Wind Cape',icon:'brolly',passive:1,desc:'Hold {jump} in the air to glide. Vents and updraughts will carry you.'},
  boots:{name:'Springheel Boots',icon:'boots',passive:1,desc:'Press {jump} to leap. Clears pits two tiles wide and low ledges. Attack in the air to slam.'},
  whistle:{name:'Post Whistle',icon:'whistle',passive:1,desc:'Press {hint} outdoors to call Biscuit, your horse.'},
  bomb:{name:'Popper Pots',icon:'bomb',desc:'Lift, throw, run. Breaks cracked walls and boulders.',use(v){if(this.riding)return;if(S.bombs<=0){Snd.fx('no');return}S.bombs--;const b=new Bomb(this.x,this.y);this.carry={bomb:b,spr:icon('bomb'),draw:(g,x,y)=>b.drawAt(g,x,y+4)};Snd.fx('lift');this.st='toss';this.tm=0}},
  hook:{name:'Grapple Line',icon:'hook',desc:'Pulls you to brass posts, and light things to you.',use(v){const h=new Hook(this.x,this.y-1,v);add(h);this.hk=h;this.st='hook';this.tm=0;Snd.fx('hook')}},
  anchor:{name:'Old Anchor',icon:'anchor',desc:'Slow and enormous. Drives stakes, cracks shells and armour.',use(v){this.st='anchor';this.tm=0;Snd.fx('charge')}},
  ring:{name:'Whirl Ring',icon:'ring',desc:'Comes back when thrown. Steer it, or pass it through fire.',use(v){if(G.ents.some(e=>e instanceof Ring&&!e.dead))return;add(new Ring(this.x,this.y-4,v));this.castPose();Snd.fx('throw')},air:1},
- gust:{name:'Gust',icon:'gust',mp:4,desc:'A wide fan of wind. Shoves foes, bombs and pinwheels. In mid-air it lifts you again.',air:1,use(v){if(this.z>0){if(this.air2)return;if(!P.cost(4))return;this.air2=1;this.vz=2.5;this.z+=1;Snd.fx('gust');puff(this.x,this.y,10,['#e0fcdc','#84e0b0','#fff']);return}if(!P.cost(4))return;add(new Fan(this.x,this.y,v));this.learnEdge('gust');this.castPose()}},
+ gust:{get name(){return S.items.brolly?'Wind Cape':'Gust'},get icon(){return S.items.brolly?'brolly':'gust'},mp:4,get desc(){return'A wide fan of wind. Shoves foes, bombs and pinwheels. '+(S.items.brolly?'Worn as a cape: {jump} twice for a second hop, and *hold* it to glide.':'Tap {jump} again in mid-air for a second hop, free.')},air:1,use(v){if(this.z>0){this.hop2();return}if(!P.cost(4))return;add(new Fan(this.x,this.y,v));this.learnEdge('gust');this.castPose()}},
  ember:{name:'Ember',icon:'ember',mp:5,desc:'Lobs a coal that bursts where it lands. Flies over gaps. Throw on the run to send it further.',use(v){if(!P.cost(5))return;const q=lane(this,v,4);add(new Coal(q.x,q.y,v,this.moving?84:56));this.learnEdge('ember');this.castPose();Snd.fx('throw')}},
  frost:{name:'Frost',icon:'frost',mp:6,desc:'A ring of cold all around you. Water sets hard, small foes freeze solid, big ones slow down.',use(v){if(!P.cost(6))return;add(new Nova(this.x,this.y));this.learnEdge('frost');this.st='burst';this.tm=0}},
  storm:{name:'Storm',icon:'storm',mp:10,desc:'Lightning finds the nearest foe and leaps to the next. Fierce in water. Wakes old machines.',use(v){if(!P.cost(10))return;castStorm(v);this.learnEdge('storm');this.castPose()}},

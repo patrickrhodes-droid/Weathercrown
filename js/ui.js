@@ -48,10 +48,10 @@ const ITEM_TXT={
  hook:['Grapple Line','Fire it at a *brass post* and it hauls you across. It also yanks things off anyone wearing them loosely.'],
  anchor:['Old Anchor','A ship once hung from this. Now you do. It drives in *stakes*, cracks *shells* and flips anything armoured.'],
  ring:['Whirl Ring','It always comes back. Steer it while it flies, fetch things with it, or carry *fire* from torch to torch.'],
- crown0:['Gale Shard','The wind remembers you. You can now cast *Gust*! In mid-air it gives you a second jump.'],crown1:['Sun Shard','It hums like a kettle. You can now cast *Ember*! Fire spreads through grass, burns brambles and melts ice.'],
+ crown0:['Gale Shard','The wind remembers you. You can now cast *Gust*! And it is always at your heels: tap {jump} *again in mid-air* for a second hop.'],crown1:['Sun Shard','It hums like a kettle. You can now cast *Ember*! Fire spreads through grass, burns brambles and melts ice.'],
  crown2:['Frost Shard','So cold it feels hot. You can now cast *Frost*! Water becomes a path. Foes become furniture.'],crown3:['Storm Shard','Your hair is standing up. You can now cast *Storm*! It leaps from foe to foe, and through water it is terrible.'],
  sword0:['Letter Opener',"Aunt Maud's old riding sword. Press {atk} to swing. Hold it, then let go, to spin."],sword1:['Reed Sabre','Light as a whistle. It swings a third faster.'],sword2:["Knight's Oathblade",'Long, heavy, and it does not care about shields.'],sword3:['Dawnforged Blade','The crown, remade. At full health it throws light.'],
- brolly:['Storm Brolly','Hold {jump} in the air to *glide*. Updraughts, vents and long falls are now a way of getting about.'],seed:['Cloudseed','Throw one down and a small, solid *cloud* swells up. Stand on it over any gap, or jump from it to go very high.'],bracer:['Thaw Bell','Ring it, and the whole of Rimehold remembers a different season.'],
+ brolly:['Wind Cape','Your *Gust* has something to fill. Hop twice, then *hold {jump}* to glide a little further. Vents and updraughts fill it right up.'],seed:['Cloudseed','Throw one down and a small, solid *cloud* swells up. Stand on it over any gap, or jump from it to go very high.'],bracer:['Thaw Bell','Ring it, and the whole of Rimehold remembers a different season.'],
  red:['Rosehip Tonic','Restores six hearts when used.'],blue:['Bilberry Tonic','Restores all of your magic.'],string:['Longer Charm String','Room for *one more charm*. Choose what to wear on the *Charms* page.'],soles:["Courier's Soles",'You run a tenth faster in towns and open country. Nib says to mind the *corners*.'],tmap:['Treasure Map','Marks one thing you have not found yet with a red cross on your map.'],
  bombbag:['Bigger Popper Bag','You can carry *ten more* popper pots.'],spurs:['Golden Spurs','Biscuit now has *five* bursts of speed.']};
 function itemIcon(it){if(it.startsWith('dye:'))return icon('dye',it.slice(4));if(it==='hat')return icon('strawhat');if(it.startsWith('charm:'))return icon('charm',it.slice(6));if(it.startsWith('stamp'))return icon('stamp');if(it.startsWith('coin'))return icon('coin',+it.slice(4));if(it.startsWith('crown'))return icon('crownshard',+it.slice(5));if(it==='pie')return icon('shardheart');if(it==='crumb')return icon('crumb');if(it==='bkey')return icon('bosskey');if(it==='red'||it==='blue')return icon('potion',it);if(it==='bombbag')return icon('bomb');if(it==='spurs')return icon('whistle');if(it==='soles')return icon('boots');if(it==='tmap')return icon('mapic');return icon(it)}
@@ -77,7 +77,7 @@ const TECH=[
  {id:'slam',n:'Drop Slam',d:'Swing in mid-air to crash down on everything around you.',how:'{jump}, then {atk}',need:'boots'},
  {id:'riposte',n:'Riposte',d:'Roll through a blow at the last moment and your next hits land for double.',how:'{roll} into a blow, {atk}'},
  {id:'edge',n:'Weather Edge',d:'After casting a power, your blade carries it for a few seconds.',how:'Cast, then {atk}',need:'gust'},
- {id:'dash',n:'Air Dash',d:'Roll in mid-air to shoot forward. Crosses three-tile gaps.',how:'{jump}, then {roll}',need:'boots'},
+ {id:'dash',n:'Air Dash',d:'Roll in mid-air to shoot forward. Goes with a second hop, or a glide.',how:'{jump}, then {roll}',need:'boots'},
  {id:'whirl',n:'Great Whirl',d:'Your charged spin keeps turning, and you can walk with it.',how:'Hold {atk}, then let go'}];
 const nextTech=()=>TECH.find(t=>!S.tech[t.id]&&(!t.need||S.items[t.need]));
 const lvCards=()=>{const t=nextTech();return[['Vigour','One more heart','container'],t?[t.n,t.d,'sword'+Math.max(0,S.sword),t]:['Practice','You know every move there is. Have 50 shillings.','coin'],['Mind','More magic, stronger powers','gust']]};
@@ -117,7 +117,7 @@ IC.mapic=()=>pix(16,16,p=>{p.poly([[1,3],[6,1],[10,3],[15,1],[15,13],[10,15],[6,
 IC.cup=()=>pix(16,16,p=>{p.ell(8,5,5,5,PAL.brass,{clip:(x,y)=>y>=2});p.rect(3,1,10,2,PAL.brass[3]);p.rect(7,9,2,4,PAL.brass[1]);p.rect(4,13,8,2,PAL.brass[2]);p.rect(1,3,2,4,PAL.brass[1]);p.rect(13,3,2,4,PAL.brass[1]);p.outline(INK)});
 IC.cog=()=>pix(16,16,p=>{for(let i=0;i<8;i++){const a=i*PI/4;p.ell(8+Math.cos(a)*5.5,8+Math.sin(a)*5.5,1.8,1.8,PAL.steel)}p.ell(8,8,5,5,PAL.steel);p.ell(8,8,2,2,INK);p.outline(INK)});
 function openMenu(tab=0){G.menu={tab,t:0,i:0,j:0};Snd.fx('open');In.eat()}
-const passive=()=>['boots','whistle','brolly'].filter(i=>S.items[i]);
+const passive=()=>['boots','whistle'].filter(i=>S.items[i]);
 // a new name, from Options. Nothing else about you changes
 const renaming=M=>({was:S.name,back(){M.nm=0;Snd.fx('no');In.eat()},done(n){M.nm=0;if(n&&n!==S.name){S.name=n;autosave();toast('Hello, '+n)}Snd.fx('ok');In.eat()}});
 function stepMenu(){const M=G.menu;M.t++;if(M.nm){stepName(renaming(M));return}if((In.hit('menu')||(In.hit('map')&&M.tab===1))&&M.t>3){G.menu=null;Snd.fx('sel');In.eat();return}

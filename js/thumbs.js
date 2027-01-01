@@ -22,7 +22,7 @@ function thumbWords(){const sc=G.scene,w={act:'Choose',atk:'Choose',jump:'',i1:1
  if(P.riding){const t=P.z>0?'':promptText();return Object.assign(w,{act:G.race||P.z>0?'':t||'Get off',atk:armed,jump:P.riding.spurs>0?'Spur':''})}
  if(P.carry)return Object.assign(w,{act:'Throw',atk:'Throw',jump:''});
  const J=S.items.boots?'Jump':'';
- if(P.z>0||P.st==='dash')return Object.assign(w,{act:S.tech.dash&&!P.dashed?'Dash':'',atk:S.tech.slam&&armed?'Slam':'',jump:S.items.brolly?'Glide':''});
+ if(P.z>0||P.st==='dash')return Object.assign(w,{act:S.tech.dash&&!P.dashed?'Dash':'',atk:S.tech.slam&&armed?'Slam':'',jump:S.items.gust&&!P.air2&&P.jumpUp?'Hop':S.items.brolly&&P.glN>0&&!soaked()?'Glide':''});
  w.jump=J;w.act=promptText()||'Roll';
  w.atk=!armed?'':P.chg>34?'Spin':P.st==='roll'&&S.tech.lunge?'Lunge':armed;return w}
 const REST={act:'Roll',atk:'Sword',jump:'Jump'};
