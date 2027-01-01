@@ -62,3 +62,27 @@ const SEALED={'keep.wind':'keep0','keep.fire':'keep1','keep.frost':'keep2','keep
 // at the door of a dungeon that is mostly about one thing, Vane asks whether you would like it to hand
 const MAINLY={cinderdeep:['gust','It is a *mine*. Pinwheels, and bad air. I would have *Gust* to hand.','shard1'],rimehold:['ember','Ice, all the way up. I would have *Ember* to hand. I would have it in my *socks*, if I had socks.','shard2'],tidehall:['frost','A drowned hall. I would have *Frost* to hand, and a *towel*.','shard3'],highloft:['gust','Nothing up here but *sky*, and most of it is moving. I would have your *wind* to hand.','loft']};
 {const l0=loadMap;loadMap=function(id,...a){const r=l0(id,...a),M=MAINLY[id];if(M&&S&&!G.noSave&&G.scene==='game'&&S.items[M[0]]&&S.i1!==M[0]&&S.i2!==M[0]&&!F(M[2])&&!F('kit:'+id)){const go=()=>{if(G.map.id!==id||S.i1===M[0]||S.i2===M[0])return;if(G.script||G.dlg||G.lock||G.warping||P.z>0){later(30,go);return}setF('kit:'+id);run(function*(){const q=yield*ask('Vane',M[1],['Swap it in','I am fine'],1);if(q===0){S.i2=S.i1;S.i1=M[0];Snd.fx('ok')}})};later(70,go)}return r}}
+
+// ================= FIGHTS WITH SOMETHING IN THEM =================
+// a dozen of the bells and knots were won the same way: a bare room and three waves. Now each of those rooms has something dangerous in it,
+// and it is every bit as dangerous to them as it is to you
+{const room=k=>{const[a,b]=k.split('.');return MAPS[a].rooms.find(r=>r.id===b)},at=(k,...L)=>{const r=room(k);r.x=(r.x||[]).concat(L);r.brawl=1},ball=(x,y,dx,dy,ph=0)=>[x,y,{t:'blade',to:[dx,dy],per:60,ph}],spk=(ph,...L)=>L.map(([x,y])=>[x,y,{t:'spikes',per:170,ph}]),pots=(...L)=>L.map(([x,y])=>[x,y,{t:'potr'}]),jet=(x,y,dir,len,ph)=>[x,y,{t:'jet',dir,len,per:170,dur:70,ph}];
+ at('hollowroot.g2',...spk(0,[5,3],[9,3],[5,7],[9,7]),...spk(85,[7,3],[7,7]));
+ at('hollowroot.f5',ball(3,2,1,0),ball(8,3,0,1,50));
+ at('hollowroot.g6',...spk(0,[5,3],[6,3],[8,3],[9,3]),...spk(85,[5,7],[6,7],[8,7],[9,7]));
+ at('cinderdeep.m1',[7,3,{t:'barrelx'}],[7,7,{t:'barrelx'}],...pots([6,5],[8,5]));
+ at('cinderdeep.m6',jet(2,1,'down',7,0),jet(12,1,'down',7,85));
+ at('cinderdeep.m8',...pots([3,7],[11,7],[7,4]));
+ at('cinderdeep.n5',jet(3,1,'down',7,0),jet(11,1,'down',7,85),...pots([5,4],[9,6]));
+ at('rimehold.q4',ball(5,3,1,0),ball(5,7,1,0,50));
+ at('rimehold.q1',ball(7,3,0,1));
+ at('tidehall.c8',ball(5,4,1,0),ball(9,7,1,0,50));
+ at('tidehall.g8',ball(2,3,0,1),ball(12,3,0,1,50));
+ at('tidehall.g5',...spk(0,[4,3],[10,3],[4,6],[10,6]));
+ at('highloft.z5',ball(3,2,0,1),ball(11,2,0,1,50));
+ at('keep.d3',...spk(0,[5,4],[6,4],[8,4],[9,4]),...spk(85,[5,6],[6,6],[8,6],[9,6]),ball(5,2,1,0));
+ at('keep.a4',ball(5,3,1,0),ball(5,7,1,0,50));
+ const brawl=()=>G.map&&G.map.theme&&G.room&&G.room.def&&G.room.def.brawl||G.map&&G.map.theme&&G.room&&(MAPS[G.map.id].rooms||[]).some(r=>r.id===G.room.id&&r.brawl);
+ const v0=Horde.prototype.wave;Horde.prototype.wave=function(){v0.call(this);if(brawl()&&!F('brawl')){setF('brawl');toast('Mind the room. Then make them mind it',200)}};
+ let was=null,is=0;const s1=stepWorld;stepWorld=function(...a){const r=s1(...a);if(was!==G.room){was=G.room;is=brawl()?1:0}if(!is||G.scroll||G.t%3)return r;
+  const H=G.ents.filter(h=>h.hazard&&h.rid===G.room.id&&!h.dead&&(h instanceof BladeT||h.up));for(const e of G.ents){if(!e.enemy||e.dead||e.boss||e.hidden||e.rid!==G.room.id||e.z>12||e.hzT>G.t&&e.hzT<G.t+80)continue;for(const h of H){let hit=0;if(h instanceof Jet){const dx=e.x-h.x,dy=e.y-h.y,al=dx*h.d[0]+dy*h.d[1],ac=Math.abs(dx*h.d[1])+Math.abs(dy*h.d[0]);hit=al>0&&al<h.len*16&&ac<10}else hit=Math.abs(e.x-h.x)<12&&Math.abs(e.y-h.y)<12;if(hit){e.hzT=G.t+50;e.on(h instanceof Jet&&!h.s.ice?'ember':'ring',{dmg:1.5,kb:2.6,x:h.x,y:h.y,stun:16,set:null});break}}}return r}}

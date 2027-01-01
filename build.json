@@ -1,7 +1,7 @@
 {
- "build": 81,
+ "build": 82,
  "files": {
-  "index.html": "8911ac8dada4f70939637fa71040962a0d8c71b89362e7881f886314c0dffc47",
+  "index.html": "9c780b43888fb22b77c441a952be532550aa02429019059cc96d981f947e188e",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -78,7 +78,7 @@
   "js/squall.js": "e1dad31b1327f72b2851a88e9894200dd0ccd5df1ab283d99ee842b7e50f7dc9",
   "js/story.js": "7b5be7cbfb7fea447fff47e21e4ff3eee11956a25cd73e5dbcadf6dc0e1f29a1",
   "js/tales.js": "9d2890ffb756793f28208c7d632a2f7ab940e36871b1e9a83a9f4226dff5b58f",
-  "js/tells.js": "ba1702fc351d702390851c2fb635b17cdeb6e0561ef93e6ac19e59c0d6865b92",
+  "js/tells.js": "9488c765f86f455281aedce4ce23a585dfd87c19e48a4bb6478ada48bc19b541",
   "js/thumbs.js": "9a8a2db77a40c16ac30e431380f1f7da1f692054a32d3166f73d74fd363bca31",
   "js/tide2.js": "2f578856e93c2390d6bbc005585ac7fca194be11e8cfd39cda0c6de84747468c",
   "js/title.js": "a2fa9e2c17548dc48df4d5bc2f45f3d8d8fa519e34ac9e3a52458e2886aeeac7",
