@@ -12,15 +12,15 @@ function fileOpts(i){const a=Save.auto(i),f=Save.get(i),L=a?[{n:'Autosave, '+ago
 // Keep an item button held and the world stops while you choose what belongs on it. Stick or arrows to pick, or a tap; let go and it is done.
 // The first press still works at once, so whatever it set off is taken back again
 const RINGT=19;
-{let was=null;const mine=e=>e instanceof Hook||e instanceof Ring||e instanceof Coal||e instanceof Cloud;
+{let was=null;const mine=e=>e instanceof Hook||e instanceof Ring||e instanceof Coal||e instanceof Cloud||e.mail;
  const bag=()=>menuItems().filter(i=>i.sw===undefined&&ITEMS[i.id]&&!ITEMS[i.id].passive).map(i=>i.id);
- const open=k=>{const L=bag();if(L.length<(S[k]?2:1))return;G.ring={k,L,sel:Math.max(0,L.indexOf(S[k])),t:0,cur:S[k],hold:In.raw&&hyp(...In.raw)>.5?[...In.raw]:null};if(was&&was.k===k){for(const e of G.ents)if(!was.e.has(e)&&mine(e)){e.dead=true}if(P.carry&&P.carry.bomb&&!was.c){P.carry=null;S.bombs=was.b}if(['hook','anchor','toss'].includes(P.st))P.st='idle';P.hk=null;G.ring.mp=was.mp}Snd.fx('sel')};
+ const open=k=>{const L=bag();if(L.length<(S[k]?2:1))return;G.ring={k,L,sel:Math.max(0,L.indexOf(S[k])),t:0,cur:S[k],hold:In.raw&&hyp(...In.raw)>.5?[...In.raw]:null};if(was&&was.k===k){for(const e of G.ents)if(!was.e.has(e)&&mine(e)){e.dead=true}if(P.carry&&P.carry.bomb&&!was.c){P.carry=null;S.bombs=was.b}if(['hook','anchor','toss','bow'].includes(P.st))P.st='idle';P.hk=null;G.ring.mp=was.mp}Snd.fx('sel')};
  const shut=ok=>{const R=G.ring;G.ring=null;In.eat();if(!ok)return;const id=R.L[R.sel],o=R.k==='i1'?'i2':'i1';if(id===R.cur)return;if(R.mp!==undefined)S.mp=Math.max(S.mp,Math.min(S.maxmp,R.mp));if(S[o]===id)S[o]=R.cur||null;S[R.k]=id;if(S.lend)delete S.lend[R.k];Snd.fx('ok')};
  const s0=stepWorld;stepWorld=function(...a){const R=G.ring;
   if(R){R.t++;const n=R.L.length,q=In.raw||[0,0],s=R.sel;const big=hyp(q[0],q[1])>.5;if(R.hold&&(!big||hyp(q[0]-R.hold[0],q[1]-R.hold[1])>.6))R.hold=null;const key=d=>{if(In.hit(d)){(R.seen=R.seen||{})[d]=1;return In.menuDir(d)}return R.seen&&R.seen[d]&&In.menuDir(d)};if(big&&!R.hold){const A=Math.atan2(q[1],q[0])+PI/2;R.sel=(Math.round(A/TAU*n)%n+n)%n}else if(!(q[0]||q[1])){if(key('right')||key('down'))R.sel=(s+1)%n;if(key('left')||key('up'))R.sel=(s+n-1)%n}if(R.sel!==s)Snd.fx('sel');if(R.tap!==undefined){R.sel=R.tap;shut(1)}else if(In.hit('atk')||In.hit('menu'))shut(0);else if(!In.down(R.k))shut(1);return}
   const free=!G.lock&&!G.scroll&&!G.script&&!G.stage&&!G.trial&&!G.race&&!P.riding&&!['dead','cart','kite','fall','hurt'].includes(P.st);
   for(const k of['i1','i2'])if(In.hit(k))was=free?{k,n:0,mp:S.mp,b:S.bombs,c:!!P.carry,e:new Set(G.ents)}:null;
-  if(was){if(!In.down(was.k)||!free)was=null;else if(++was.n>=RINGT){const k=was.k;open(k);was=null;if(G.ring)return}}
+  if(was){if(!In.down(was.k)||!free)was=null;else if(++was.n>=(S[was.k]==='bow'?RINGT+15:RINGT)){const k=was.k;open(k);was=null;if(G.ring)return}}
   return s0(...a)};
  const c0=clearState;clearState=function(...a){G.ring=null;was=null;return c0(...a)};
  const d0=drawHud;drawHud=function(g){d0(g);if(G.savT>0&&!G.ring){g.globalAlpha=Math.min(1,G.savT/20);Font.draw(g,'Autosaved',236,27,UI.cream,{align:'r',ol:UI.ink});g.globalAlpha=1}
