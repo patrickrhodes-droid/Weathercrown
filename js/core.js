@@ -36,7 +36,7 @@ const In={
  pads:[[12,'up'],[13,'down'],[14,'left'],[15,'right'],[0,'A'],[2,'atk'],[1,'i1'],[3,'i2'],[4,'LB'],[6,'L'],[5,'RB'],[7,'R'],[9,'menu'],[8,'map'],[11,'hint'],[10,'hint'],[4,'tabL'],[5,'tabR'],[6,'tabL'],[7,'tabR']],
  // A talks, opens, lifts and throws when there is something to do that to, and jumps when there is not. The right shoulder rolls and the left one swings.
  // Either answer holds until the button is let go. Options can put jump back on the shoulder
- padA(){if(!jumpOnA()||G.scene!=='game'||!G.map||G.dlg||G.menu||G.level||G.arc||G.cine||G.over||G.script||G.lock>0)return'act';if(P.riding)return promptText()||P.riding.v<.4&&!In.vecx&&!In.vecy?'act':'jump';return!S.items.boots||P.st==='cart'||P.carry||promptText()?'act':'jump'},
+ padA(){if(!jumpOnA()||G.scene!=='game'||!G.map||G.dlg||G.menu||G.level||G.arc||G.cine||G.over||G.script||G.lock>0)return'act';if(P.riding)return promptText()?'act':'jump';return!S.items.boots||P.st==='cart'||P.carry||promptText()?'act':'jump'},
  poll(){
   this.prev=this.now;const n={};let vx=0,vy=0;
   for(const k in this.keys)if(this.keys[k])n[k]=true;

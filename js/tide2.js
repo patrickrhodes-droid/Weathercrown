@@ -2,7 +2,7 @@
 // ================= 4. THE TIDEHALL, three storeys of it: cisterns below, a gallery above, and a raft that will not wait =================
 {const L=MAPS.tidehall,K=(x,y,g,o={})=>[x,y,Object.assign({t:'crys',g,ter:13},o)],PG=(k,x,y,n,txt)=>[x,y,{t:'page',k,n,txt}];
 L.st[4]=[[4,12],[13]];L.st[5]=[[13],[13,11]];
-L.knots={sets:[['td1','td2'],['td3','td4']],one:'The valve turns, and something large drains.',all:'Both valves are open. Somewhere a door that was holding back the sea stops bothering.'};
+L.knots={sets:[['td1','td2'],['td3','td4']],one:'The valve turns, and something large drains.',all:'Both valves are open.'};
 fixRoom('tidehall','can',[['H',37,0]],{H:SHUT(['f:td1','f:td2'])},{x:[[11,7,STEP('c1',2,7,'down',{down:1})],[13,7,SIGN2('*Down to the cisterns.* Two valves hold the far door shut. One is *below*, at the end of the old sluice. One is *above*, past the gallery.')],[35,2,SIGN2('*Harbour master.* Shut until the *two valves* are turned. Low road and high road. He does not see callers in between.')]]});
 fixRoom('tidehall','n',[],{},{x:[[12,8,STEP('g1',3,7)]]});
 fixRoom('tidehall','nw',[['$',12,0]],{C:{t:'chest',it:'bkey',big:1,on:['f:td3','f:td4']}},{x:[[11,4,SIGN2('*The great key is under the water with the other two valves.* Deepest cistern, highest gallery. Bring something *heavy*.')]]});

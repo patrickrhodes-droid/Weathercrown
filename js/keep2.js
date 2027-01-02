@@ -1,7 +1,7 @@
 'use strict';
 // ================= 6. THE CROWN KEEP, seven storeys: drains, cells, halls, apartments, a clock tower and the battlements =================
 {const D='keep',TL=(id,k,x,y,when,till)=>[x,y,{t:'tale',id,k,when,till}],PO=(x,i,n,txt,fix)=>[x,0,{t:'portrait',i,n,txt,fix,ter:15}];
-MAPS[D].knots={sets:[['kp1','kp2'],['kp3','kp4']],one:'A great chain runs out, and stops.',all:'The last of the chain runs out. Somewhere a bolt the size of a horse slides back.'};
+MAPS[D].knots={sets:[['kp1','kp2'],['kp3','kp4']],one:'A great chain runs out, and stops.',all:'The last of the chain runs out.'};
 {const h=MAPS[D].rooms.find(r=>r.id==='hall');h.e=Object.assign({},h.e,{N:{t:'door',on:['f:keep0','f:keep1','f:keep2','f:keep3','f:kp1','f:kp2'],nu:1}})}
 fixRoom(D,'hall',[],{},{x:[[26,16,STEP('d1',2,5,'down',{down:1})],[24,17,SIGN2('*Down to the cells.* The way up is chained as well as sealed. *Two winches*: one in the *cells*, one in the *drains* under those.')]]});
 fixRoom(D,'r6',[],{},{x:[[12,2,STEP('a1',2,5)],[10,1,SIGN2('*Up:* the Royal Apartments, the Clock Tower, the Battlements. *No hawkers.*')]]});

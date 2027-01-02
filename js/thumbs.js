@@ -19,7 +19,7 @@ function thumbWords(){const sc=G.scene,w={act:'Choose',atk:'Choose',jump:'',i1:1
  if(P.st==='dead')return Object.assign(w,{act:'',atk:'',jump:''});
  if(P.st==='cart')return Object.assign(w,{act:'',atk:armed,jump:'Hop'});
  if(P.st==='kite')return Object.assign(w,{act:'',atk:armed,jump:''});
- if(P.riding){const t=P.z>0?'':promptText();return Object.assign(w,{act:G.race||P.z>0?'':t||'Get off',atk:armed,jump:P.riding.spurs>0?'Spur':''})}
+ if(P.riding){const t=P.z>0?'':promptText();return Object.assign(w,{act:t||(P.riding.spurs>0?'Spur':''),atk:armed,jump:G.race||P.z>0?'':'Get off'})}
  if(P.carry)return Object.assign(w,{act:'Throw',atk:'Throw',jump:''});
  const J=S.items.boots?'Jump':'';
  if(P.z>0||P.st==='dash')return Object.assign(w,{act:S.tech.dash&&!P.dashed?'Dash':'',atk:S.tech.slam&&armed?'Slam':'',jump:S.items.gust&&!P.air2&&P.jumpUp?'Hop':S.items.brolly&&P.glN>0&&!soaked()?'Glide':''});

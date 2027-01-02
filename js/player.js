@@ -107,7 +107,7 @@ const P={glN:0,airN:0,isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'id
  scarfDraw(g,cx,cy){const s=this.sc;if(!s)return;for(let i=1;i<s.length;i++){g.fillStyle='#2a1426';const w=i<4?4:3;g.fillRect(Math.round(s[i].x-cx)-2,Math.round(s[i].y-cy)-1,w+1,w)}for(let i=0;i<s.length;i++){g.fillStyle=dyeOf()[1][i%2?0:1];g.fillRect(Math.round(s[i].x-cx)-1,Math.round(s[i].y-cy),i<4?3:2,2)}},
  s_lunge(){const v=DIR[this.dir];if(this.tm<13){move(this,v[0]*3.8,v[1]*3.8);const f=this.front(14);strike({x:f.x-11,y:f.y-9,w:22,h:20},'sword',{dmg:this.swordDmg()*1.6,kb:5,x:this.x,y:this.y-4,set:this.hitSet,heavy:1,who:this});hitTiles(f.x-7,f.y-6,f.x+7,f.y+6,'sword');if(this.tm%2)puff(this.x,this.y,1)}if(this.tm>20)this.st='idle'},
  // --- the action button ---
- act(){const f=this.front(11);let best=null,bd=99;for(const e of G.ents){if(e.dead||!e.interact||e.hidden)continue;const w=(e.iw||12),h=(e.ih||12);const dx=Math.abs(e.x-f.x),dy=Math.abs(e.y-6-f.y);if(dx<w&&dy<h&&dx+dy<bd){best=e;bd=dx+dy}}
+ act(){const f=this.front(11);let best=null,bd=99;for(const e of G.ents){if(e.dead||!e.interact||e.hidden||G.game_&&G.game_.on_&&G.room&&G.game_.rid===G.room.id)continue;const w=(e.iw||12),h=(e.ih||12);const dx=Math.abs(e.x-f.x),dy=Math.abs(e.y-6-f.y);if(dx<w&&dy<h&&dx+dy<bd){best=e;bd=dx+dy}}
   if(best){best.interact();return}
   const k=tAt(f.x,f.y+1),o=k>=0?G.map.obj[k]:0;if(o===OB.ROCK||o===OB.POT||o===OB.BUSH){G.map.obj[k]=0;const kind=o===OB.ROCK?'rock':o===OB.POT?'pot':'bush';this.carry={spr:kind==='rock'?sm('rock',G.map.pal==='desert'?'sand':G.map.pal==='volcano'?'ash':''):kind==='pot'?sm('pot',potKind(G.map,k)||(G.map.theme==='ice'?'ice':G.map.theme==='tide'?'tide':'')):sm('bush',G.map.pal==='autumn'?'autumn':G.map.pal==='swamp'?'willow':G.map.pal==='forest'?'forest':''),kind,holds:kind==='pot'?potKind(G.map,k):''};Snd.fx('lift');this.st='toss';this.tm=0;return}
   if(this.moving)this.rollGo()},
@@ -129,10 +129,10 @@ const P={glN:0,airN:0,isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'id
   [this.hw,this.hh]=sv;
   if(this.moving){h.an+=h.v*.055;if(fl(h.an*2)!==h.ls){h.ls=fl(h.an*2);if(this.z<=0){Snd.fx('hoof');if(h.v>2.6)puff(this.x,this.y,2,['#e4cc9c','#c8a878'])}}hitTiles(this.x-8,this.y-8,this.x+8,this.y-1,'horse');
    if(h.v>2.3){if(!h.hs||h.hsT<=0){h.hs=new Set();h.hsT=36}h.hsT--;const n0=h.hs.size;strike({x:this.x-10,y:this.y-13,w:20,h:16},'horse',{dmg:.5,kb:6,x:this.x-(h.mx||0)*8,y:this.y-(h.my||0)*8,set:h.hs,who:this});if(h.hs.size>n0){let m=0;for(const e of h.hs)m=Math.max(m,e.mass||1);h.v*=m>=3?.15:m>=2?.5:.8;h.spurT=m>=2?0:h.spurT;shake(m*3);G.stop=m*2;if(m>=3){Snd.fx('neigh');puff(this.x,this.y,8)}}}}
-  if(!lock){if(In.hit('hint'))hintKey();if(In.hit('jump')&&h.spurs>0){h.spurs--;h.spurT=F('shoes')?115:70;h.rest=0;Snd.fx('neigh');puff(this.x,this.y,6)}
+  if(!lock){if(In.hit('hint'))hintKey();const sl=h.v<=.5&&this.z<=0&&!G.race&&In.hit('act')?(()=>{const f=this.front(16);return G.ents.find(e=>e.interact&&e!==h&&!e.dead&&!e.hidden&&Math.abs(e.x-f.x)<16&&Math.abs(e.y-6-f.y)<16)})():null;if(sl){sl.interact();return}if(In.hit('roll')&&h.spurs>0){if(!F('tip:spur')){setF('tip:spur');if(!G.race)toast(kn('roll')+' spurs her on. '+kn('jump')+' gets you off.',200)}h.spurs--;h.spurT=F('shoes')?115:70;h.rest=0;Snd.fx('neigh');puff(this.x,this.y,6)}
    if(In.hit('atk')&&S.sword>=0&&!(this.cdA>0)){this.swT=13;this.cdA=26;this.hitSet.clear();Snd.fx('swing3')}
    if(In.hit('i1'))this.use(S.i1==='hook'||S.i1==='anchor'||S.i1==='bomb'?null:S.i1);if(In.hit('i2'))this.use(S.i2==='hook'||S.i2==='anchor'||S.i2==='bomb'?null:S.i2);
-   if(In.hit('roll')&&this.z<=0&&!G.race)return this.dismount();if(In.hit('act')&&this.z<=0&&!G.race){const f=this.front(16);const t=G.ents.find(e=>e.interact&&e!==h&&!e.dead&&Math.abs(e.x-f.x)<16&&Math.abs(e.y-6-f.y)<16);if(t)t.interact();else return this.dismount()}}
+   if(In.hit('jump')&&this.z<=0&&!G.race)return this.dismount()}
   if(this.swT>0){this.swT--;const v=DIR[this.dir],bx=this.x+v[0]*20,by=this.y-8+v[1]*18;if(this.swT<11)strike({x:bx-(v[0]?17:22),y:by-(v[1]?15:19),w:v[0]?34:44,h:v[1]?30:38},'sword',{dmg:this.swordDmg()*1.2,kb:5,x:this.x,y:this.y,set:this.hitSet,who:this});hitTiles(bx-16,by-12,bx+16,by+12,'sword')}
   this.rideEnd(h)},
  rideEnd(h){h.x=this.x;h.y=this.y;h.dir=this.dir;if(++this.safeT>20&&!h.leap){this.safeT=0;this.safe={x:this.x,y:this.y,l:this.lvl}}},
@@ -141,7 +141,7 @@ const P={glN:0,airN:0,isPlayer:true,x:0,y:0,z:0,vz:0,hw:5,hh:8,dir:'down',st:'id
   // never onto a scrap of ground in the middle, with no room to gallop off it again
   if(pit)for(let q=1;q<=4;q++){const j=tAt(x+ix*q*16,y+iy*q*16-3);if(j>=0&&m.ter[j]===TR.PIT)return false}if(ask)return true;h.leap={x0:this.x,y0:this.y,x1:x,y1:y,t:0,n:14+d*4,hi:pit&&d>6?30:0};if(h.leap.hi)Snd.fx('neigh');h.v=Math.max(h.v,2.4);if(h.nag&&G.toast)G.toast.t=Math.max(G.toast.t,G.toast.n-14);h.nag=0;Snd.fx('jump');return true}return false},
  mount(h){this.riding=h;h.v=0;h.mx=h.my=0;this.x=h.x;this.y=h.y;this.dir=h.dir;Snd.fx('neigh');this.st='ride';this.z=0},
- dismount(){const h=this.riding;for(const[dx,dy]of[[0,14],[18,0],[-18,0],[0,-14]]){if(!boxBlocked(this,this.x+dx,this.y+dy)){this.riding=null;h.home();this.st='hop';this.tm=0;this.hop={x0:this.x,y0:this.y,x1:this.x+dx,y1:this.y+dy,n:12,l:this.lvl};S.horse={map:G.map.id,x:h.x,y:h.y};return}}Snd.fx('no')},
+ dismount(){const h=this.riding;for(const[dx,dy]of[[0,14],[18,0],[-18,0],[0,-14],[14,14],[-14,14],[0,23],[25,0],[-25,0],[0,-23]]){if(!boxBlocked(this,this.x+dx,this.y+dy)){this.riding=null;h.home();this.st='hop';this.tm=0;this.hop={x0:this.x,y0:this.y,x1:this.x+dx,y1:this.y+dy,n:12,l:this.lvl};S.horse={map:G.map.id,x:h.x,y:h.y};return}}Snd.fx('no')},
  // --- drawing ---
  draw(g,cx,cy){
   const X=this.x-cx,Y=this.y-cy;const L=this.look;
