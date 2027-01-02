@@ -105,7 +105,7 @@ function move(e,dx,dy){let hit=0;const st=Math.max(1,Math.ceil(Math.max(Math.abs
 const inRoom=(e,r=G.room)=>!r||(e.x>=r.x&&e.x<r.x+r.w&&e.y>r.y&&e.y<=r.y+r.h+2);
 const near=(a,b,d)=>Math.abs(a.x-b.x)<d&&Math.abs(a.y-b.y)<d&&hyp(a.x-b.x,a.y-b.y)<d;
 const roomKey=(s,r=G.room)=>(r?r.id:0)+':'+s;
-const sig1=(s,r)=>s[0]==='f'&&s[1]===':'?F(s.slice(2)):!!G.sig[roomKey(s,r)];
+const sig1=(s,r)=>s[0]==='n'&&s[2]===':'?s.slice(3).split(',').filter(q=>F(q)).length>=+s[1]:s[0]==='f'&&s[1]===':'?F(s.slice(2)):!!G.sig[roomKey(s,r)];
 const sigOn=(s,r)=>Array.isArray(s)?s.every(q=>sig1(q,r)):sig1(s,r);
 const shake=n=>{if(Save.opts.shake)G.shake=Math.max(G.shake,n)};
 // while a boss is up, the room is all there is: a jump or a hard knock will not carry you over the shut door
@@ -253,7 +253,7 @@ function drawWorld(g){
  for(const p of near_){const s=p.s;if(p.x+s.width/2<cx||p.x-s.width/2>cx+W||p.y<cy||p.y-s.height>cy+H)continue;const inDoor=p.door&&P.y<p.y&&P.y>p.y-18&&Math.abs(P.x-p.x)<10,bur=!p.tree&&!inDoor&&P.y<p.y-1&&buriedIn(p);p.fa=(p.fa??1)+((bur?.5:1)-(p.fa??1))*.2;
   list.push([p.air?p.y+260:inDoor?Math.min(p.y-1,P.y-.5):p.y-1,()=>{if(p.tree)shadow(g,p.x-cx,p.y-cy-3,24);
    const hide=p.tree&&P.y<p.y-10&&P.y>p.y-s.height+6&&Math.abs(P.x-p.x)<s.width/2-8;if(hide)g.globalAlpha=.55;else if(p.fa<.98)g.globalAlpha=p.fa;spr(g,s,p.x-cx,p.y-cy+1);g.globalAlpha=1;if(p.over)p.over(g,Math.round(p.x-cx),Math.round(p.y-cy),p);if(p.n==='mill')spr(g,prop('sails',F('e:amberdowns:'+MILLK)?fl(G.t/6)%8:2),p.x-cx,p.y-cy-54);if(p.lit&&p.lit()){const q=.24+Math.sin(G.t*.08+p.x)*.05;g.globalAlpha=q;g.fillStyle='#fcd468';for(const[r,h]of[[13,7],[10,11],[6,14]])g.fillRect(Math.round(p.x-cx-r),Math.round(p.y-cy-28-h/2),r*2,h);g.globalAlpha=1}else if(p.lit){g.globalAlpha=.55;g.fillStyle='#3c3450';g.fillRect(Math.round(p.x-cx-3),Math.round(p.y-cy-34),6,9);g.globalAlpha=1}}])}
- const vis=e=>e instanceof Flow||e instanceof Stream?e.x0+e.w>cx&&e.x0<cx+W&&e.y0+e.h>cy&&e.y0<cy+H:e.x>cx-60&&e.x<cx+W+60&&e.y>cy-20&&e.y<cy+H+90;
+ const vis=e=>e.wide||e instanceof Flow||e instanceof Stream?e.x0+e.w>cx&&e.x0<cx+W&&e.y0+e.h>cy&&e.y0<cy+H:e.x>cx-60&&e.x<cx+W+60&&e.y>cy-20&&e.y<cy+H+90;
  for(const e of G.ents){if(e.dead||e.hidden||!vis(e))continue;if(e.flat)e.draw(g,cx,cy);else list.push([(e.sortY??e.y),()=>e.draw(g,cx,cy)])}
  if(!P.hidden)list.push([P.y+(P.z>10?14:0),()=>P.draw(g,cx,cy)]);
  for(const p of G.parts){const f=()=>{g.fillStyle=p.c;if(p.r){const r=Math.max(1,Math.round(p.r*(1-p.t/p.life*.6)));g.fillRect(Math.round(p.x-cx)-r,Math.round(p.y-cy)-r+1,r*2,r*2-2);g.fillRect(Math.round(p.x-cx)-r+1,Math.round(p.y-cy)-r,r*2-2,r*2)}else{const q=p.t>p.life*.7?1:p.s;g.fillRect(Math.round(p.x-cx),Math.round(p.y-cy),q,q)}};list.push([p.y+12,f])}

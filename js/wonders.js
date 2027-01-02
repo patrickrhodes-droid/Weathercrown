@@ -5,7 +5,7 @@
 const wonK=(id,r)=>'wo:'+id+':'+r;
 // taken back to where you came in. o.hurt: and it stung
 const sentBack=(e,o={})=>{if(G.lock||G.script||P.st==='dead'||rehOn())return;if(o.hurt&&P.inv<=0){P.hurt(o.hurt,o.x??P.x,o.y??P.y);if(S.hp<=0)return}run(function*(){P.inv=Math.max(P.inv,90);yield 12;yield*fade(1);const E=e.home||G.entry;P.st='idle';P.z=0;P.vz=0;P.kx=P.ky=0;P.carry=null;P.place(E.x,E.y);P.safe={x:E.x,y:E.y};e.reset();camSnap();yield 4;yield*fade(0)})};
-class Wonder extends Obj{constructor(s){super(s);this.always=1;this.flat=1;const id=G.map.id;this.key=wonK(id,s.room);this.done=F(this.key)||(s.was||[]).some(f=>F(f));if(this.done)setF(this.key);const r=G.map.rooms.find(q=>q.id===s.room);this.X=r.x;this.Y=r.y}
+class Wonder extends Obj{constructor(s){super(s);this.always=1;this.wide=1;this.flat=1;const id=G.map.id;this.key=wonK(id,s.room);this.done=F(this.key)||(s.was||[]).some(f=>F(f));if(this.done)setF(this.key);const r=G.map.rooms.find(q=>q.id===s.room);this.X=r.x;this.Y=r.y}
  get here(){return G.room&&G.room.id===this.rid}px(x){return this.X+x*T+8}py(y){return this.Y+y*T+13}
  roomIn(){if(!this.done)this.reset()}reset(){}
  win(){if(this.done)return;this.done=true;setF(this.key);Snd.jingle('secret');shake(6)}
