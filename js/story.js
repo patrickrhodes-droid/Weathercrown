@@ -1,7 +1,7 @@
 'use strict';
 const shards=()=>[0,1,2,3].filter(i=>F('shard'+i)).length;
 // ---------- where to go next: shown in the journal and spoken by Vane ----------
-const OBJ=()=>{const up=G.map&&G.map.id==='cloudtops';
+let OBJ=()=>{const up=G.map&&G.map.id==='cloudtops';
  if(S.sword<0)return{at:'larkhill',door:'int_post',short:'Aunt Maud is at the counter',txt:"Aunt Maud wants you at the Post Office counter in *Larkhill*."};
  if(!F('crownfall'))return{at:'highmarket',door:'keep',short:'To the castle steps',txt:"Take Aunt Maud's letter to the castle steps in *Highmarket*. North out of Larkhill, straight over the crossroads on the Long Acre, and keep going."};
  if(!F('shard0'))return{at:'whisperwood',door:'hollowroot',short:'West, to Whisperwood',txt:"The *Gale Shard* fell in *Whisperwood*, at the west end of the Long Acre. Look for a hollow tree with a face. I look for faces. It is a hobby."};
