@@ -33,7 +33,7 @@ for(const id in MAPS){const K=MAPS[id].knots;if(K)K.all=K.one}
  const u0=Shaft.prototype.update;Shaft.prototype.update=function(){u0.call(this);if(!this.hidden&&S.items.boots&&F('crownfall')&&!F('tip:shaft')&&near(P,this,74)&&calm()){setF('tip:shaft');vanePop(()=>say('Vane','That one goes all the way *up*. *Step on it and jump.* I shall go in the bag.'))}}}
 
 // ================= THE CHARMS PAGE: see what you are wearing =================
-{const COL=8,d0=dCharms;const have=()=>Object.keys(OUTF).filter(k=>k==='post'||(S.outfits||{})[k]);
+{const COL=9,d0=dCharms;const have=()=>Object.keys(OUTF).filter(k=>k==='post'||(S.outfits||{})[k]);
  const turn=n=>{const O=have();if(O.length<2)return;const k=O[(O.indexOf(outf())+n+O.length)%O.length];S.outfit=k==='post'?null:k;Snd.fx('ok');if(G.menu)G.menu.spin=0};
  dCharms=function(g,M){const own=Object.keys(CHARMS),O=have(),X0=74,Y0=26;M.spin=(M.spin||0)+1;
   // you, twice life size, walking on the spot and turning round
@@ -41,7 +41,7 @@ for(const id in MAPS){const K=MAPS[id].knots;if(K)K.all=K.one}
   const dir=['down','right','up','left'][fl(M.spin/70)%4],s=P.look.get(dir,['w1','w2','w3','w4'][fl(M.t/9)%4]),k=2;g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.imageSmoothingEnabled=false;g.drawImage(s,Math.round(px+pw/2-s.width*k/2),Math.round(py+ph-2-s.height*k),s.width*k,s.height*k);g.restore();
   wrapText(OUTF[outf()].n,58).slice(0,2).forEach((l,i)=>Font.draw(g,l,px+pw/2,109+i*9,UI.cream,{align:'c'}));
   if(O.length>1){if(touching()){tapz(px,py,pw,ph,()=>turn(1));chip(g,px+pw,139,'Change',()=>{M.coat=1})}else Font.draw(g,kn('i2')+' change',px+pw/2,142,UI.dim,{align:'c'})}
-  own.forEach((id,i)=>{const x=X0+(i%COL)*19,y=Y0+fl(i/COL)*21,on=i===M.i,has=S.charms[id],w=worn(id);tapz(x,y,19,21,()=>{M.i=i;Snd.fx('sel')});panel(g,x,y,18,20,{studs:0,bg:on?'#5e2658':UI.bg2,edge:w?UI.gold:on?UI.hi:'#544078'});if(has)g.drawImage(icon('charm',id),x+1,y+2);else Font.draw(g,'?',x+7,y+6,'#544078');if(w){g.fillStyle='#fce060';g.fillRect(x+13,y+2,3,3)}});
+  own.forEach((id,i)=>{const x=X0+(i%COL)*17,y=Y0+fl(i/COL)*21,on=i===M.i,has=S.charms[id],w=worn(id);tapz(x,y,17,21,()=>{M.i=i;Snd.fx('sel')});panel(g,x,y,17,20,{studs:0,bg:on?'#5e2658':UI.bg2,edge:w?UI.gold:on?UI.hi:'#544078'});if(has)g.drawImage(icon('charm',id),x+1,y+2);else Font.draw(g,'?',x+6,y+6,'#544078');if(w){g.fillStyle='#fce060';g.fillRect(x+13,y+2,3,3)}});
   const id=own[M.i],has=S.charms[id];g.fillStyle=UI.ink;g.fillRect(X0,91,152,1);Font.draw(g,has?CHARMS[id].n:'Not found yet',X0+1,94,has?UI.hi:UI.dim);wrapText(has?CHARMS[id].d:'Charms turn up in odd corners. Look where the road does not go.',150).slice(0,3).forEach((l,i)=>Font.draw(g,l,X0+1,106+i*10,UI.cream));
   Font.draw(g,'Worn '+S.worn.length+' of '+wornMax(),X0+1,142,UI.dim);if(has&&touching())chip(g,228,139,worn(id)?'Take off':'Wear',()=>{In.latch.act=true});else if(has)Font.draw(g,kn('act')+(worn(id)?' take off':' wear'),226,142,UI.dim,{align:'r'})}}
 
