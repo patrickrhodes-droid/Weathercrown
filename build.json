@@ -1,7 +1,7 @@
 {
- "build": 87,
+ "build": 88,
  "files": {
-  "index.html": "5cebcb55cee643cc829a3c29b74b49c53d1f2a02929ebff6e1870a2bf206d0fb",
+  "index.html": "37b7459fef262acea43a71743f303df3221f1a96318c558167e493fed388f143",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -55,7 +55,7 @@
   "js/games.js": "343e2b151b029a42ccbf47924e4b7fe00f4eb5e18d0c2b673c03fbfc5bc7a72f",
   "js/greyfang.js": "32650c08eafa31540d8997c2b4c8d261f1730190da6f354b181eda7d480817bc",
   "js/guards.js": "7bfd83d7a806d0ef7817daa7263c5a9da8af99d3d11e326c31f88d459715f3fb",
-  "js/handy.js": "983a14cabfef1eb6a55499f299aa80c87fab7b544049793d8e2741c8bdbb21ae",
+  "js/handy.js": "0171d92d9c5b3481e795891ecae75a8c36d0e24507f77d5aa7887515eb9a980d",
   "js/harder.js": "aa45be988de7230592c05c9694321564f13f4a1f7bbdba9c0ae6b20557feb926",
   "js/homes.js": "71c16508654fccc580dbe9a656c0f4f30ace3dffd645d7156c0accac5ff8a56e",
   "js/hunt.js": "905297e9f81d2b57087ea916384f226359fcac7659074531bcc072119f727e2d",

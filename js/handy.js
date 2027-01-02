@@ -23,7 +23,7 @@ const RINGT=19;
   if(was){if(!In.down(was.k)||!free)was=null;else if(++was.n>=(S[was.k]==='bow'?RINGT+15:RINGT)){const k=was.k;open(k);was=null;if(G.ring)return}}
   return s0(...a)};
  const c0=clearState;clearState=function(...a){G.ring=null;was=null;return c0(...a)};
- const d0=drawHud;drawHud=function(g){d0(g);if(G.savT>0&&!G.ring){g.globalAlpha=Math.min(1,G.savT/20);Font.draw(g,'Autosaved',236,27,UI.cream,{align:'r',ol:UI.ink});g.globalAlpha=1}
+ const d0=drawHud;drawHud=function(g){d0(g);
   const R=G.ring;if(!R)return;const n=R.L.length,k=Math.min(1,R.t/6),e=1-(1-k)*(1-k),r=52*e,cx=120,cy=80;g.fillStyle='rgba(12,6,32,'+(.62*k)+')';g.fillRect(0,0,W,H);
   R.L.forEach((id,i)=>{const a=i/n*TAU-PI/2,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r),on=i===R.sel,I=ITEMS[id],o=S[R.k==='i1'?'i2':'i1']===id;panel(g,x-11,y-11,22,22,{studs:0,bg:on?'#a8242e':UI.bg,edge:on?UI.hi:o?UI.gold:'#6a5490'});g.drawImage(icon(I.icon,...(I.a?[I.a]:[])),x-8,y-8);tapz(x-14,y-14,28,28,()=>{R.tap=i})});
   const I=ITEMS[R.L[R.sel]];if(k===1){const w=I.name.split(' ');w.forEach((s,i)=>Font.draw(g,s,cx,cy-3-(w.length-1)*5+i*10,UI.hi,{align:'c',ol:UI.ink}))}}}
