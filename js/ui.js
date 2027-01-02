@@ -117,7 +117,7 @@ IC.mapic=()=>pix(16,16,p=>{p.poly([[1,3],[6,1],[10,3],[15,1],[15,13],[10,15],[6,
 IC.cup=()=>pix(16,16,p=>{p.ell(8,5,5,5,PAL.brass,{clip:(x,y)=>y>=2});p.rect(3,1,10,2,PAL.brass[3]);p.rect(7,9,2,4,PAL.brass[1]);p.rect(4,13,8,2,PAL.brass[2]);p.rect(1,3,2,4,PAL.brass[1]);p.rect(13,3,2,4,PAL.brass[1]);p.outline(INK)});
 IC.cog=()=>pix(16,16,p=>{for(let i=0;i<8;i++){const a=i*PI/4;p.ell(8+Math.cos(a)*5.5,8+Math.sin(a)*5.5,1.8,1.8,PAL.steel)}p.ell(8,8,5,5,PAL.steel);p.ell(8,8,2,2,INK);p.outline(INK)});
 function openMenu(tab=0){G.menu={tab,t:0,i:0,j:0};Snd.fx('open');In.eat()}
-const passive=()=>['boots','whistle','rod'].filter(i=>S.items[i]);
+const passive=()=>['boots','whistle','rod','moon'].filter(i=>S.items[i]);
 // a new name, from Options. Nothing else about you changes
 const renaming=M=>({was:S.name,back(){M.nm=0;Snd.fx('no');In.eat()},done(n){M.nm=0;if(n&&n!==S.name){S.name=n;autosave(true);toast('Hello, '+n)}Snd.fx('ok');In.eat()}});
 function stepMenu(){const M=G.menu;M.t++;if(M.nm){stepName(renaming(M));return}if((In.hit('menu')||(In.hit('map')&&M.tab===1))&&M.t>3){G.menu=null;Snd.fx('sel');In.eat();return}
