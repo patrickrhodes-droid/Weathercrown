@@ -1,7 +1,7 @@
 {
- "build": 96,
+ "build": 97,
  "files": {
-  "index.html": "b2f9f7bff3bd266f188eb76abe90b0ecdbdad165b0dfb09e91678f4f23319553",
+  "index.html": "9dc6d627b36fec75abb66a858c2b9551adf50352c21441f7281e18581220c5b9",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -45,6 +45,7 @@
   "js/deep.js": "e8e87fc392ab4be3b6f8a15e9dc7c4afc7d050bec0c9646650bced515805bc35",
   "js/deep2.js": "629157e14a37af512f9a9f1a60972bda58dc5fe6d4e87f94a45bf10057ebd7c1",
   "js/doors.js": "28fb4e952f01acd0d80eace4612f12f37fe3ebfe25fab2f4790ea7bd28a55145",
+  "js/doors5.js": "2b950843708df946745073b73db85d573d4f623484c9b83a41a98a2d421ae491",
   "js/dress.js": "1304b2fbe3826bbf1b3de72dede5f91683e38639c6e0c4c4029aab3dc54c7cd4",
   "js/echoes.js": "6a75e87e277a5f6dca002d0aed5b7ba8b0853867e899540ef08071880c97d103",
   "js/enemies.js": "067ee28a5c3683845786512deb5f0c05c8f754362b1316b08497b2790b5d1c06",
