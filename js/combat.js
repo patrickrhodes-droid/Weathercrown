@@ -2,7 +2,7 @@
 // ================= READ IT, AND ANSWER IT =================
 // Everything that means to hurt you says so first, in the same two ways every time: a mark on the ground for where, and a glint for when.
 // The glint is also the moment to swing. A blow met with a blade does nothing to you, and a good deal to them
-const PWIN=()=>by3(15,12,10);
+const PWIN=()=>by3(15,12,10)*dl('husk','window');
 // a swing only counts as an answer if you waited to give it. Three in a row is not an answer, it is a habit
 {const u0=P.update;let was=null,wt=99;P.update=function(...a){const r=u0.apply(this,a);const q=this.st==='atk'||this.st==='thrust';if(this.st==='atk'&&(was!=='atk'||this.tm<wt)){this.sgap=G.t-(this.slast??-99);this.slast=G.t;this.sclean=this.combo===0&&this.sgap>=(this.lastEnd_!==undefined?26:0)}wt=this.tm;was=this.st;if(this.pfl>0)this.pfl--;return r}}
 P.canParry=function(x,y){if(this.st!=='atk'||this.tm>PWIN()||!this.sclean||this.riding||G.lock>0&&!G.stage)return false;const a=Math.atan2(y-this.y,x-this.x),q=Math.abs(((a-ANG[this.dir]+PI*5)%TAU)-PI);return q<1.35||hyp(x-this.x,y-this.y)<9};
@@ -79,3 +79,6 @@ const NOBS={barrow:[[30,14],[52,26],[66,12]],longacre:[[118,60],[246,40],[330,70
   if(Array.isArray(N))N.forEach(([x,y])=>put(x,y));else for(const k in N){const r=m.rooms.find(r=>r.id===k);if(r)N[k].forEach(([x,y])=>put(fl(r.x/T)+x,fl(r.y/T)+y,r))}return m};
  const L0=loadMap;loadMap=function(...a){const r=L0(...a);if(!G.ents.some(e=>e instanceof Tells))add(new Tells());return r};
  const s0=stepWorld;stepWorld=function(...a){const r=s0(...a);if(G.t%20===0&&!F('tip:nobv')&&F('crownfall')&&!VN&&!G.lock&&!G.script&&!G.dlg){const e=G.ents.find(e=>e instanceof Husk&&!e.dead&&near(e,P,112)&&(!G.map.theme||e.rid===G.room.id));if(e){setF('tip:nobv');vanePop(()=>say('Vane','That is a *Husk*. There is nobody *in* it, so there is nothing to hit. Wait for *it* to hit *you*, and swing just as the blade *glints*.'))}}return r}}
+// Slagjaw was standing in his own lava, and had been found dead by everybody who ever went to fight him
+{const g0=getMap,done=new WeakSet();getMap=function(id){const m=g0(id);if(id==='cindertor'&&!done.has(m)){done.add(m);const s=m.spawns.find(s=>s.t==='bounty'&&s.id==='slag');if(s){let b=null,bd=1e9;for(let y=18;y<44;y++)for(let x=4;x<26;x++){let ok=1;for(let j=-2;j<=2&&ok;j++)for(let i=-2;i<=2;i++){const k=(y+j)*m.w+x+i;if(m.sol[k]||m.face[k]||m.obj[k]>1||[TR.LAVA,TR.PIT,TR.WATER,TR.WALL,TR.VOID].includes(m.ter[k])){ok=0;break}}const d=hyp(x-s.tx,y-s.ty);if(ok&&d<bd){bd=d;b=[x,y]}}if(b){s.tx=b[0];s.ty=b[1];s.x=b[0]*T+8;s.y=b[1]*T+15}}}return m};
+ const l0=loadMap;loadMap=function(id,...a){if(id==='cindertor'&&S&&S.f&&!F('fix:slag')){setF('fix:slag');delete S.f['bty:slag']}return l0(id,...a)}}

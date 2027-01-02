@@ -1,7 +1,7 @@
 {
- "build": 94,
+ "build": 95,
  "files": {
-  "index.html": "149794dbb19d2a258493daa0290ef36e91d8c078f87e3d45f288921a64d57870",
+  "index.html": "355ae28204cf12943cbb04076a3ae271dc7720321149a303bcb9e9fd8b7b9a19",
   "manifest.webmanifest": "a0429213137164afb1bcb61072a321967564ccb4d53883c68ecaef215bf8b802",
   "icons/apple-touch-icon.png": "16a9774b9090dec6951a6d9f030dd05fb6f6a779fac229a529b91a8709664dbc",
   "icons/favicon.png": "872ee64a54fef5714b848f54f9f6a22a9f5c6e7689e8f48d53e154555195ffdc",
@@ -9,7 +9,7 @@
   "icons/icon-512.png": "5796062e5568bc48f7d8425b96942258d64cf15107b33da915196356ac030bbc",
   "js/ambient.js": "e98bc3406bfa9d9b1a59a530e049f8540186fdc6b97e7f70ba91b51c42e99cf3",
   "js/anna.js": "e35cdde195bfddada5b74400e3c9f70e95af07903d188e63134b4caf5810cc41",
-  "js/arcade.js": "9dcae51b106395b071185bc9850b844b3c4ccbe4efc5f3ae55417295c8d08481",
+  "js/arcade.js": "d345cd9efc9ca92a9db9d5b388ffcddfac11498e15b4886a35c71ba220319ce9",
   "js/art_beasts.js": "ecbdebaf62d8a5ea6eba57670df99c208cc75774ca72816aea0c76a498611f27",
   "js/art_big.js": "47e66a8ed0256cbe3de5a79d334e6e30744c166d8f68323ffa04472fe008cfee",
   "js/art_boss.js": "e5e6ffdaf813998fe3076add5f78b283568c4add06aa72ee4183a85c92af71d0",
@@ -36,10 +36,10 @@
   "js/bow.js": "1519cfdb5de0fea2a22c3a82843d33ec0bde1fe244b62b9a32d1defa8324e9c2",
   "js/cast.js": "b16cc36186676787b4d1dab4669c86105f22a20eebb82a1cc64b3cd11cd3fa16",
   "js/cavern.js": "4dbc9be26bf445fecd1e3213ef3e0adc09c756b5875c4f7ed5b541af380abbed",
-  "js/chapters.js": "505a751692fcafad6744767c0e897ebf5de6e51bad12eaf72d22b7e54ee894b7",
+  "js/chapters.js": "da848e81e3bfc41d3da46d1db9837ee9d2a31578ebf189b14aa68e729a0699b1",
   "js/cine.js": "6103543a468127183ec3c8c77665a6971b69461c36680e3950f95fd59869f51e",
   "js/cine2.js": "b3f7f2515677cc46301ddc81a50b5da6131209b7a8b5e44ed89475d0277c227e",
-  "js/combat.js": "827960b30d0c821d3b9dd9ed179831f017a18f7294a513d701d636880d3f0daa",
+  "js/combat.js": "687068e96ad262784d9f0c8f2a26000c05f77b58bc9e66f27a7b8c445318fba0",
   "js/core.js": "81956b2b77ceb03a7959c662a403ccfb114ff6a219a6ceb30ba42c6d7e303f87",
   "js/credits.js": "7300292f88d07b0ca7ca8ea6406de0834930a5f1b269d417e7bb2f9de7678668",
   "js/deep.js": "e8e87fc392ab4be3b6f8a15e9dc7c4afc7d050bec0c9646650bced515805bc35",
@@ -103,6 +103,7 @@
   "js/vista.js": "a941d19f6c27b0e575266b13f9d1bc6a167f7887b45deeb1a18f57af82d4b4e4",
   "js/water.js": "04d16be4324e095e39b0c067c3c4c06a0e7ebc2dc36241f7886696a66d394343",
   "js/wonders.js": "485cbdf9442af16020dd61fd4bf7bb4c03c03a53532b02840c2f09dc8b27c44d",
+  "js/workshop.js": "62a5a703257fd642fd9590368ace9595f3463e7d21ddfd0ac05c346e0104d809",
   "js/world.js": "58a29e3eb4fcd9b350b0b2d13d3f96106a1804548632c16c746fff9a6eec3c2d"
  }
 }
